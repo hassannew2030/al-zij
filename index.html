@@ -6029,9 +6029,13 @@ window.zijQiblaReady=()=>{if(document.body.dataset.scr==='qibla')startCompassTop
 let lastHap=0,AC=null;
 const soundOn=()=>{try{return localStorage.getItem('zijCompassSound')!=='0';}catch(e){return true;}};
 function wakeAudio(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}
-  if(AC){if(AC.state!=='running')AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0);}}catch(e){}} // iPhone: unlock inside a real touch
+  if(AC){if(AC.state!=='running')resumeAC();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0);}}catch(e){}} // iPhone: unlock inside a real touch
 window.zijWakeAudio=wakeAudio;
-document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='visible'&&AC&&AC.state!=='running')AC.resume();}catch(e){}});
+/* #113, 29 Nov (the report: «Failed to start the audio device» at every return): right after coming back the iPhone may refuse
+   to start sound; the refusal was left unanswered and landed in the log as an error. It is caught now, and tried once more a moment later. */
+function resumeAC(){try{const r=AC&&AC.resume();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!AC||AC.state==='running')return;
+  resumeAC();setTimeout(()=>{if(document.visibilityState==='visible'&&AC&&AC.state!=='running')resumeAC();},900);});
 function beep(f,dur,vol,at){if(!AC)return;const t=AC.currentTime+(at||0),o=AC.createOscillator(),g=AC.createGain();
   o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.02);}
@@ -6151,7 +6155,7 @@ const kmBetween=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.co
 function syncModules(){['mod-qibla','mod-sky'].forEach(id=>{const f=zq(id);try{f&&f._ready&&f.contentWindow.zijSync&&f.contentWindow.zijSync();}catch(e){}});
   }
 function applyAutoLocation(lat,lon){
-  observer.set(lat,lon,-(new Date().getTimezoneOffset()/60),'موقعك');
+  try{observer.set(lat,lon,-(new Date().getTimezoneOffset()/60),'موقعك');}catch(e){try{zijLog('خطأ','الموقع لم يُطبَّق: '+(e&&e.message));}catch(_){}}   // #113: a failure here is written in the report
   try{observer.updateCityName(lat,lon);}catch(e){}
   LS.set('zijLastLocation',JSON.stringify({lat,lon}));LS.set('zijLocAuto','0');LS.set('zijLocAt',String(Date.now()));
   setTimeout(syncModules,1500); // after the city name arrives
@@ -6721,7 +6725,7 @@ function zijReport(topic,words,chk){
     '— موقعك الجغرافي —',
     'الأرقام: '+n(observer.lat.toFixed(2))+'، '+n(observer.lon.toFixed(2))+' (مقرّبة نحو كيلومتر)',
     'اسم المكان كما يظهر لك: '+(zijPlaceName()||'لم يصل بعد (تظهر الأرقام)'),
-    'مصدر الموقع: '+(L('zijLockByUser')==='1'?'مثبّت بيدك':L('zijLocSrc')==='net'?'من الشبكة (تقريبي)':L('zijLocAuto')==='0'?'GPS بدقة ±'+n(L('zijLocAcc')||'?')+' م':'لم يصل بعد')+(L('zijLocDenied')==='1'?' · الإذن مرفوض':''),
+    'مصدر الموقع: '+(L('zijLockByUser')==='1'?'مثبّت بيدك':L('zijLocSrc')==='net'?'من الشبكة (تقريبي)':L('zijLocAuto')==='0'?'GPS بدقة ±'+n(L('zijLocAcc')||'?')+' م':'لم يصل بعد ['+['auto:'+L('zijLocAuto'),'src:'+L('zijLocSrc'),'lock:'+L('zijLocationLocked'),'pick:'+(L('zijPick')?'1':'0'),'at:'+(L('zijLocAt')?Math.round((Date.now()-L('zijLocAt'))/60000)+'د':'—')].join(' · ')+']')+(L('zijLocDenied')==='1'?' · الإذن مرفوض':''),
     '',
     '— إعداداتك —',
     'طريقة الحساب: '+(sel&&sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:'?'),
