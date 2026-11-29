@@ -1,4 +1,4 @@
-JAKIM zone check — 2026-11-13T14:26:34.971Z
+JAKIM zone check — 2026-11-29T09:31:42.558Z
 matched 69/74 (waktusolat errors: 3)
 
 OK   | Kuala Lumpur | waktusolat WLY01 | Al-Zij WLY01 | MY-14 | 
