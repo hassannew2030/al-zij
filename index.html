@@ -5482,7 +5482,7 @@ function diagnosticCodes(){
   return codes;
 }
 
-function buildDiagReportText(){
+function buildDiagReportText(inCheck){   // inCheck (#117): shown under «عندك مشكلة؟» itself — the check list above is not repeated
   const codes = diagnosticCodes();
   const now = new Date(), h = hijriCal.fromGregorian(now);
   const errCount = codes.filter(c=>c.level==='ERR').length, warnCount = codes.filter(c=>c.level==='WARN').length;
@@ -5491,11 +5491,11 @@ function buildDiagReportText(){
     'تشخيص الزيج — '+now.toISOString(),
     'الملخص: '+summary, '',
     // the same one full check as «عندي مشكلة» (#102), then the technical codes and the exact data that stay on this screen only
-    ...(()=>{try{const c=zijFullCheck(),m={ok:'✅',warn:'⚠️',info:'ℹ️ معلومة ·'};return ['-- الفحص الكامل (نفسه في «عندي مشكلة») --',...c.items.map(i=>m[i.lv]+' '+i.name+': '+i.detail+(i.fix?' — الحل: '+i.fix:'')),''];}catch(e){return [];}})(),
+    ...(()=>{try{const c=zijFullCheck(),m={ok:'✅',warn:'⚠️',info:'ℹ️ معلومة ·'};if(inCheck)return [];return ['-- الفحص الكامل (نفسه في «عندك مشكلة؟») --',...c.items.map(i=>m[i.lv]+' '+i.name+': '+i.detail+(i.fix?' — الحل: '+i.fix:'')),''];}catch(e){return [];}})(),
     '-- الرموز التقنية --',
     ...codes.map(c=>'['+c.level+'] '+c.code+' — '+c.detail), '',
     '-- بيانات عامة --',
-    'الموقع: '+observer.name+' ('+observer.lat.toFixed(4)+', '+observer.lon.toFixed(4)+')',
+    'الموقع: '+(((window.zijPlaceName&&zijPlaceName())||observer.name))+' ('+observer.lat.toFixed(4)+', '+observer.lon.toFixed(4)+')',   // #117: the name on the screen, not the start-up «آخر موقع محفوظ»
     'التاريخ: هجري '+h.day+'/'+h.month+'/'+h.year+' — ميلادي '+now.toISOString().slice(0,10),
     'طريقة الحساب: '+(CALC_NAMES[observer.activeMethod()]||observer.calcMethod),
     'القبلة: '+Math.round(observer.computeQiblaBearing(observer.lat, observer.lon))+'° من الشمال',
@@ -6833,7 +6833,7 @@ function zijHelpSheet(){
   zq('zHsnd').addEventListener('click',()=>{try{window.zijSoundTest&&zijSoundTest();}catch(e){}zq('zHsndT').hidden=false;setTimeout(redraw,900);});   // #114
   if(arguments[0]){const pre=o.querySelector('#zHt button[data-t="'+arguments[0]+'"]');if(pre)pre.click();}
   zq('zHx').addEventListener('click',()=>o.remove());
-  {const tx=()=>{try{return buildDiagReportText();}catch(e){return 'تعذّر: '+(e&&e.message);}};   // #116
+  {const tx=()=>{try{return buildDiagReportText(true);}catch(e){return 'تعذّر: '+(e&&e.message);}};   // #116
    zq('zHtech').addEventListener('toggle',()=>{if(zq('zHtech').open)zq('zHtT').textContent=tx();});
    zq('zHtC').addEventListener('click',()=>{const t=tx(),ok=()=>{zq('zHtC').textContent='✅ نُسخ';setTimeout(()=>{if(zq('zHtC'))zq('zHtC').textContent='📋 نسخ';},1800);};
      try{navigator.clipboard.writeText(t).then(ok).catch(()=>{});}catch(e){}});
