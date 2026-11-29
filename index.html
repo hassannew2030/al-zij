@@ -6866,7 +6866,7 @@ function zijReport(topic,words,chk){
     'الجوال: '+br+(ios?' · iOS '+ios:'')+' · '+where,
     // #98, 25 Nov: what the app sees of its own Apple Maps plugin (a place name that does not arrive says why here)
     ...((()=>{try{const d=window.ZIJ_NATIVE_CFG&&window.ZijPrivacy&&ZijPrivacy.diag&&ZijPrivacy.diag();
-      return d?['خرائط آبل في التطبيق: '+(d.geo?'متصلة ('+d.methods.join('، ')+')':'غير متصلة')+(d.last?' · آخر جواب: '+d.last:'')]:[];}catch(e){return [];}})()),
+      return d?['خرائط آبل في التطبيق: '+(d.geo?'متصلة ('+d.methods.join('، ')+')':'غير متصلة')+(d.last?' · آخر جواب: '+d.last:'')+(d.gps==='iphone'?' · الموقع من الآيفون نفسه':'')]:[];}catch(e){return [];}})()),
     'الشاشة: '+n(innerWidth+'×'+innerHeight),
     'نسخة الزيج: '+n(window.ZIJ_BUILD||'?'),
     '',
