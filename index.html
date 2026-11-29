@@ -5961,6 +5961,10 @@ function tzlookup(Y,W){var X="XKXJXJXIXIXSXSXRXRXQXQXP##U;U;U;#$UZUZUZUZUZXHXGXG
   let back=0,moved=0,evAt=0;   // evAt: when the last hint was seen (a measurement taken after it decides)
   function backCheck(){const s=+jget(KS)||0;if(s&&Date.now()<s-5*60e3){back=s-Date.now();evAt=Date.now();}}   // set back since the last time Al-Zij saw the clock
   backCheck();
+  // #122 (the clock test of 29 Nov: the phone set a day ahead, then back): a «last time» saved while the clock was ahead stays in the
+  // future, and «not again within N minutes» then waits until the real time reaches it — the app's update check (2 min) and the
+  // GPS refresh (10 min) would freeze for a day. Such stamps are forgotten here, before either of them reads them.
+  ['zijLiveCheck','zijLocAt'].forEach(k=>{try{if(+localStorage.getItem(k)>Date.now()+60e3)localStorage.setItem(k,'0');}catch(e){}});
   // performance.now() stops while an iPhone or a Mac sleeps, so waking up looks exactly like a clock moved forward: a tick much later
   // than its 30 s only re-anchors, and only a move backward counts (sleep never moves the clock back).
   let a0={d:Date.now(),p:performance.now()},lt=Date.now();
@@ -6246,7 +6250,7 @@ function locNote(o){try{localStorage.setItem('zijLocLast',JSON.stringify({...o,a
 function refreshLocation(force){
   if(locBusy||!navigator.geolocation)return;
   if(LS.get('zijLocationLocked')==='true'&&LS.get('zijLockByUser')==='1')return; // the user pinned it on purpose
-  if(!force&&Date.now()-(+LS.get('zijLocAt')||0)<10*60e3)return;
+  {const age=Date.now()-(+LS.get('zijLocAt')||0);if(!force&&age>=0&&age<10*60e3)return;}   // #122: a fix «from the future» (clock was ahead) is not recent
   locBusy=true;
   const ok=p=>{locBusy=false;LS.set('zijLocDenied','0');LS.set('zijCardShown','0');
     const {latitude:la,longitude:lo,accuracy:ac}=p.coords;
