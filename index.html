@@ -2090,7 +2090,9 @@ section.philosophy p{font-size:17px;line-height:1.85;color:var(--ink);margin:0 0
 /* 25 Nov 20:27: not in the iPhone app; the website keeps both */
 html.zij-app #tourbillonBtn,html.zij-app #windowScreenBtn{display:none!important}
 /* #98 (أ), 25 Nov: «الميزان» and the daily comparison ask Aladhan — not in the app */
-html.zij-app #verifyBtn,html.zij-app #zPrayChk{display:none!important}
+html.zij-app #verifyBtn{display:none!important}
+/* #116 (29 Nov): one button — «عندك مشكلة؟» now holds the daily comparison and the full diagnostics */
+#zPrayChk,#diagBtn{display:none!important}
 /* ===== مكبّر التوربيون ===== */
 @keyframes tbBalanceOsc{ 0%{transform:rotate(-19deg);} 50%{transform:rotate(19deg);} 100%{transform:rotate(-19deg);} }
 @keyframes tbForkOsc{ 0%{transform:rotate(-4deg);} 50%{transform:rotate(4deg);} 100%{transform:rotate(-4deg);} }
@@ -6708,6 +6710,17 @@ function zijFullCheck(){
     const tm=t=>{const D=new Date(+t);let h=D.getHours();const ap=h<12?'ص':'م';h=h%12||12;const day=D.toDateString()===new Date().toDateString()?'':' غدًا';return n(h+':'+String(D.getMinutes()).padStart(2,'0'))+' '+ap+day;};
     if(nx.length)add('next','⏰','أقرب التنبيهات','ok',nx.map(x=>(KI[x.kind]||'')+(x.prayer?' '+(PR[x.prayer]||''):'')+' '+tm(x.at)+' ('+(SN[x.sound]||'رسالة بلا نغمة')+')').join(' · '));
   });
+  // 7c · #116 (29 Nov): the inspector's latest comparison with independent sources (it still runs by itself once a day),
+  //      folded into the same lines — one line per subject. In the app the inspector asks no outside source but the phone clock (#98).
+  safe('insp','🌐','المقارنة بمصادر مستقلة',()=>{
+    const bx=(typeof zijInbox==='function')?zijInbox():[],R=bx[bx.length-1],APP=!!window.ZIJ_NATIVE_CFG;
+    if(!R){add('insp','🌐','المقارنة بمصادر مستقلة','info',navigator.onLine?'تُجرى الآن…':'تحتاج إنترنت — تُجرى وحدها مرة كل يوم');return;}
+    const mi=Math.max(0,Math.round((Date.now()-R.t)/60000)),age=mi<1?'الآن':mi<60?'قبل '+n(mi)+' د':mi<1440?'قبل '+n(Math.round(mi/60))+' س':'قبل '+n(Math.round(mi/1440))+' يوم';
+    const get=k=>(R.items||[]).find(i=>i.k===k);
+    if(!APP)['prayer','zone','hijri'].forEach(k=>{const it=get(k),me=items.find(i=>i.k===k);if(!it||!me)return;
+      if(it.lv==='warn'){me.lv='warn';me.detail+=' · المقارنة المستقلة ('+age+'): '+it.detail;}else me.detail+=' · المقارنة المستقلة توافق ('+age+')';});
+    ['clock','sun','qibla'].forEach(k=>{const it=get(k);if(it)add(k,it.icon,it.name,it.lv,it.detail+' — '+age);});
+  });
   // 8 · this copy of Al-Zij, and whether the phone keeps its settings
   safe('app','📱','نسخة الزيج',()=>{
     let keep=true;try{localStorage.setItem('zijChk','1');localStorage.removeItem('zijChk');}catch(e){keep=false;}
@@ -6781,7 +6794,12 @@ function zijHelpSheet(){
     '<div style="color:#8a8570;font-size:14px;margin:10px 0 4px">هذا كل ما سيُرسل:</div>'+
     '<pre id="zHp" style="white-space:pre-wrap;direction:rtl;text-align:right;font-family:Amiri,serif;font-size:13px;line-height:1.7;color:#cfc4a4;background:#0b0f17;border:1px solid rgba(201,163,93,.15);border-radius:12px;padding:10px;max-height:170px;overflow:auto;margin:0"></pre>'+
     '<button type="button" id="zHs" disabled style="margin-top:12px;width:100%;background:linear-gradient(180deg,#e6c983,#b8904a);color:#1a140a;border:0;border-radius:24px;padding:13px;font-family:Amiri,serif;font-size:20px;font-weight:700;opacity:.45">📤 أرسل</button>'+
-    '<div id="zHn" style="color:#8a8570;font-size:13px;text-align:center;margin-top:8px">لا يُرسل شيء إلا عندما تضغط «أرسل». لا اسمك ولا رقمك، والموقع مقرّب نحو كيلومتر.</div></div>';
+    '<div id="zHn" style="color:#8a8570;font-size:13px;text-align:center;margin-top:8px">لا يُرسل شيء إلا عندما تضغط «أرسل». لا اسمك ولا رقمك، والموقع مقرّب نحو كيلومتر.</div>'+
+    // #116: what «تشخيص كامل» and «صندوق الفاحص» showed, folded away at the bottom — for whoever wants the details; never part of the report
+    '<details id="zHtech" style="margin-top:14px;border-top:1px solid rgba(201,163,93,.15);padding-top:10px"><summary style="cursor:pointer;color:#8a8570;font-size:14px">🩺 تفاصيل تقنية — لا تُرسل مع البلاغ</summary>'+
+      '<div style="display:flex;gap:6px;margin:8px 0"><button type="button" id="zHtC" style="flex:1;background:#161c2c;border:1px solid rgba(201,163,93,.3);border-radius:12px;padding:8px;color:#cfc4a4;font-family:Amiri,serif;font-size:15px">📋 نسخ</button>'+
+      '<button type="button" id="zHtM" style="flex:1;background:#161c2c;border:1px solid rgba(201,163,93,.3);border-radius:12px;padding:8px;color:#cfc4a4;font-family:Amiri,serif;font-size:15px">📬 سجل المقارنات</button></div>'+
+      '<pre id="zHtT" style="white-space:pre-wrap;direction:rtl;text-align:right;font-family:Amiri,serif;font-size:12.5px;line-height:1.6;color:#a9a08a;background:#0b0f17;border:1px solid rgba(201,163,93,.12);border-radius:12px;padding:10px;max-height:220px;overflow:auto;margin:0"></pre></details></div>';
   document.body.appendChild(o);
   let topic='',chk=null;
   const refresh=()=>{if(chk)zq('zHp').textContent=zijReport(topic,zq('zHw').value.trim(),chk);};
@@ -6789,23 +6807,37 @@ function zijHelpSheet(){
   try{chk=zijFullCheck();}catch(e){chk={items:[{k:'x',icon:'⚠️',name:'الفحص',lv:'warn',detail:String(e&&e.message||e)}],warn:1};}
   const order=chk.items.slice().sort((a,b)=>(a.lv==='warn'?0:1)-(b.lv==='warn'?0:1)),mark={ok:'✅',warn:'⚠️',info:'ℹ️'};
   const ul=zq('zHcL'),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const liHTML=it=>'<span class="m">'+mark[it.lv]+'</span><div>'+(it.lv==='info'?'<span class="tg">معلومة</span>':'')+'<span class="nm">'+esc(it.name)+'</span> <span class="dt">'+esc(it.detail)+'</span></div>'+(it.fix?'<div class="fx">الحل: '+esc(it.fix)+'</div>':'');
+  const title=()=>{const w=chk.warn,ar=x=>String(x).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+    zq('zHcT').textContent=w?'⚠️ '+(w===1?'وجدنا شيئًا واحدًا يحتاج انتباهك':w===2?'وجدنا شيئين يحتاجان انتباهك':'وجدنا '+ar(w)+' أشياء تحتاج انتباهك'):'✅ كل شيء سليم';
+    zq('zHcT').style.color=w?'#f0b8a6':'#9fd1a2';};
+  // #116: when the independent comparison (or the sound test) brings something new, the list is redrawn at once
+  const redraw=()=>{if(!zq('zHelp'))return;try{chk=zijFullCheck();}catch(e){return;}
+    ul.innerHTML='';chk.items.slice().sort((a,b)=>(a.lv==='warn'?0:1)-(b.lv==='warn'?0:1)).forEach(it=>{const li=document.createElement('li');li.className='in'+(it.lv==='warn'?' warn':'');li.innerHTML=liHTML(it);ul.appendChild(li);});
+    title();refresh();};
   order.forEach((it,i)=>setTimeout(()=>{
     const li=document.createElement('li');if(it.lv==='warn')li.className='warn';
-    li.innerHTML='<span class="m">'+mark[it.lv]+'</span><div>'+(it.lv==='info'?'<span class="tg">معلومة</span>':'')+'<span class="nm">'+esc(it.name)+'</span> <span class="dt">'+esc(it.detail)+'</span></div>'+(it.fix?'<div class="fx">الحل: '+esc(it.fix)+'</div>':'');
+    li.innerHTML=liHTML(it);
     ul.appendChild(li);requestAnimationFrame(()=>li.classList.add('in'));zq('zHcB').style.width=Math.round((i+1)/order.length*100)+'%';
     if(i===order.length-1){
-      const w=chk.warn,ar=x=>String(x).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-      zq('zHcT').textContent=w?'⚠️ '+(w===1?'وجدنا شيئًا واحدًا يحتاج انتباهك':w===2?'وجدنا شيئين يحتاجان انتباهك':'وجدنا '+ar(w)+' أشياء تحتاج انتباهك'):'✅ كل شيء سليم';
-      zq('zHcT').style.color=w?'#f0b8a6':'#9fd1a2';
+      title();
       const s=zq('zHs');s.disabled=false;s.style.opacity='1';refresh();
+      // #116: the comparison with independent sources — run now when the last one is older than six hours (it needs the internet)
+      try{const bx=zijInbox(),R=bx[bx.length-1];if(navigator.onLine&&(!R||Date.now()-R.t>6*3600e3))zijInspect(true).then(r=>{if(r)redraw();}).catch(()=>{});}catch(e){}
     }
   },180*(i+1)));
+  try{const bx=zijInbox();if(bx.some(r=>!r.seen)){bx.forEach(r=>r.seen=true);zijInboxSave(bx);}}catch(e){}   // #116: seen here — the red dot on «المزيد» clears
   o.querySelectorAll('#zHt button').forEach(b=>b.addEventListener('click',()=>{topic=topic===b.dataset.t?'':b.dataset.t;
     o.querySelectorAll('#zHt button').forEach(x=>{const on=x.dataset.t===topic;x.style.borderColor=on?'#c9a35d':'rgba(201,163,93,.3)';x.style.color=on?'#eddba0':'#cfc4a4';x.style.background=on?'#2a2416':'#161c2c';});refresh();}));
   zq('zHw').addEventListener('input',refresh);
-  zq('zHsnd').addEventListener('click',()=>{try{window.zijSoundTest&&zijSoundTest();}catch(e){}zq('zHsndT').hidden=false;setTimeout(()=>{try{chk=zijFullCheck();}catch(e){}refresh();},900);});   // #114
+  zq('zHsnd').addEventListener('click',()=>{try{window.zijSoundTest&&zijSoundTest();}catch(e){}zq('zHsndT').hidden=false;setTimeout(redraw,900);});   // #114
   if(arguments[0]){const pre=o.querySelector('#zHt button[data-t="'+arguments[0]+'"]');if(pre)pre.click();}
   zq('zHx').addEventListener('click',()=>o.remove());
+  {const tx=()=>{try{return buildDiagReportText();}catch(e){return 'تعذّر: '+(e&&e.message);}};   // #116
+   zq('zHtech').addEventListener('toggle',()=>{if(zq('zHtech').open)zq('zHtT').textContent=tx();});
+   zq('zHtC').addEventListener('click',()=>{const t=tx(),ok=()=>{zq('zHtC').textContent='✅ نُسخ';setTimeout(()=>{if(zq('zHtC'))zq('zHtC').textContent='📋 نسخ';},1800);};
+     try{navigator.clipboard.writeText(t).then(ok).catch(()=>{});}catch(e){}});
+   zq('zHtM').addEventListener('click',()=>{if(typeof zijInboxOpen==='function')zijInboxOpen();});}
   o.addEventListener('click',e=>{if(e.target===o)o.remove();});
   zq('zHs').addEventListener('click',async()=>{
     const text=zijReport(topic,zq('zHw').value.trim(),chk);zijLog('بلاغ',topic||'فحص عام');
@@ -6917,9 +6949,9 @@ function zijInboxBadge(){
   let b=zq('zMail');const host=zq('mCheck');
   if(!b&&host){b=document.createElement('button');b.type='button';b.id='zMail';b.className='z-btn';b.setAttribute('data-notr','');
     b.style.cssText='position:relative;display:block;width:100%;margin:0 0 10px;font-size:18px;padding:11px 14px';
-    b.addEventListener('click',zijInboxOpen);host.prepend(b);}
+    b.addEventListener('click',()=>{if(window.zijHelp)zijHelp();else zijInboxOpen();});host.prepend(b);}
   if(!b)return;const n=zijInboxUnread();
-  b.innerHTML=(zijInbox().length?'📬':'📭')+' '+zL('صندوق الفاحص','Inspector mailbox')+(n?' <span style="display:inline-block;min-width:22px;height:22px;border-radius:11px;background:#a4453a;color:#fff;font:700 14px/22px Georgia,serif;padding:0 5px">'+n+'</span>':'');
+  b.innerHTML='🛟 '+zL('عندك مشكلة؟ — فحص عام','A problem? — full check')+(n?' <span style="display:inline-block;min-width:22px;height:22px;border-radius:11px;background:#a4453a;color:#fff;font:700 14px/22px Georgia,serif;padding:0 5px">'+n+'</span>':'');
   // a red dot on «More» when the inspector found something serious
   const mt=document.querySelector('.htab [data-go="more"]');
   if(mt){let d=mt.querySelector('.zDot');if(n&&!d){d=document.createElement('i');d.className='zDot';d.style.cssText='position:absolute;top:3px;left:calc(50% + 4px);width:10px;height:10px;border-radius:50%;background:#e0796d;box-shadow:0 0 0 2px #0a0c12;pointer-events:none';mt.style.position='relative';mt.appendChild(d);}if(!n&&d)d.remove();}
@@ -6981,13 +7013,14 @@ async function zijInspect(force){
   return R;
 }
 function zijInboxPop(it){
+  if(zq('zHelp'))return;   // #116: the check is open and already shows it
   const old=zq('zChkAlert');if(old)old.remove();
   const b=document.createElement('div');b.id='zChkAlert';b.setAttribute('data-notr','');
   b.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:45;background:#1a1610;border:1px solid #c9a35d;border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px #000a;font-family:'+zL('Amiri,serif','"EB Garamond",Georgia,serif')+';color:#eddba0;font-size:16px;line-height:1.6;direction:'+zL('rtl','ltr');
   b.innerHTML='📬 '+it.icon+' <b>'+it.name+'</b>: '+it.detail+
-    '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="zChkOpen" class="z-btn" style="flex:1;margin:0">'+zL('افتح الصندوق','Open the mailbox')+'</button><button type="button" id="zChkHide" class="z-btn" style="flex:0 0 auto;margin:0">'+zL('إخفاء','Hide')+'</button></div>';
+    '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="zChkOpen" class="z-btn" style="flex:1;margin:0">'+zL('افتح الفحص','Open the check')+'</button><button type="button" id="zChkHide" class="z-btn" style="flex:0 0 auto;margin:0">'+zL('إخفاء','Hide')+'</button></div>';
   document.body.appendChild(b);
-  zq('zChkHide').onclick=()=>b.remove();zq('zChkOpen').onclick=()=>{b.remove();zijInboxOpen();};
+  zq('zChkHide').onclick=()=>b.remove();zq('zChkOpen').onclick=()=>{b.remove();if(window.zijHelp)zijHelp();else zijInboxOpen();};
 }
 function zijInboxOpen(){
   const old=zq('zInbox');if(old)old.remove();
