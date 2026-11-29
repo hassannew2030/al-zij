@@ -107,8 +107,8 @@
     var Cap = root.Capacitor || {};
     var h = ((Cap.PluginHeaders || []).filter(function (x) { return x && x.name === 'ZijGeocoder'; })[0]) || null;
     return { geo: !!(h || (Cap.Plugins && Cap.Plugins.ZijGeocoder && Cap.Plugins.ZijGeocoder.reverse)),
-             methods: h ? h.methods.map(function (m) { return m.name; }).filter(function (n) { return /reverse|forward|openSettings/.test(n); }) : [],
-             headers: (Cap.PluginHeaders || []).length, last: lastGeo };
+             methods: h ? h.methods.map(function (m) { return m.name; }).filter(function (n) { return /reverse|forward|openSettings|position|locationStatus/.test(n); }) : [],
+             headers: (Cap.PluginHeaders || []).length, last: lastGeo, gps: api && api.geo ? 'iphone' : 'webview' };
   }
   var lastGeo = '';
 
@@ -168,10 +168,51 @@
   }
   function child(win) {
     guard(win);
+    try { geoShim(win); } catch (e) {}
     var doc = win.document;
     var go = function () { try { hideSky(doc); } catch (e) {} };
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', go); else go();
   }
+  // ---- #123 (29 Nov 2026): the location from the iPhone itself (ZijGeocoder.position → CLLocationManager) behind
+  // navigator.geolocation. The web view's own geolocation asks a second permission, as «localhost», and asks it again after a
+  // day; this way the only window is the app's own, named «الزيج». Codes and shapes as the web's, so the page is unchanged.
+  function geoShim(win) {
+    var P = plugin();
+    if (!P || typeof P.position !== 'function' || !win || !win.navigator) return false;
+    var asPos = function (r) {
+      return { coords: { latitude: +r.lat, longitude: +r.lon, accuracy: +r.accuracy,
+                         altitude: r.altitudeAccuracy >= 0 ? +r.altitude : null, altitudeAccuracy: r.altitudeAccuracy >= 0 ? +r.altitudeAccuracy : null,
+                         heading: null, speed: null }, timestamp: +r.timestamp || Date.now() };
+    };
+    var asErr = function (e) {
+      var c = String((e && e.code) || ''), m = String((e && e.message) || e || '');
+      var code = c === '1' || /denied/i.test(m) ? 1 : c === '3' || /timeout/i.test(m) ? 3 : 2;
+      return { code: code, message: m, PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 };
+    };
+    var num = function (v, d) { v = +v; return isFinite(v) && v > 0 ? v : d; };
+    var get = function (ok, bad, o) {
+      o = o || {};
+      P.position({ high: !!o.enableHighAccuracy, timeout: num(o.timeout, 30000), maxAge: num(o.maximumAge, 0) })
+        .then(function (r) { if (typeof ok === 'function') ok(asPos(r)); },
+              function (e) { if (typeof bad === 'function') bad(asErr(e)); });
+    };
+    var watches = {}, seq = 0;
+    var geo = {
+      getCurrentPosition: get,
+      // a watch = one position now, then every 30 s while it is kept (the page uses one, for the old navigation screen)
+      watchPosition: function (ok, bad, o) {
+        var id = ++seq;
+        var next = function (ms) { if (watches[id]) watches[id] = setTimeout(tick, ms); };
+        var tick = function () { if (watches[id]) get(function (p) { if (watches[id]) { ok(p); next(30000); } }, function (e) { if (watches[id]) { if (typeof bad === 'function') bad(e); next(60000); } }, o); };
+        watches[id] = true; tick(); return id;
+      },
+      clearWatch: function (id) { if (watches[id] && watches[id] !== true) clearTimeout(watches[id]); delete watches[id]; }
+    };
+    try { Object.defineProperty(win.navigator, 'geolocation', { value: geo, configurable: true, enumerable: true }); }
+    catch (e) { return false; }
+    return win.navigator.geolocation === geo;
+  }
+
   // the site's own pages: open them on alzijapp.com (Safari), not inside the app where they do not exist
   function links(doc) {
     doc.addEventListener('click', function (e) {
@@ -183,11 +224,12 @@
   }
 
   var api = { guard: guard, child: child, allowed: allowed, forward: forward, openSettings: openSettings, blocked: blocked, version: 3, diag: diag,
-              asNominatim: asNominatim, asBigDataCloud: asBigDataCloud, myRegion: myRegion };
+              asNominatim: asNominatim, asBigDataCloud: asBigDataCloud, myRegion: myRegion, geoShim: geoShim };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.ZijPrivacy = api;
   if (!root.ZIJ_NATIVE_CFG) return;          // only inside the app
   guard(root);
+  try { api.geo = geoShim(root); } catch (e) { api.geo = false; }   // #123
   wrapSrcdoc(root);
   links(root.document);
   var ready = function () { try { hideMain(root.document); } catch (e) {} };
