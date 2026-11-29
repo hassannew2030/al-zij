@@ -5966,8 +5966,8 @@ function tzlookup(Y,W){var X="XKXJXJXIXIXSXSXRXRXQXQXP##U;U;U;#$UZUZUZUZUZXHXGXG
     return Math.round((Date.UTC(+q.year,+q.month-1,+q.day,+q.hour%24,+q.minute,+q.second)-Math.floor(date.getTime()/1000)*1000)/60000)/60;}catch(e){return null;}}
   function zoneAt(lat,lon,date){if(typeof tzlookup!=='function'||!isFinite(lat)||!isFinite(lon))return null;date=date||new Date();
     try{const z=tzlookup(lat,lon),off=offsetOf(z,date);if(off==null)return null;
-      // near a border the table can name the neighbour: look 25 km around; one disagreeing point = not sure
-      const sure=[[.23,0],[-.23,0],[0,.25],[0,-.25]].every(([a,b])=>{try{const o=offsetOf(tzlookup(Math.max(-89.9,Math.min(89.9,lat+a)),((lon+b+540)%360)-180),date);return o===off;}catch(e){return false;}});
+      // near a border the table can name the neighbour: look around (8 points at 25 km, 4 at 12 km); one disagreeing point = not sure
+      const sure=[[.23,0],[-.23,0],[0,.25],[0,-.25],[.16,.18],[.16,-.18],[-.16,.18],[-.16,-.18],[.11,0],[-.11,0],[0,.12],[0,-.12]].every(([a,b])=>{try{const o=offsetOf(tzlookup(Math.max(-89.9,Math.min(89.9,lat+a)),((lon+b+540)%360)-180),date);return o===off;}catch(e){return false;}});
       return {zone:z,off,sure};}catch(e){return null;}}
   function record(offSec,src){if(!isFinite(offSec))return;jset(KR,{off:Math.round(offSec),at:Date.now(),src:src||''});}
   function ref(){return jget(KR);}
