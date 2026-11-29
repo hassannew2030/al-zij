@@ -109,11 +109,11 @@
     if (Date.now() - last < 2 * 60e3) return;        // every opening (was every 6 hours until 25 Nov); two checks ≥ 2 min apart
     running = true; LS.set('zijLiveCheck', String(Date.now()));
     var target;
-    getText(SITE + '/version.json?t=' + Date.now()).then(function (t) {
+    getText(SITE + '/version.json?t=' + Math.random().toString(36).slice(2)).then(function (t) {
       target = String((JSON.parse(t) || {}).build || '');
       var have = Math.max(num(CFG.build), snap && snap.native === CFG.native ? num(snap.build) : 0);
       if (!target || num(target) <= have || bad.indexOf(target) !== -1) throw 'up-to-date';
-      return getText(SITE + '/index.html?t=' + Date.now());
+      return getText(SITE + '/index.html?t=' + Math.random().toString(36).slice(2));
     }).then(function (html) {
       if (!valid(html, target)) throw new Error('downloaded page failed the checks');
       var cfg = {}; for (var k in CFG) cfg[k] = CFG[k];
@@ -129,7 +129,7 @@
         function site() {
           if (j >= fromSite.length) return Promise.resolve();
           var f = fromSite[j++];
-          return getText(SITE + '/' + f + '?t=' + Date.now()).then(function (js) {
+          return getText(SITE + '/' + f + '?t=' + Math.random().toString(36).slice(2)).then(function (js) {
             if (js.length < 50 || /^\s*</.test(js)) throw new Error('not a script: ' + f);
             return FS.writeFile({ path: dir + '/' + f, data: js, directory: DIR, encoding: 'utf8', recursive: true });
           }).then(site);
