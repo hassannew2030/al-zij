@@ -106,7 +106,8 @@
   function maybeDownload() {
     if (running || !FS || !WV || !navigator.onLine) return;
     var last = num(LS.get('zijLiveCheck'));
-    if (Date.now() - last < 2 * 60e3) return;        // every opening (was every 6 hours until 25 Nov); two checks ≥ 2 min apart
+    var gap = Date.now() - last;                       // every opening (was every 6 hours until 25 Nov); two checks ≥ 2 min apart;
+    if (gap >= 0 && gap < 2 * 60e3) return;          // #122: a check stamped while the clock was ahead does not freeze the next ones
     running = true; LS.set('zijLiveCheck', String(Date.now()));
     var target;
     getText(SITE + '/version.json?t=' + Math.random().toString(36).slice(2)).then(function (t) {
