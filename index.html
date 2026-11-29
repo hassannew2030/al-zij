@@ -5957,9 +5957,15 @@ function tzlookup(Y,W){var X="XKXJXJXIXIXSXSXRXRXQXQXP##U;U;U;#$UZUZUZUZUZXHXGXG
   const KR='zijTimeRef',KS='zijTimeSeen';
   const jget=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
   const seen0=+jget(KS)||0;let back=seen0&&Date.now()<seen0-5*60e3?seen0-Date.now():0;   // set back since the last time Al-Zij saw the clock
-  let a0={d:Date.now(),p:performance.now()},moved=0;
-  function tick(){const d=Date.now(),p=performance.now(),drift=(d-a0.d)-(p-a0.p);
-    if(Math.abs(drift)>90e3){moved=drift;a0={d,p};try{zijLog('ساعة الجوال','تغيّرت أثناء التشغيل '+(drift>0?'+':'−')+Math.round(Math.abs(drift)/60e3)+' د');}catch(e){}}
+  let a0={d:Date.now(),p:performance.now()},lt=Date.now(),moved=0;
+  // review 29 Nov: performance.now() stops while an iPhone or a Mac sleeps, so waking up looks exactly like a clock moved forward.
+  // A tick that comes much later than its 30 s (sleep, a paused page) only re-anchors; a forward jump cannot be told from sleep,
+  // a backward one can (sleep never moves the clock back).
+  function tick(){const d=Date.now(),p=performance.now();
+    if(!a0||d-lt>75e3){a0={d,p};lt=d;if(d>(+jget(KS)||0))jset(KS,d);return;}
+    const drift=(d-a0.d)-(p-a0.p);lt=d;
+    if(drift<-90e3){moved=drift;a0={d,p};try{zijLog('ساعة الجوال','رجعت أثناء التشغيل '+Math.round(-drift/60e3)+' د');}catch(e){}}
+    else if(drift>90e3)a0={d,p};
     if(d>(+jget(KS)||0))jset(KS,d);}
   // the zone's offset at a moment, from the phone's own zone rules (works offline)
   function offsetOf(zone,date){try{const f=new Intl.DateTimeFormat('en-US',{timeZone:zone,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
@@ -5993,7 +5999,7 @@ function tzlookup(Y,W){var X="XKXJXJXIXIXSXSXRXRXQXQXP##U;U;U;#$UZUZUZUZUZXHXGXG
   function ref(){return jget(KR);}
   window.zijTime={zoneAt,offsetOf,record,ref,measure:measureApp,back:()=>back,moved:()=>moved};
   tick();setInterval(()=>{if(document.visibilityState==='visible')tick();},30e3);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){a0={d:Date.now(),p:performance.now()};setTimeout(measureApp,3000);}});   // a paused page must not look like a moved clock
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){a0={d:Date.now(),p:performance.now()};lt=Date.now();setTimeout(measureApp,3000);}else a0=null;});   // a paused page must not look like a moved clock
   setTimeout(measureApp,3000);   // #119: before the automatic message below (8 s), so a clock that was just set right is not reported
   // the automatic message: once a day per finding, a few seconds after opening, only for what moves the adhan (clock, zone)
   setTimeout(()=>{try{if(typeof zijFullCheck!=='function'||typeof zijInboxPop!=='function')return;
@@ -6698,6 +6704,12 @@ function zijFullCheck(){
   const en=(()=>{try{return localStorage.getItem('zijDigits')==='en';}catch(e){return false;}})();
   const n=x=>en?String(x):String(x).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace(/\./g,'٫');
   const items=[],add=(k,icon,name,lv,detail,fix)=>items.push({k,icon,name,lv,detail,fix:fix||''});
+  // counted words (review 29 Nov): «٧ دقائق»، «ساعتان»، «٣٠ ثانية» — not «٧ د» or «٠ ث»
+  const CN={sec:['ثانية واحدة','ثانيتان','ثانيتين','ثوانٍ','ثانية','ثانية'],min:['دقيقة واحدة','دقيقتان','دقيقتين','دقائق','دقيقة','دقيقة'],
+    hr:['ساعة واحدة','ساعتان','ساعتين','ساعات','ساعة','ساعة'],day:['يوم واحد','يومان','يومين','أيام','يومًا','يوم']};
+  const cnt=(v,f,c)=>{v=Math.round(Math.abs(v));if(v===1)return f[0];if(v===2)return c==='nom'?f[1]:f[2];const r=v%100;return n(v)+' '+(r>=3&&r<=10?f[3]:r>=11?f[4]:f[5]);};
+  const span=(ms,c)=>{const m=Math.abs(ms)/60e3;return m<1?'أقل من دقيقة':m<120?cnt(m,CN.min,c):m<2880?cnt(m/60,CN.hr,c):cnt(m/1440,CN.day,c);};
+  const ago=t=>{const ms=Date.now()-t;return ms<60e3?'الآن':'قبل '+span(ms,'gen');};
   const safe=(k,icon,name,f)=>{try{f();}catch(e){add(k,icon,name,'info','تعذّر هذا الفحص ('+String(e&&e.message||e).slice(0,60)+')');}};
   const now=new Date(),h=hijriCal.fromGregorian(now),p=observer.realPrayerTimes(now,h);
   // 1 · prayer times: the official table, and the astronomical calculation as its witness
@@ -6722,34 +6734,39 @@ function zijFullCheck(){
   // 4 · the phone's time zone against the place (known offline for Saudi Arabia and Malaysia)
   safe('zone','🕐','المنطقة الزمنية',()=>{
     const have=-now.getTimezoneOffset()/60,U=(typeof zijUqCheck==='function')?zijUqCheck(now):null,want=U?3:(p.official&&p.official.my)?8:null;
-    const u=x=>'غرينتش '+(x>=0?'+':'−')+n(Math.abs(x));   // «UTC+3» turns around inside Arabic text
+    const u=x=>'غرينتش\u00a0'+(x>=0?'+':'−')+n(Math.abs(x));   // «UTC+3» turns around inside Arabic text; a no-break space keeps «غرينتش +٣» on one line
     const Z=want==null&&window.zijTime?zijTime.zoneAt(observer.lat,observer.lon,now):null;   // #118: everywhere else, from the coordinates (offline)
-    if(want==null&&Z&&Z.off!==have&&!Z.sure)add('zone','🕐','المنطقة الزمنية','info','الجوال على '+u(have)+'، والمكان قرب حدود منطقة زمنية ('+u(Z.off)+')');
-    else if(want==null&&Z)add('zone','🕐','المنطقة الزمنية',Z.off===have?'ok':'warn',Z.off===have?'الجوال على توقيت المكان ('+u(have)+')':'الجوال على '+u(have)+' والمكان على '+u(Z.off)+' — كل المواقيت تتقدّم أو تتأخر',Z.off===have?'':'في إعدادات الجوال: عام ← التاريخ والوقت ← «تلقائيًا»');
-    else if(want==null)add('zone','🕐','المنطقة الزمنية','ok','الجوال على '+u(have));
-    else add('zone','🕐','المنطقة الزمنية',have===want?'ok':'warn',have===want?'الجوال على توقيت المكان ('+u(have)+')':'الجوال على '+u(have)+' والمكان على '+u(want)+' — كل المواقيت تتقدّم أو تتأخر',have===want?'':'في إعدادات الجوال: عام ← التاريخ والوقت ← «تلقائيًا»');
+    const place=want!=null?want:Z?Z.off:null,fix='في إعدادات الجوال: عام ← التاريخ والوقت ← «تلقائيًا»';
+    // review 29 Nov: the difference said plainly («فرق ساعة واحدة»), not «تتقدّم أو تتأخر»
+    const gap=d=>{d=Math.abs(d);const w=Math.floor(d+1e-9),f=Math.round((d-w)*4)/4,fr=f===.5?'نصف':f===.25?'ربع':f===.75?'ثلاثة أرباع':'';
+      return w===1?(fr?'ساعة و'+fr:'ساعة واحدة'):w===2?'ساعتين'+(fr?' و'+fr:''):w?cnt(w,CN.hr,'gen')+(fr?' و'+fr:''):fr+' ساعة';};
+    if(place==null){add('zone','🕐','المنطقة الزمنية','ok','الجوال على '+u(have));return;}
+    if(place===have){add('zone','🕐','المنطقة الزمنية','ok','الجوال على توقيت المكان ('+u(have)+')');return;}
+    // a city set by hand may be far from the phone on purpose: say it, but do not raise the alarm (review 29 Nov)
+    if(L('zijLockByUser')==='1'){add('zone','🕐','المنطقة الزمنية','info','المدينة التي اخترتها على '+u(place)+'، والجوال على '+u(have));return;}
+    if(want==null&&!Z.sure){add('zone','🕐','المنطقة الزمنية','info','الجوال على '+u(have)+'، والمكان قرب حدود منطقة زمنية ('+u(place)+')');return;}
+    add('zone','🕐','المنطقة الزمنية','warn','الجوال على '+u(have)+' والمكان على '+u(place)+' — فرق '+gap(place-have)+' بين ساعة الجوال ووقت المكان',fix);
   });
   // 4b · #118: the phone clock — the last good measurement (online), a clock moved while open, or set back since the last opening
   safe('clock','🕐','ساعة الجوال',()=>{if(!window.zijTime)return;
     const fix='فعّل الضبط التلقائي: إعدادات الجوال ← عام ← التاريخ والوقت ← «تلقائيًا»',b=zijTime.back(),m=zijTime.moved(),R=zijTime.ref();
-    const dm=x=>{const v=Math.round(Math.abs(x)/60e3);return v<1?'أقل من دقيقة':n(v)+' د';};
-    if(b)return add('clock','🕐','ساعة الجوال','warn','رجعت إلى الوراء '+dm(b)+' منذ آخر فتح للزيج',fix);
-    if(m)return add('clock','🕐','ساعة الجوال','warn','تغيّرت '+(m>0?'إلى الأمام ':'إلى الوراء ')+dm(m)+' والزيج مفتوح',fix);
+    if(b)return add('clock','🕐','ساعة الجوال','warn','رجعت إلى الوراء '+span(b,'gen')+' منذ آخر فتح للزيج',fix);
+    if(m)return add('clock','🕐','ساعة الجوال','warn','رجعت إلى الوراء '+span(m,'gen')+' والزيج مفتوح',fix);
     if(!R)return;   // never measured (offline ever since): say nothing rather than promise
-    const ag=Math.max(0,Math.round((Date.now()-R.at)/60000)),age=ag<1?'الآن':ag<60?'قبل '+n(ag)+' د':ag<1440?'قبل '+n(Math.round(ag/60))+' س':'قبل '+n(Math.round(ag/1440))+' يوم';
-    if(Math.abs(R.off)>120)add('clock','🕐','ساعة الجوال','warn',(R.off>0?'مقدّمة ':'متأخرة ')+dm(R.off*1000)+' عن الوقت الحقيقي (آخر قياس '+age+')',fix);
-    else add('clock','🕐','ساعة الجوال','ok','مضبوطة — الفرق '+n(Math.abs(R.off))+' ث (آخر قياس '+age+')');
+    const age=ago(R.at),o=Math.abs(R.off);
+    if(o>120)add('clock','🕐','ساعة الجوال','warn',(R.off>0?'مقدّمة ':'متأخرة ')+span(o*1000,'gen')+' عن الوقت الحقيقي (آخر قياس '+age+')',fix);
+    else add('clock','🕐','ساعة الجوال','ok','مضبوطة'+(o?' — الفرق '+cnt(o,CN.sec,'nom'):'')+' (آخر قياس '+age+')');
   });
   // 5 · the location: where it comes from, how exact, how old
   safe('loc','📍','الموقع',()=>{
     const src=L('zijLocSrc'),acc=+L('zijLocAcc')||0,byUser=L('zijLockByUser')==='1',denied=L('zijLocDenied')==='1';
     let last=null;try{last=JSON.parse(L('zijLocLast')||'null');}catch(e){}
-    const age=last&&last.at?Math.round((Date.now()-last.at)/60000):null,ago=age==null?'':age<1?' — الآن':age<60?' — قبل '+n(age)+' د':age<1440?' — قبل '+n(Math.round(age/60))+' س':' — قبل '+n(Math.round(age/1440))+' يوم';
+    const lago=last&&last.at?' — '+ago(last.at):'';
     const name=zijPlaceName();
     if(byUser)add('loc','📍','الموقع','ok','مثبّت بيدك'+(name?' · '+name:''));
     else if(denied)add('loc','📍','الموقع','warn','إذن الموقع مرفوض — المواقيت لمكان تقريبي','في إعدادات الجوال: الخصوصية ← خدمات الموقع ← الزيج ← «أثناء الاستخدام»');
-    else if(src==='net'||acc>1500)add('loc','📍','الموقع','info','تقريبي'+(acc?' (±'+n(acc>=1000?Math.round(acc/1000):acc)+(acc>=1000?' كم)':' م)'):'')+(name?' · '+name:'')+ago,'اسمح بالموقع الدقيق للزيج من إعدادات الجوال');
-    else add('loc','📍','الموقع','ok','من الجوال'+(acc?' بدقة ±'+n(Math.round(acc))+' م':'')+(name?' · '+name:'')+ago);
+    else if(src==='net'||acc>1500)add('loc','📍','الموقع','info','تقريبي'+(acc?' (±'+n(acc>=1000?Math.round(acc/1000):acc)+(acc>=1000?' كم)':' م)'):'')+(name?' · '+name:'')+lago,'اسمح بالموقع الدقيق للزيج من إعدادات الجوال');
+    else add('loc','📍','الموقع','ok','من الجوال'+(acc?' بدقة ±'+n(Math.round(acc))+' م':'')+(name?' · '+name:'')+lago);
   });
   // 6 · the compass (the Qibla screen's own sensor state, if it was opened)
   safe('compass','🧭','البوصلة',()=>{
@@ -6764,8 +6781,8 @@ function zijFullCheck(){
   // 6b · the compass sounds (#114): on or off in the settings, and the sound engine's state; the test button is under the list
   safe('sound','🔊','صوت البوصلة',()=>{
     const on=L('zijCompassSound')!=='0',st=(window.zijAudioState&&zijAudioState())||'';
-    const stA={running:'يعمل',suspended:'موقوف حتى تلمس الشاشة',interrupted:'مقاطَع (مكالمة أو تطبيق آخر)',closed:'مغلق'}[st]||'لم يبدأ بعد — يبدأ مع أول لمسة في القبلة';
-    add('sound','🔊','صوت البوصلة',on&&st==='running'?'ok':'info',(on?'مفعّل':'مطفأ من الإعدادات')+' · المحرّك: '+stA+' — زر الصامت يكتمه، أما الأذان فتنبيه من النظام');
+    const stA={running:'جاهز',suspended:'متوقف حتى تلمس الشاشة',interrupted:'قطعته مكالمة أو تطبيق آخر',closed:'مغلق'}[st]||'يبدأ مع أول لمسة في القبلة';
+    add('sound','🔊','صوت البوصلة',on&&st==='running'?'ok':'info',(on?'مفعّل · '+stA:'مطفأ من الإعدادات')+'. وضع الصامت يكتمه، ويكتم صوت الأذان أيضًا');
   });
   // 7 · the alerts — the most important line: in the app, how many days of adhan are saved on the phone
   safe('alerts','🔔','التنبيهات',()=>{
@@ -6824,7 +6841,7 @@ function zijReport(topic,words,chk){
     '🛟 بلاغ من الزيج — '+(topic||'فحص عام'),
     'كلام المستخدم: '+(words||'(لم يكتب شيئًا)'),
     '',
-    '— نتيجة الفحص (على الجوال، بلا إنترنت) —',
+    '— نتيجة الفحص على الجوال —',
     ...c.items.map(i=>mark[i.lv]+' '+i.name+': '+i.detail),
     '',
     '— جهازك —',
@@ -6864,7 +6881,7 @@ function zijHelpSheet(){
     '<div style="background:#0b0f17;border:1px solid rgba(201,163,93,.22);border-radius:16px;padding:12px 12px 8px;margin:10px 0 12px">'+
       '<div id="zHcT" style="color:#eddba0;font-size:17px;font-weight:700">🔎 جارٍ فحص الزيج على جوالك…</div><div class="bar"><i id="zHcB"></i></div><ul id="zHcL" class="ck" style="margin-top:6px"></ul>'+
       '<button type="button" id="zHsnd" style="margin:8px 0 2px;width:100%;background:#161c2c;border:1px solid rgba(201,163,93,.3);border-radius:12px;padding:9px;color:#eddba0;font-family:Amiri,serif;font-size:16px">🔊 جرّب صوت البوصلة</button>'+
-      '<div id="zHsndT" hidden style="color:#cfc4a4;font-size:14px;line-height:1.7;padding:4px 2px 2px">هل سمعت طقطقتين ثم نغمة؟ إن لم تسمع شيئًا: الجوال على الصامت أو الصوت منخفض — صوت البوصلة يتبع زر الصامت، أما الأذان فتنبيه من النظام يصل مع الصامت أيضًا.</div></div>'+
+      '<div id="zHsndT" hidden style="color:#cfc4a4;font-size:14px;line-height:1.7;padding:4px 2px 2px">هل سمعت طقطقتين ثم نغمة؟ إن لم تسمع شيئًا فالجوال على الصامت أو الصوت منخفض. ووضع الصامت يكتم صوت الأذان أيضًا: يصل الإشعار مكتوبًا بلا صوت.</div></div>'+
     '<div style="color:#8a8570;font-size:14px;margin:0 0 6px">إن أردت (اختياري): اختر الموضوع، واكتب بضع كلمات.</div>'+
     '<div id="zHt" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">'+topics.map(([i,t])=>'<button type="button" data-t="'+t+'">'+i+' '+t+'</button>').join('')+'</div>'+
     '<textarea id="zHw" rows="2" placeholder="مثلًا: الأذان لم يصل الفجر" style="width:100%;box-sizing:border-box;margin-top:8px;background:#0b0f17;border:1px solid rgba(201,163,93,.3);border-radius:12px;color:#eddba0;font-family:Amiri,serif;font-size:16px;padding:10px"></textarea>'+
@@ -7053,7 +7070,7 @@ async function zijInspect(force){
   const APP=!!window.ZIJ_NATIVE_CFG;   // #98 (أ): the app asks Aladhan nothing; the phone's own full check stands in for it
   if(APP)try{zijFullCheck().items.filter(i=>['prayer','zone','hijri'].includes(i.k)).forEach(i=>add(i.k,i.icon,i.name,i.lv,i.detail+(i.fix?' — '+i.fix:'')));}catch(e){}
   const rec=APP?null:await zijPrayCheck(true);const A=APP?null:window.__zijAladhan;let zoneBad=false;
-  if(A&&A.meta&&A.meta.timezone){const z=A.meta.timezone,now=new Date(),want=zijZoneOffset(z,now),have=-now.getTimezoneOffset()/60,u=x=>'UTC'+(x>=0?'+':'')+x;zoneBad=Math.abs(want-have)>0.01;
+  if(A&&A.meta&&A.meta.timezone){const z=A.meta.timezone,now=new Date(),want=zijZoneOffset(z,now),have=-now.getTimezoneOffset()/60,u=x=>zL('غرينتش\u00a0'+(x>=0?'+':'−')+Math.abs(x),'UTC'+(x>=0?'+':'')+x);zoneBad=Math.abs(want-have)>0.01;
     add('zone','🌍',zL('المنطقة الزمنية','Time zone'),zoneBad?'warn':'ok',!zoneBad?zL('الجوال على توقيت المكان ('+z+')','The phone follows the local time zone ('+z+')')
       :zL('الجوال على '+u(have)+' والمكان على '+u(want)+' ('+z+') — غيّر المنطقة الزمنية في إعدادات الجوال','The phone is on '+u(have)+' but this place is on '+u(want)+' ('+z+') — change the time zone in the phone settings'));}
   const why=zL(' — بسبب المنطقة الزمنية',' — because of the time zone');
