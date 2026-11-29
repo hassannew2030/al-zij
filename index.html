@@ -5948,14 +5948,15 @@ function tzlookup(Y,W){var X="XKXJXJXIXIXSXSXRXRXQXQXP##U;U;U;#$UZUZUZUZUZXHXGXG
 <script>
 /* ===== #118 ساعة الزيج الداخلية — zijTime (29 Nov 10:31).
    One place that knows how far the phone's clock and time zone can be trusted, online or not:
-   · the last good measurement against alzijapp.com's own clock (the website measures on every update check; nothing about the user is sent),
+   · the last good measurement against alzijapp.com's own clock — the website on every update check, the app through Capacitor's own native HTTP
+     (#119; nothing about the user is sent, not even the phone's time: the cache-buster is random),
    · a clock moved while Al-Zij is open (wall clock against the monotonic clock) or set back since the last opening,
    · the time zone the coordinates belong to (tz-lookup above + the phone's own zone rules), with a border test around the point.
    It only warns; it never shifts the times by itself (the phone's notifications ring by the phone's clock). */
 (function(){
   const KR='zijTimeRef',KS='zijTimeSeen';
   const jget=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
-  const seen0=+jget(KS)||0,back=seen0&&Date.now()<seen0-5*60e3?seen0-Date.now():0;   // set back since the last time Al-Zij saw the clock
+  const seen0=+jget(KS)||0;let back=seen0&&Date.now()<seen0-5*60e3?seen0-Date.now():0;   // set back since the last time Al-Zij saw the clock
   let a0={d:Date.now(),p:performance.now()},moved=0;
   function tick(){const d=Date.now(),p=performance.now(),drift=(d-a0.d)-(p-a0.p);
     if(Math.abs(drift)>90e3){moved=drift;a0={d,p};try{zijLog('ساعة الجوال','تغيّرت أثناء التشغيل '+(drift>0?'+':'−')+Math.round(Math.abs(drift)/60e3)+' د');}catch(e){}}
@@ -5969,11 +5970,31 @@ function tzlookup(Y,W){var X="XKXJXJXIXIXSXSXRXRXQXQXP##U;U;U;#$UZUZUZUZUZXHXGXG
       // near a border the table can name the neighbour: look around (8 points at 25 km, 4 at 12 km); one disagreeing point = not sure
       const sure=[[.23,0],[-.23,0],[0,.25],[0,-.25],[.16,.18],[.16,-.18],[-.16,.18],[-.16,-.18],[.11,0],[-.11,0],[0,.12],[0,-.12]].every(([a,b])=>{try{const o=offsetOf(tzlookup(Math.max(-89.9,Math.min(89.9,lat+a)),((lon+b+540)%360)-180),date);return o===off;}catch(e){return false;}});
       return {zone:z,off,sure};}catch(e){return null;}}
-  function record(offSec,src){if(!isFinite(offSec))return;jset(KR,{off:Math.round(offSec),at:Date.now(),src:src||''});}
+  function record(offSec,src){if(!isFinite(offSec))return;jset(KR,{off:Math.round(offSec),at:Date.now(),src:src||''});
+    if(Math.abs(offSec)<=120){back=0;moved=0;jset(KS,Date.now());}}   // a good measurement after the clock was set back or moved = it was set right
+  // #119 · the app measures too (29 Nov 10:57). The web view cannot read the Date header of
+  // alzijapp.com (CORS), but Capacitor's own HTTP plugin is always in the app (the config only turns off its fetch patch) and returns
+  // every header natively. The same address and file as the update check; due when never measured, older than 6 h, wrong last time,
+  // or after the clock was set back or moved; never twice in 2 minutes; an answer slower than 5 s is not trusted.
+  let lastM=0;
+  function measureApp(){const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform()||navigator.onLine===false)return;
+    const R=ref();if(R&&Math.abs(R.off)<=120&&Date.now()-R.at<6*3600e3&&!back&&!moved)return;
+    if(Date.now()-lastM<120e3)return;lastM=Date.now();
+    let H=null;try{H=(C.Plugins&&C.Plugins.CapacitorHttp)||(C.registerPlugin&&C.registerPlugin('CapacitorHttp'));}catch(e){}if(!H||typeof H.get!=='function')return;
+    const site=String((window.ZIJ_NATIVE_CFG||{}).site||'https://alzijapp.com').replace(/\/+$/,''),t0=Date.now(),p0=performance.now();
+    let q;try{q=H.get({url:site+'/version.json?zclock='+Math.random().toString(36).slice(2),responseType:'text',connectTimeout:5000,readTimeout:5000});}catch(e){return;}
+    Promise.resolve(q).then(r=>{
+      const rt=performance.now()-p0,h=(r&&r.headers)||{},g=k=>{for(const x in h)if(x.toLowerCase()===k)return h[x];return '';};
+      if(!r||r.status!==200||rt>5000)return;
+      const D=Date.parse(g('date'))+500+1000*(parseInt(g('age')||'0',10)||0);if(isNaN(D))return;   // the Date header drops the fraction of a second: +0.5 s on average
+      const off=(t0+rt/2-D)/1000;record(off,'alzijapp.com');
+      try{zijLog('ساعة الجوال','قياس من alzijapp.com: الفرق '+Math.round(off)+' ث');}catch(e){}
+    }).catch(()=>{});}
   function ref(){return jget(KR);}
-  window.zijTime={zoneAt,offsetOf,record,ref,back:()=>back,moved:()=>moved};
+  window.zijTime={zoneAt,offsetOf,record,ref,measure:measureApp,back:()=>back,moved:()=>moved};
   tick();setInterval(()=>{if(document.visibilityState==='visible')tick();},30e3);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')a0={d:Date.now(),p:performance.now()};});   // a paused page must not look like a moved clock
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){a0={d:Date.now(),p:performance.now()};setTimeout(measureApp,3000);}});   // a paused page must not look like a moved clock
+  setTimeout(measureApp,3000);   // #119: before the automatic message below (8 s), so a clock that was just set right is not reported
   // the automatic message: once a day per finding, a few seconds after opening, only for what moves the adhan (clock, zone)
   setTimeout(()=>{try{if(typeof zijFullCheck!=='function'||typeof zijInboxPop!=='function')return;
     const bad=zijFullCheck().items.filter(i=>(i.k==='clock'||i.k==='zone')&&i.lv==='warn');if(!bad.length)return;
@@ -6628,8 +6649,8 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='zLocAsk'){LS.s
   let pending=false,last=0;
   async function check(){
     if(Date.now()-last<60e3||!navigator.onLine)return;last=Date.now();
-    try{const t0=Date.now(),r=await fetch('version.json?t='+t0,{cache:'no-store'}),t1=Date.now();if(!r.ok)return;
-      try{const D=Date.parse(r.headers.get('Date')||'')+1000*(parseInt(r.headers.get('Age')||'0',10)||0);if(!isNaN(D)&&t1-t0<=5000&&window.zijTime)zijTime.record(((t0+t1)/2-D)/1000,'alzijapp.com');}catch(_){}   // #118
+    try{const t0=Date.now(),r=await fetch('version.json?t='+Math.random().toString(36).slice(2),{cache:'no-store'}),t1=Date.now();if(!r.ok)return;
+      try{const D=Date.parse(r.headers.get('Date')||'')+500+1000*(parseInt(r.headers.get('Age')||'0',10)||0);if(!isNaN(D)&&t1-t0<=5000&&window.zijTime)zijTime.record(((t0+t1)/2-D)/1000,'alzijapp.com');}catch(_){}   // #118
       const v=await r.json();if(!v.build||v.build===window.ZIJ_BUILD)return;
       // never loop: one reload per new build (if the server still hands the old page, try again only after 10 minutes)
       let tried={};try{tried=JSON.parse(sessionStorage.getItem('zijReloadTry')||'{}');}catch(e){}
@@ -6714,7 +6735,7 @@ function zijFullCheck(){
     const dm=x=>{const v=Math.round(Math.abs(x)/60e3);return v<1?'أقل من دقيقة':n(v)+' د';};
     if(b)return add('clock','🕐','ساعة الجوال','warn','رجعت إلى الوراء '+dm(b)+' منذ آخر فتح للزيج',fix);
     if(m)return add('clock','🕐','ساعة الجوال','warn','تغيّرت '+(m>0?'إلى الأمام ':'إلى الوراء ')+dm(m)+' والزيج مفتوح',fix);
-    if(!R)return;   // never measured (the app has no measurement of its own yet): say nothing rather than promise
+    if(!R)return;   // never measured (offline ever since): say nothing rather than promise
     const ag=Math.max(0,Math.round((Date.now()-R.at)/60000)),age=ag<1?'الآن':ag<60?'قبل '+n(ag)+' د':ag<1440?'قبل '+n(Math.round(ag/60))+' س':'قبل '+n(Math.round(ag/1440))+' يوم';
     if(Math.abs(R.off)>120)add('clock','🕐','ساعة الجوال','warn',(R.off>0?'مقدّمة ':'متأخرة ')+dm(R.off*1000)+' عن الوقت الحقيقي (آخر قياس '+age+')',fix);
     else add('clock','🕐','ساعة الجوال','ok','مضبوطة — الفرق '+n(Math.abs(R.off))+' ث (آخر قياس '+age+')');
@@ -7024,7 +7045,7 @@ async function zijInspect(force){
   // 1 · the phone clock against network time (the server's Date header)
   // network only (zclock: the offline copy is never used — on a weak signal it came back with an old Date and showed a false «23 min ahead», 29 Oct 2026),
   // the server's own cache age is added, and an answer slower than 5 s (page paused in the background) is not trusted
-  if(location.protocol.startsWith('http'))try{const t0=Date.now(),r=await fetch('version.json?zclock='+t0,{cache:'no-store'}),t1=Date.now(),D=Date.parse(r.headers.get('Date')||'')+1000*(parseInt(r.headers.get('Age')||'0',10)||0);
+  if(location.protocol.startsWith('http'))try{const t0=Date.now(),r=await fetch('version.json?zclock='+Math.random().toString(36).slice(2),{cache:'no-store'}),t1=Date.now(),D=Date.parse(r.headers.get('Date')||'')+500+1000*(parseInt(r.headers.get('Age')||'0',10)||0);
     if(!isNaN(D)&&r.ok&&t1-t0<=5000){const off=Math.round(((t0+t1)/2-D)/1000);try{window.zijTime&&zijTime.record(off,'alzijapp.com');}catch(_){}const m=Math.round(Math.abs(off)/60),lv=Math.abs(off)>120?'warn':'ok';
       add('clock','🕐',zL('ساعة الجوال','Phone clock'),lv,lv==='ok'?zL('مضبوطة (الفرق '+Math.abs(off)+' ث)','Correct (off by '+Math.abs(off)+' s)')
         :zL('ساعة الجوال '+(off>0?'مقدّمة':'متأخرة')+' '+zMin(m)+' عن الوقت الحقيقي — فعّل «الضبط التلقائي» للوقت في إعدادات الجوال','The phone clock is '+m+' min '+(off>0?'ahead':'behind')+' — turn on automatic time in the phone settings'));}}catch(e){}
