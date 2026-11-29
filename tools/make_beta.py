@@ -54,7 +54,7 @@ head = ('<base href="/">\n<meta name="robots" content="noindex,nofollow">\n'
         'z-index:99999;background:#c9a35d;color:#1a140a;font:700 12px/1 Georgia,serif;padding:3px 12px 4px;border-radius:0 0 10px 10px;pointer-events:none}</style>\n').replace('@@RIBBON@@', A.ribbon.replace('"', ''))
 s = s.replace('<head>', '<head>\n' + head, 1)
 # checks: never write a broken backup
-assert n == 2, 'expected 2 version.json fetches, found %d' % n
+assert n == 3, 'expected 3 version.json fetches (the update check, the inspector, zijTime\'s clock measurement #120), found %d' % n
 assert 'rel="canonical"' not in s and 'og:' not in s and 'ld+json' not in s, 'search tags left in the backup'
 for js in JS:
     assert 'src="%s/%s' % (D, js) in s, js + ' not pointed at ' + D + '/'
