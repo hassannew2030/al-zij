@@ -13,3 +13,10 @@ drwxr-xr-x 18 runner runner   4096 Nov 28 12:16 ..
 -rw-r--r--  1 runner runner    330 Nov 28 12:16 log.txt
 -rw-r--r--  1 runner runner 139068 Nov 28 12:16 lroc_color_1k.jpg
 -rw-r--r--  1 runner runner  48144 Nov 28 12:16 search.json
+svs2k failed
+total 196
+drwxr-xr-x  2 runner runner   4096 Dec  2 16:30 .
+drwxr-xr-x 18 runner runner   4096 Dec  2 16:30 ..
+-rw-r--r--  1 runner runner    636 Dec  2 16:30 log.txt
+-rw-r--r--  1 runner runner 139068 Dec  2 16:30 lroc_color_1k.jpg
+-rw-r--r--  1 runner runner  48144 Dec  2 16:30 search.json
