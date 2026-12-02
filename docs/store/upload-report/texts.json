@@ -1,0 +1,53 @@
+{
+ "read_at": "2026-12-02 23:26:11 UTC",
+ "app": {
+  "id": "6839166164",
+  "name": "الزيج — Al-Zij",
+  "primaryLocale": "ar-SA",
+  "contentRightsDeclaration": null
+ },
+ "appInfos": [
+  {
+   "state": "PREPARE_FOR_SUBMISSION",
+   "ageRating": "FOUR_PLUS",
+   "primaryCategory": "LIFESTYLE",
+   "secondaryCategory": "REFERENCE",
+   "localizations": [
+    {
+     "locale": "ar-SA",
+     "name": "الزيج — Al-Zij",
+     "subtitle": "مواقيت الصلاة والأذان والقبلة",
+     "privacyPolicyUrl": "https://alzijapp.com/privacy/",
+     "privacyChoicesUrl": null,
+     "privacyPolicyText": null
+    }
+   ]
+  }
+ ],
+ "versions": [
+  {
+   "version": "1.0",
+   "state": "PREPARE_FOR_SUBMISSION",
+   "copyright": "2026 HASSAN M. B. TMAISH",
+   "releaseType": "AFTER_APPROVAL",
+   "build": null,
+   "review": {
+    "contactFirstName": "Hassan",
+    "contactLastName": "Tmaish",
+    "demoAccountRequired": false,
+    "notes": null
+   },
+   "localizations": [
+    {
+     "locale": "ar-SA",
+     "promotionalText": "مواقيت الصلاة مطابقة لتقويم أم القرى في السعودية، وتنبيه الأذان يصلك والجوال مقفل. مجاني، بلا إعلانات ولا تسجيل، ويعمل دون إنترنت.",
+     "description": "الزيج تطبيق وموقع (alzijapp.com) لمواقيت الصلاة: مواقيت مطابقة لتقويم أم القرى الرسمي في السعودية، ومحسوبة بطريقة كل بلد الرسمية خارجها · تنبيه قبل الأذان والأذان والإقامة · تحديد اتجاه القبلة بالبوصلة · التقويم الهجري والميلادي مع محوّل التاريخ ومواقيت الشهر كاملًا · القمر والشمس.\nكل ذلك بحساب فلكي دقيق على جوالك، ويعمل مع الإنترنت ودونه. بالعربية والإنجليزية، على الآيفون والكمبيوتر.\nخصوصيتك كاملة: لا حساب ولا تسجيل، ولا تتبّع ولا إعلانات، ولا نسألك عن اسمك أو عمرك. كل الحساب يتم على جوالك، وموقعك لا يُرسَل إلينا، ولا نجمع أي بيانات ولا نبيعها.\nللتواصل: alzijapp@gmail.com — مجاني بالكامل.",
+     "keywords": "أم القرى,بدون اعلانات,هجري,قبلة,السعودية,تقويم,اذان",
+     "supportUrl": "https://alzijapp.com/support/",
+     "marketingUrl": "https://alzijapp.com/",
+     "whatsNew": null
+    }
+   ]
+  }
+ ]
+}
