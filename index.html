@@ -6258,6 +6258,13 @@ function refreshLocation(force){
     const {latitude:la,longitude:lo,accuracy:ac}=p.coords;
     locNote({lat:la,lon:lo,acc:Math.round(ac||0)});
     if(ac&&ac>20000)return;                                   // a whole-region guess: keep what we have
+    // #126 (2 Dec 2026, Jeddah: «حي الأمير عبدالمجيد» shown in Al-Sanabel at ±1414 m): a rough fix (Wi-Fi/cell, indoors) no longer replaces
+    // a precise one of the last 2 hours when it agrees with it (the old point is inside the rough circle): nothing says the phone moved.
+    // A rough fix farther away than its own circle is a real move and is taken. The precise fix's time is not renewed, so after 2 hours
+    // a rough fix is taken again.
+    {const pa=+LS.get('zijLocAcc')||0,pAt=+LS.get('zijLocAt')||0,age=Date.now()-pAt;
+      if(ac>500&&LS.get('zijLocSrc')==='gps'&&LS.get('zijLocAuto')==='0'&&pa>0&&pa<=100&&age>=0&&age<2*3600e3&&kmBetween(observer.lat,observer.lon,la,lo)*1000<=ac){
+        try{zijLog('موقع','±'+Math.round(ac)+'م تقريبي — بقي الموقع الدقيق ±'+pa+'م (قبل '+Math.round(age/60e3)+' د)');}catch(e){}return;}}
     LS.set('zijLocAcc',String(Math.round(ac||0)));
     const first=LS.get('zijLocAuto')!=='0'||LS.get('zijLocSrc')==='net';LS.set('zijLocSrc','gps');
     if(first||kmBetween(observer.lat,observer.lon,la,lo)>0.3)applyAutoLocation(la,lo); // a move to a nearby house counts
@@ -6416,7 +6423,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.service
     {const pk=window.zijPickInUse&&zijPickInUse();if(pk)return pk.name+(window.ZIJ_LANG==='en'?' (chosen)':' (مختارة)');}   // #98 (أ): the city chosen in the card, as chosen (no district)
     if(LS.get('zijLocAuto')!=='0'&&LS.get('zijLockByUser')!=='1') // the phone hasn't given its location yet: never name a district for the default point
       return LS.get('zijLocDenied')==='1'?(window.ZIJ_NATIVE_CFG?'اختر مدينتك':'اضغط لتحديد موقعك'):'جارٍ تحديد موقعك…';
-    const approx=LS.get('zijLocSrc')==='net'?' (تقريبي)':'';
+    // #126: a district from a rough fix (±500 m to ±1.5 km — beyond that no district is named) is marked as approximate
+    const en=window.ZIJ_LANG==='en',approx=LS.get('zijLocSrc')==='net'?' (تقريبي)':(+LS.get('zijLocAcc')>500&&place&&place.hood?(en?' (approx.)':' (تقريبًا)'):'');
     if(place&&((place.lang||'ar')!==PL()||(!place.hood&&+LS.get('zijLocAcc')<=1500))){resolve();} // other language, or no district yet: look again (resolve throttles itself)
     if(place&&place.key===key())return label(place)+approx;
     if(place&&kmBetween(observer.lat,observer.lon,place.lat,place.lon)<2)return label(place)+approx; // still the same district
