@@ -1,0 +1,41 @@
+# Read-only: what App Store Connect holds now (texts, links, copyright, app info), written to docs/store/upload-report/texts.json
+# on this branch, to compare with docs/store/نصوص-المتجرين.md. Changes nothing in App Store Connect.
+name: Store texts check (App Store Connect API, read-only)
+on:
+  push:
+    branches: [pending/store-screenshots]
+    paths: ['tools/store_texts_check.py', '.github/workflows/store-texts-check.yml']
+permissions: { contents: write }
+concurrency: { group: store-screenshots, cancel-in-progress: false }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+      ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: API key file
+        env: { P8: '${{ secrets.APPSTORE_KEY_P8 }}' }
+        run: |
+          mkdir -p ~/private_keys
+          python3 - "$HOME/private_keys/key.p8" <<'PY'
+          import os, re, sys, textwrap
+          t = os.environ.get('P8', '')
+          t = re.sub(r'(?i)(BEGIN|END)\s*(EC\s*)?PRIVATE\s*KEY', ' ', t)
+          body = re.sub(r'[^A-Za-z0-9+/=]', '', t)
+          open(sys.argv[1], 'w').write('-----BEGIN PRIVATE KEY-----\n' + '\n'.join(textwrap.wrap(body, 64)) + '\n-----END PRIVATE KEY-----\n')
+          PY
+      - run: pip install --quiet "pyjwt[crypto]" requests
+      - name: Read
+        env: { KEY_FILE: /home/runner/private_keys/key.p8 }
+        run: python3 tools/store_texts_check.py docs/store/upload-report
+      - name: Commit the result to this branch
+        if: always()
+        run: |
+          [ -f docs/store/upload-report/texts.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/store/upload-report/texts.json
+          git commit -m "store texts check: what App Store Connect holds (run ${{ github.run_id }})" || exit 0
+          git push origin HEAD:pending/store-screenshots
