@@ -1,0 +1,29 @@
+{
+ "started": "2026-12-02 23:12:59 UTC",
+ "steps": [
+  "images: 7 ['1-الساعة.png', '2-التنبيهات.png', '3-الصلاة.png', '4-القبلة.png', '5-التقويم.png', '6-السماء.png', '7-الواجهات.png']",
+  "app: 6839166164 الزيج — Al-Zij primary locale ar-SA",
+  "version 1.0 PREPARE_FOR_SUBMISSION PREPARE_FOR_SUBMISSION",
+  "using version 1.0 613a48a3-59c6-4c1f-989f-ab96972f9d92",
+  "localizations: ['ar-SA']",
+  "using localization ar-SA 454eb4ff-e4d2-4591-b570-1eab737cc8d0",
+  "existing set APP_IPHONE_61 screenshots: 0",
+  "uploaded 1 1-الساعة.png 778745 bytes 4f000019-7a56-84d4-802c-573e1c682914",
+  "uploaded 2 2-التنبيهات.png 726524 bytes 6bc00019-7a56-84d4-8011-80bdcefc5a09",
+  "uploaded 3 3-الصلاة.png 583299 bytes 2e400019-7a56-84d4-8020-5febec13af62",
+  "uploaded 4 4-القبلة.png 674858 bytes d4c00019-7a56-84d4-8033-546a3c602b9e",
+  "uploaded 5 5-التقويم.png 820533 bytes 24400019-7a56-84d4-8011-a3273a44fdff",
+  "uploaded 6 6-السماء.png 923886 bytes 90800019-7a56-84d4-802a-8565d77cf007",
+  "uploaded 7 7-الواجهات.png 853309 bytes 3bc00019-7a56-84d4-801c-fa9bdf0a4017",
+  "screenshot 1 COMPLETE  1206 2622",
+  "screenshot 2 COMPLETE  1206 2622",
+  "screenshot 3 COMPLETE  1206 2622",
+  "screenshot 4 COMPLETE  1206 2622",
+  "screenshot 5 COMPLETE  1206 2622",
+  "screenshot 6 COMPLETE  1206 2622",
+  "screenshot 7 COMPLETE  1206 2622",
+  "order in the store: as uploaded (1…7)"
+ ],
+ "status": "ok",
+ "finished": "2026-12-02 23:13:23 UTC"
+}
