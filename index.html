@@ -5991,11 +5991,13 @@ function tzlookup(Y,W){var X="XKXJXJXIXIXSXSXRXRXQXQXP##U;U;U;#$UZUZUZUZUZXHXGXG
   function measure(){if(navigator.onLine===false||Date.now()-lastM<120e3)return;
     const C=window.Capacitor,app=!!(C&&C.isNativePlatform&&C.isNativePlatform()),t0=Date.now(),p0=performance.now(),rnd=Math.random().toString(36).slice(2);
     const done=(st,g)=>{const rt=performance.now()-p0;if(st!==200||rt>5000)return;
-      const D=Date.parse(g('date')||'')+500+1000*(parseInt(g('age')||'0',10)||0);if(isNaN(D))return;   // the Date header drops the fraction of a second: +0.5 s
-      const off=(t0+rt/2-D)/1000;record(off,'alzijapp.com');try{zijLog('ساعة الجوال','قياس: الفرق '+Math.round(off)+' ث');}catch(e){}};
+      // #125 (2 Dec 2026): the Date header alone. The CDN in front of the site writes Date at the moment it sends the answer, so adding
+      // Age counted the copy's age twice: a correct iPhone (TestFlight, Jeddah) was told «4 minutes behind». Age is only written in the log.
+      const D=Date.parse(g('date')||'')+500,age=parseInt(g('age')||'0',10)||0;if(isNaN(D))return;   // the Date header drops the fraction of a second: +0.5 s
+      const off=(t0+rt/2-D)/1000;record(off,'alzijapp.com');try{zijLog('ساعة الجوال','قياس: الفرق '+Math.round(off)+' ث'+(age?' · Age '+age+' ث':''));}catch(e){}};
     if(app){let H=null;try{H=(C.Plugins&&C.Plugins.CapacitorHttp)||(C.registerPlugin&&C.registerPlugin('CapacitorHttp'));}catch(e){}if(!H||typeof H.get!=='function')return;
       const site=String((window.ZIJ_NATIVE_CFG||{}).site||'https://alzijapp.com').replace(/\/+$/,'');lastM=Date.now();
-      let q;try{q=H.get({url:site+'/version.json?zclock='+rnd,responseType:'text',connectTimeout:5000,readTimeout:5000});}catch(e){return;}
+      let q;try{q=H.get({url:site+'/version.json?zclock='+rnd,headers:{'Cache-Control':'no-cache','Pragma':'no-cache'},responseType:'text',connectTimeout:5000,readTimeout:5000});}catch(e){return;}
       Promise.resolve(q).then(r=>{const h=(r&&r.headers)||{};done(r&&r.status,k=>{for(const x in h)if(x.toLowerCase()===k)return h[x];return '';});}).catch(()=>{});return;}
     if(!/^https?:$/.test(location.protocol))return;lastM=Date.now();
     fetch('version.json?zclock='+rnd,{cache:'no-store'}).then(r=>done(r.status,k=>r.headers.get(k))).catch(()=>{});}
@@ -7079,8 +7081,8 @@ async function zijInspect(force){
   const fm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
   // 1 · the phone clock against network time (the server's Date header)
   // network only (zclock: the offline copy is never used — on a weak signal it came back with an old Date and showed a false «23 min ahead», 29 Oct 2026),
-  // the server's own cache age is added, and an answer slower than 5 s (page paused in the background) is not trusted
-  if(location.protocol.startsWith('http'))try{const t0=Date.now(),r=await fetch('version.json?zclock='+Math.random().toString(36).slice(2),{cache:'no-store'}),t1=Date.now(),D=Date.parse(r.headers.get('Date')||'')+500+1000*(parseInt(r.headers.get('Age')||'0',10)||0);
+  // #125: the Date header alone (the CDN writes it when it sends, so Age is not added), and an answer slower than 5 s (page paused in the background) is not trusted
+  if(location.protocol.startsWith('http'))try{const t0=Date.now(),r=await fetch('version.json?zclock='+Math.random().toString(36).slice(2),{cache:'no-store'}),t1=Date.now(),D=Date.parse(r.headers.get('Date')||'')+500;   /* #125: Date alone, never + Age (see zijTime.measure) */
     if(!isNaN(D)&&r.ok&&t1-t0<=5000){const off=Math.round(((t0+t1)/2-D)/1000);try{window.zijTime&&zijTime.record(off,'alzijapp.com');}catch(_){}const m=Math.round(Math.abs(off)/60),lv=Math.abs(off)>120?'warn':'ok';
       add('clock','🕐',zL('ساعة الجوال','Phone clock'),lv,lv==='ok'?zL('مضبوطة (الفرق '+Math.abs(off)+' ث)','Correct (off by '+Math.abs(off)+' s)')
         :zL('ساعة الجوال '+(off>0?'مقدّمة':'متأخرة')+' '+zMin(m)+' عن الوقت الحقيقي — فعّل «الضبط التلقائي» للوقت في إعدادات الجوال','The phone clock is '+m+' min '+(off>0?'ahead':'behind')+' — turn on automatic time in the phone settings'));}}catch(e){}
