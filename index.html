@@ -3214,6 +3214,7 @@ html:not([data-lang="en"]) body:not(.zv-a):not(.zv-b):not(.zv-c) #hGreg::before{
   </div>
 </div>
 
+<script src="eg.js?v=1796255810"></script>
 <script>
 // ============================================================
 // AstroMath — دوال رياضية/فلكية بحتة، مفيهاش أي حالة (state)
@@ -3927,6 +3928,15 @@ class Observer {
         if (T){ const o = key => (_off[key]||0)/60, up = x => Math.ceil(x - 1e-6), z = zijMY.zone();
           return { fajr: up(T[0]+o('fajr')), sunrise: T[1], dhuhr: up(T[2]+o('dhuhr')), asr: up(T[3]+o('asr')), maghrib: up(T[4]+o('maghrib')), isha: up(T[5]+o('isha')),
                    noon, est, polar, method:this.activeMethod(), official: { my:true, id:z.id, ar:'JAKIM — '+z.id+' '+z.name, en:'JAKIM — '+z.id+' '+z.name } }; }
+      }
+      // Egypt: the Egyptian General Survey Authority's own rules and city points (eg.js — Egypt's file, #41). Inside Egypt with the Egyptian method only.
+      if (window.zijEG && k===1 && !polar && this.activeMethod()==='EGYPT'){
+        const E = zijEG.at(this.lat, this.lon);
+        if (E){ const la = this.lat, lo = this.lon, o = key => (_off[key]||0)/60, r = x => Math.round(x);
+          try{ this.lat = E.lat; this.lon = E.lon; const T = zijEG.times(this, d, M);
+            return { fajr: r(T.fajr+o('fajr')), sunrise: r(T.sunrise), dhuhr: r(T.dhuhr+o('dhuhr')), asr: r(T.asr+o('asr')), maghrib: r(T.maghrib+o('maghrib')), isha: r(T.isha+o('isha')),
+                     noon: T.dhuhr, est, polar, method:this.activeMethod(), esa: E };
+          } finally { this.lat = la; this.lon = lo; } }
       }
       if (M.uq){
         const up = x => Math.ceil(x - 1e-6), dn = x => Math.floor(x + 1e-6), mg = up(withOff(ss,'maghrib'));
@@ -6214,7 +6224,7 @@ function renderPrayer(){
   const sel=$('calcMethodSel');
   const estNote=p.polar?'<div style="color:#e8b34a;margin-top:6px">⚠️ الشمس عندك اليوم لا تغيب أو لا تشرق (أو لا ترتفع بما يكفي للعصر)، لذلك حُسبت المواقيت على أقرب خط عرض فيه ليل ونهار (٦٥°).</div>'
     :(p.est&&(p.est.fajr||p.est.isha))?'<div style="color:#e8b34a;margin-top:6px">⚠️ '+(p.est.fajr&&p.est.isha?'الفجر والعشاء':p.est.fajr?'الفجر':'العشاء')+' مقدّر اليوم: الشفق عندك لا يغيب، لذلك حُسب بنسبة من الليل.</div>':'';
-  $('pMethod').innerHTML='الطريقة: '+(sel&&sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:'أم القرى')+(p.official&&p.official.my?' · <b style="color:var(--h-teal)">'+(window.ZIJ_LANG==='en'?'from the official JAKIM table — ':'من جدول JAKIM الرسمي — ')+p.official.id+'</b>':p.official?' · <b style="color:var(--h-teal)">من جدول تقويم أم القرى الرسمي — '+(window.ZIJ_LANG==='en'?p.official.en:p.official.ar)+'</b>':p.uqFormula?' · <b style="color:var(--h-teal)">محسوب بمعادلة أم القرى (مطابقة ٩٩٪ للجداول الرسمية) — '+(window.ZIJ_LANG==='en'?p.uqFormula.en:p.uqFormula.ar)+'</b>':'')+' · <a href="#" id="pToMore" style="color:var(--h-teal)">غيّرها من المزيد</a>'+estNote+(zijMyApprox()?'<div style="color:#e8b34a;margin-top:6px">'+zijMyNote()+'</div>':'')+(zijCountry()==='MY'?'<div id="pMyZone" data-notr style="margin-top:8px"></div>':'');
+  $('pMethod').innerHTML='الطريقة: '+(sel&&sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:'أم القرى')+(p.official&&p.official.my?' · <b style="color:var(--h-teal)">'+(window.ZIJ_LANG==='en'?'from the official JAKIM table — ':'من جدول JAKIM الرسمي — ')+p.official.id+'</b>':p.esa?' · <b style="color:var(--h-teal)">'+(window.ZIJ_LANG==='en'?(p.esa.city?'from the Egyptian General Survey Authority table — '+p.esa.en:'the Egyptian General Survey Authority rules for your location (nearest table city: '+p.esa.en+', '+p.esa.km+' km)'):(p.esa.city?'من جدول الهيئة المصرية العامة للمساحة — '+p.esa.ar:'بطريقة الهيئة المصرية العامة للمساحة لموقعك (أقرب مدينة في جدولها: '+p.esa.ar+'، '+p.esa.km+' كم)'))+'</b>':p.official?' · <b style="color:var(--h-teal)">من جدول تقويم أم القرى الرسمي — '+(window.ZIJ_LANG==='en'?p.official.en:p.official.ar)+'</b>':p.uqFormula?' · <b style="color:var(--h-teal)">محسوب بمعادلة أم القرى (مطابقة ٩٩٪ للجداول الرسمية) — '+(window.ZIJ_LANG==='en'?p.uqFormula.en:p.uqFormula.ar)+'</b>':'')+' · <a href="#" id="pToMore" style="color:var(--h-teal)">غيّرها من المزيد</a>'+estNote+(zijMyApprox()?'<div style="color:#e8b34a;margin-top:6px">'+zijMyNote()+'</div>':'')+(zijCountry()==='MY'?'<div id="pMyZone" data-notr style="margin-top:8px"></div>':'');
   if($('pMyZone'))zijMyZoneUI($('pMyZone'));
   $('pToMore').onclick=e=>{e.preventDefault();go('more');const d=$('mCalc').closest('details');if(d)d.open=true;};
   $('pTom').innerHTML=[['الفجر',pt.fajr],['الظهر',pt.dhuhr],['المغرب',pt.maghrib]].map(x=>`<div class="z-row"><span>${x[0]}</span><b>${fmt(x[1])}</b></div>`).join('');
@@ -6735,6 +6745,7 @@ function zijFullCheck(){
     if(!ordered)add('prayer','🕌','المواقيت','warn','ترتيب مواقيت اليوم غير صحيح','أرسل البلاغ كما هو — هذا عندنا لا عندك');
     else if(U)add('prayer','🕌','المواقيت',U.chainMax===0&&U.fMax<=2?'ok':'warn','من جدول أم القرى الرسمي ('+U.city+')، والحساب الفلكي يشهد: أقصى فرق '+n(U.fMax)+' د',U.chainMax===0&&U.fMax<=2?'':'أرسل البلاغ كما هو');
     else if(p.official&&p.official.my)add('prayer','🕌','المواقيت','ok','من جدول JAKIM الرسمي ('+p.official.id+')');
+    else if(p.esa)add('prayer','🕌','المواقيت','ok',p.esa.city?'من جدول الهيئة المصرية العامة للمساحة ('+p.esa.ar+')':'بطريقة الهيئة المصرية العامة للمساحة لموقعك (أقرب مدينة في جدولها: '+p.esa.ar+'، '+p.esa.km+' كم)');
     else add('prayer','🕌','المواقيت',p.polar||(p.est&&(p.est.fajr||p.est.isha))?'info':'ok','محسوبة بطريقة: '+((typeof CALC_NAMES!=='undefined'&&CALC_NAMES[observer.activeMethod()])||observer.activeMethod())+(p.polar?' — يوم قطبي':''));
   });
   // 2 · the sun, the moon, the planets, the lunar mansions and the Hijri calendar against known events

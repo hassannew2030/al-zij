@@ -45,7 +45,7 @@ s = re.sub(r'<meta (property|name)="(og:|twitter:)[^"]*"[^>]*>\n?', '', s)
 s = re.sub(r'<script type="application/ld\+json">.*?</script>\n?', '', s, flags=re.S)
 # the page's own scripts → the backup's copies (dial24.js «ساعة ٢٤», 22 Nov, only where the copied page has it)
 os.makedirs(D, exist_ok=True)
-JS = ('variants.js', 'voice.js', 'home-designs.js') + (('dial24.js',) if 'src="dial24.js' in s else ())
+JS = ('variants.js', 'voice.js', 'home-designs.js') + (('dial24.js',) if 'src="dial24.js' in s else ()) + (('eg.js',) if 'src="eg.js' in s else ())   # eg.js: Egypt's own file (#41)
 for js in JS:
     open(D + '/' + js, 'w', encoding='utf-8').write(head_file(js))
     s = re.sub(r'<script src="%s(\?v=\d+)?"' % re.escape(js), '<script src="%s/%s?v=%s"' % (D, js, build), s)
