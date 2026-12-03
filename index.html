@@ -6517,7 +6517,10 @@ zijLocInfo();
     const col=d&&d.querySelector('.col'),dial=d&&d.getElementById('dial'),chips=d&&d.querySelector('.chips');
     if(!col||!dial||!chips||!chips.getBoundingClientRect().height){if(qTries++<20)setTimeout(fitQibla,400);return;}qTries=0;
     col.style.rowGap='';col.style.gap='';col.style.paddingTop='';dial.style.width='';dial.style.height='';
-    const H=f.getBoundingClientRect().height,ok=()=>chips.getBoundingClientRect().bottom<=H-8;
+    // #134: the rule is for the Qibla numbers under the Qibla dial; in the compass the legend and the Sun/Moon panel come first,
+    // so the numbers never fit and the compass always fell to its 205 px floor — the compass keeps its full size (the page scrolls)
+    const mb=d.querySelector('.mode [aria-selected="true"]'),kMode=!!(mb&&mb.dataset.m==='compass');
+    const H=f.getBoundingClientRect().height,ok=()=>kMode||chips.getBoundingClientRect().bottom<=H-8;
     if(!ok()){col.style.rowGap='6px';col.style.gap='6px';col.style.paddingTop='8px';}
     for(let i=0;i<3&&!ok();i++){const over=chips.getBoundingClientRect().bottom-(H-8),w=dial.getBoundingClientRect().width,nw=Math.max(205,Math.floor(w-over*1.02));
       dial.style.width=nw+'px';dial.style.height=nw+'px';}
@@ -6527,7 +6530,8 @@ zijLocInfo();
   let sig='';
   const fit=()=>{try{fitPrayer();fitHome();fitQibla();}catch(e){}};
   setInterval(()=>{let t='';try{t=localStorage.getItem('zijType')+'|'+localStorage.getItem('zijBetaVariant')+'|'+localStorage.getItem('zijHomeDesign');}catch(e){}
-    const k=innerWidth+'x'+innerHeight+'|'+document.body.dataset.scr+'|'+t+'|'+document.body.className;if(k!==sig){sig=k;requestAnimationFrame(fit);}},700);
+    let qm='';try{qm=localStorage.getItem('zijQiblaMode')||'';}catch(e){}   // #134: Qibla ↔ compass refits the dial
+    const k=innerWidth+'x'+innerHeight+'|'+document.body.dataset.scr+'|'+t+'|'+document.body.className+'|'+qm;if(k!==sig){sig=k;requestAnimationFrame(fit);}},700);
   addEventListener('resize',()=>{sig='';});addEventListener('load',()=>setTimeout(()=>{sig='';},1200));
   window.zijFit=fit;
 })();
