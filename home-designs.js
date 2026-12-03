@@ -61,6 +61,7 @@
     /* the three sizes: s1 = 18px, s2 = 29px, s3 = 76px (18 × φ⁰, φ¹, φ³) */
     '#zhd .s1{font-size:18px;line-height:1.45}',
     '#zhd .s2{font-size:29px;line-height:1.25}',
+    '#zhd .next .l{white-space:nowrap;overflow:hidden}',   // #133: one line (fitLine shrinks it when needed)
     '#zhd .s3{font-size:76px;line-height:1;letter-spacing:-.5px}',
     /* 25 Nov 21:50 — small seconds after the minutes, as in «القائمة» */
     '#zhd .tw{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap}',
@@ -164,7 +165,7 @@
       '</div>';
   }
   function topHtml() { return '<div class="top"><button type="button" class="city s1" data-a="city">' + PIN + '<span data-k="city"></span></button></div>'; }
-  function nextHtml() { return '<div class="next"><div class="l s2 b" data-k="lbl"></div><div class="sub s1" data-k="sub"></div></div>'; }
+  function nextHtml() { return '<div class="next"><div class="l s2 b" data-k="lbl" data-noscale></div><div class="sub s1" data-k="sub"></div></div>'; }
 
   var TPL = {
     d: function () {
@@ -245,13 +246,15 @@
     if (n === 1) return one; if (n === 2) return two_;
     return dg(n) + ' ' + (n >= 3 && n <= 10 ? few : many);
   }
-  /* «ساعتين و٨ دقائق» — a duration in words cannot be mistaken for a clock time (٢:٠٨ looks like a time of day) */
-  function words(left) {
+  /* «ساعتين و٨ دقائق» — a duration in words cannot be mistaken for a clock time (٢:٠٨ looks like a time of day).
+     nom (#133): after «مضى على أذان …» the duration is the subject, so the dual is nominative — «مضى … ساعتان ودقيقتان»;
+     after «… بعد» it stays genitive — «بعد ساعتين ودقيقتين». 3–10: «دقائق/ساعات»; 11 and up: «١١ دقيقة» (singular). */
+  function words(left, nom) {
     if (left == null) return '';
     if (left < 600) { var m = Math.floor(left / 60), s = Math.floor(left % 60); return dg(m + ':' + two(s)); }
     var H = Math.floor(left / 3600), M = Math.floor(left % 3600 / 60);
     if (EN()) return (H ? H + ' h' : '') + (H && M ? ' ' : '') + (M ? M + ' min' : '');
-    var a = H ? arCount(H, 'ساعة', 'ساعتين', 'ساعات', 'ساعة') : '', b = M ? arCount(M, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة') : '';
+    var a = H ? arCount(H, 'ساعة', nom ? 'ساعتان' : 'ساعتين', 'ساعات', 'ساعة') : '', b = M ? arCount(M, 'دقيقة', nom ? 'دقيقتان' : 'دقيقتين', 'دقائق', 'دقيقة') : '';
     return a && b ? a + ' و' + b : (a || b);
   }
 
@@ -472,6 +475,15 @@
   /* ---------- render ---------- */
   var root = null, cur = null, listKey = '';
   function setK(k, v) { if (!root) return; var e = root.querySelector('[data-k="' + k + '"]'); if (e && e.textContent !== v) e.textContent = v; }
+  /* #133: the sentence under the clock stays on one line — when it is wider than the screen its letters shrink just enough
+     (not under 60%). The line is data-noscale, so the text-size setting does not enlarge it again after the fit. */
+  var fitKey = '';
+  function fitLine(e) {
+    if (!e) return;
+    var k = e.textContent + '|' + e.clientWidth + '|' + document.body.className; if (k === fitKey) return; fitKey = k;
+    e.style.fontSize = ''; var base = parseFloat(getComputedStyle(e).fontSize) || 29, fs = base;
+    for (var i = 0; i < 20 && e.scrollWidth > e.clientWidth + 1 && fs > base * 0.6; i++) { fs -= 1; e.style.fontSize = fs + 'px'; }
+  }
   function build(v) {
     if (!root) {
       root = document.createElement('section'); root.id = 'zhd'; root.setAttribute('data-notr', '');
@@ -494,7 +506,8 @@
     setK('per', period(D));
     var si = root.querySelector('[data-k="secs"]'); if (si && D.se != null) si.style.width = (D.se / 59 * 100).toFixed(1) + '%';
     if (D.nowState || D.left == null) { setK('lbl', D.cd); }
-    else { setK('lbl', (cur === 'f' && !EN() && D.lbl ? 'و' : '') + (D.lbl ? D.lbl + ' ' : '') + words(D.left)); }
+    else { setK('lbl', (cur === 'f' && !EN() && D.lbl ? 'و' : '') + (D.lbl ? D.lbl + ' ' : '') + words(D.left, /^مضى/.test(D.lbl || ''))); }
+    fitLine(root.querySelector('[data-k="lbl"]'));
     // «كيرف الشمس»: the adhan time and the Moon are already drawn on the curve, so they are not repeated in text
     // «الجملة» (f) too since 26 Nov (the time is in the row of six under it)
     setK('sub', (cur === 'd' || cur === 'e' || cur === 'f' || cur === 'g' || cur === 'h') ? '' : (EN() ? D.sub : D.sub.replace(/\s+[صم]$/, ''))); // the prayer name already says which half of the day
