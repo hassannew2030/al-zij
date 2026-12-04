@@ -88,6 +88,7 @@
     '#zhd .note:empty{display:none}',
     '#zhd .sub:empty{display:none}',
     '#zhd .hz .alts{text-align:center;color:var(--k-dim);margin-top:2px}',
+    '#zhd .hz .alts>div{white-space:nowrap;overflow:hidden}',
     '#zhd .nowmsg{color:var(--k-gold)}',
 
     /* ===== د — الساعة أولًا ===== */
@@ -362,11 +363,12 @@
       o += '<g class="zmoon" style="cursor:pointer" transform="translate(' + cx + ',' + ym.toFixed(1) + ')" opacity="' + (up2 ? 1 : .55) + '">' +
         '<circle r="' + (Rm + 7) + '" fill="#e9e2cf" opacity=".10"/><circle r="' + Rm + '" fill="#e9e2cf"/>' +
         (pct2 >= 99 ? '' : '<path d="' + dk2.d + '" fill="' + C.bg + '" fill-opacity=".92"' + (dk2.flip ? ' transform="scale(-1,1)"' : '') + '/>') +
-        '<text x="' + (rtl ? -(Rm + 10) : (Rm + 10)) + '" y="5" text-anchor="start" fill="' + C.ink + '" stroke="' + C.bg + '" stroke-width="5" paint-order="stroke">' +
-        (up2 ? esc(T('القمر', 'Moon') + (nm2 && !EN() ? ' · ' + nm2 : '')) : '') + '</text></g>';
+        '</g>';   // 4 Dec: its name no longer beside it — the label crossed the Sun's curve; the words are in the lines under the drawing
       var sa = altOf('s', now) + 0.833, ma = altOf('m', now) - 0.125;
       var word = function (a) { var n = dg(Math.abs(Math.round(a))) + '°'; return a >= 0 ? T(n + ' فوق الأفق', n + ' above the horizon') : T(n + ' تحت الأفق', n + ' below the horizon'); };
-      altsLine = T('الشمس ', 'Sun ') + word(sa) + ' · ' + T('القمر ', 'Moon ') + word(ma) + ' · ' + dg(pct2) + '٪';
+      // 4 Dec: two lines, each kept whole (fitAlts): where the Sun and the Moon stand · what the Moon looks like
+      altsLine = [T('الشمس ', 'Sun ') + word(sa) + ' · ' + T('القمر ', 'Moon ') + word(ma),
+        EN() ? 'Moon ' + dg(pct2) + '% lit' : (nm2 ? nm2 + ' · ' : '') + 'مضاء ' + dg(pct2) + '٪'];
     } catch (e) {}
     // the Moon with its real phase, in the empty sky on the side away from the upper labels (tap → Sky ▸ Moon)
     if (!real) try {
@@ -401,7 +403,8 @@
     if (up) o += '<circle cx="' + cx + '" cy="' + ys.toFixed(1) + '" r="16" fill="' + C.sun + '" opacity=".22"/><circle cx="' + cx + '" cy="' + ys.toFixed(1) + '" r="8.5" fill="' + C.sun + '"/>';
     else o += '<circle cx="' + cx + '" cy="' + ys.toFixed(1) + '" r="7.5" fill="' + C.bg + '" stroke="' + C.sun + '" stroke-width="2"/>';
     o += '</svg>';
-    box.innerHTML = o + (altsLine ? '<div class="alts s1">' + esc(altsLine) + '</div>' : '');
+    box.innerHTML = o + (altsLine ? '<div class="alts s1">' + altsLine.map(function (x) { return '<div data-noscale>' + esc(x) + '</div>'; }).join('') + '</div>' : '');
+    if (altsLine) fitAlts(box.querySelector('.alts'));
     var mg = box.querySelector('.zmoon'); if (mg) mg.addEventListener('click', function () { var t = document.querySelector('[data-go="sky"]'); if (t) t.click(); });
   }
 
@@ -483,6 +486,16 @@
     var k = e.textContent + '|' + e.clientWidth + '|' + document.body.className; if (k === fitKey) return; fitKey = k;
     e.style.fontSize = ''; var base = parseFloat(getComputedStyle(e).fontSize) || 29, fs = base;
     for (var i = 0; i < 20 && e.scrollWidth > e.clientWidth + 1 && fs > base * 0.6; i++) { fs -= 1; e.style.fontSize = fs + 'px'; }
+  }
+  /* 4 Dec: the lines under «السماء الحقيقية» stay whole — a line wider than the screen shrinks just enough (not under 70%);
+     both lines take the smaller size, so they read as one block */
+  function fitAlts(box) {
+    if (!box) return; var L = [].slice.call(box.children); if (!L.length) return;
+    L.forEach(function (e) { e.style.fontSize = ''; });
+    var base = parseFloat(getComputedStyle(L[0]).fontSize) || 18, fs = base;
+    var over = function () { return L.some(function (e) { return e.scrollWidth > e.clientWidth + 1; }); };
+    for (var i = 0; i < 30 && over() && fs > base * 0.7; i++) { fs -= 0.5; L.forEach(function (e) { e.style.fontSize = fs + 'px'; }); }
+    L.forEach(function (e) { if (e.scrollWidth > e.clientWidth + 1) e.style.whiteSpace = 'normal'; });   // still too wide at 70%: it may wrap rather than be cut
   }
   function build(v) {
     if (!root) {
