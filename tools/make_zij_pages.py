@@ -20,7 +20,7 @@ def sized(svg, css):
     return svg.replace('<svg', f'<svg role="img" style="{css}"', 1)
 
 
-GOLD, LITE, DIM, INK = '#d6b46a', '#f0dc9e', '#a99d80', '#0a0d1a'
+GOLD, LITE, DIM, INK = '#d6b46a', '#f6e6b0', '#d8ccae', '#0a0d1a'
 
 
 def T(x, y, s, size=13, color=LITE, anchor='middle', bold=True):
@@ -71,11 +71,11 @@ def astrolabe_use():
     o.append(f'<line x1="{bx:.1f}" y1="{by:.1f}" x2="{ex:.1f}" y2="{ey:.1f}" stroke="{LITE}" stroke-width="4" stroke-linecap="round"/><circle cx="{cx}" cy="{cy}" r="4" fill="{LITE}"/>')
     o.append(f'<line x1="{ex:.1f}" y1="{ey:.1f}" x2="{sx-20:.1f}" y2="{sy+12:.1f}" stroke="{LITE}" stroke-width="1.3" stroke-dasharray="3 5"/>')
     o.append(f'<path d="M{cx+40},{cy} A40,40 0 0,0 {cx+math.cos(a)*40:.1f},{cy-math.sin(a)*40:.1f}" fill="none" stroke="#e0533d" stroke-width="2.2"/>')
-    o.append(T(cx+56, cy-10, f'{str(alt).translate(AR)}°', 15, '#ffb3a6'))
-    o.append(T(cx, cy+R+30, 'العضادة تُوجَّه نحو الشمس، والارتفاع يُقرأ على الحافة', 13, LITE))
-    o.append(T(62, 34, 'الحلقة', 12, DIM, bold=False))
+    o.append(T(cx+58, cy-10, f'{str(alt).translate(AR)}°', 18, '#ffb3a6'))
+    o.append(T(180, cy+R+32, 'العضادة نحو الشمس، والارتفاع على الحافة', 16, LITE))
+    o.append(T(58, 36, 'الحلقة', 15, DIM))
     o.append(f'<line x1="80" y1="30" x2="{cx-8}" y2="{cy-R-30}" stroke="{DIM}" stroke-width=".8"/>')
-    o.append(T(sx, sy+42, 'الشمس', 13, LITE))
+    o.append(T(sx, sy+44, 'الشمس', 16, LITE))
     return frame(W, H, ''.join(o))
 
 
@@ -96,10 +96,10 @@ def sundial():
     o.append(f'<path d="M{fx},{fy} L{fx+70},{fy-40}" stroke="#151515" stroke-opacity=".9" stroke-width="5" stroke-linecap="round"/>')
     o.append(f'<path d="M{fx},{fy} L{fx},{fy-62} " stroke="{LITE}" stroke-width="3" stroke-linecap="round"/>')
     o.append(f'<path d="M{fx},{fy} L{fx},{fy-62} L{fx-46},{fy}Z" fill="{LITE}" fill-opacity=".85" stroke="{LITE}" stroke-width="1"/>')
-    o.append(T(180, 222, 'مزولة أفقية: الشاخص مائل موازيًا لمحور الأرض، وظله يدلّ على الوقت', 12.5, LITE))
-    o.append(T(92, 104, 'الشاخص', 12.5, LITE))
+    o.append(T(180, 222, 'ظلّ الشاخص يدلّ على الوقت', 16, LITE))
+    o.append(T(88, 104, 'الشاخص', 16, LITE))
     o.append(f'<line x1="108" y1="108" x2="{fx-20}" y2="{fy-30}" stroke="{DIM}" stroke-width=".8"/>')
-    o.append(T(276, 150, 'الظل', 12.5, LITE))
+    o.append(T(280, 150, 'الظل', 16, LITE))
     return frame(W, H, ''.join(o))
 
 
@@ -121,12 +121,12 @@ def prayer_path():
     
     def dot(x, y, name, sub, dx=0, dy=-12, big=False):
         r = 5 if big else 4
-        return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{LITE}"/>' + T(x+dx, y+dy, name, 14) + (T(x+dx, y+dy+15, sub, 11, DIM, bold=False) if sub else '')
+        return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{LITE}"/>' + T(x+dx, y+dy, name, 17) + (T(x+dx, y+dy+17, sub, 13.5, DIM) if sub else '')
 
     fx, fy = under(-0.3)
     o.append(dot(fx, fy, 'الفجر', 'الشمس تحت الأفق', -34, 4))
     o.append(dot(*P(0), 'الشروق', '', -30, -6))
-    x, y = P(math.pi/2); o.append(sun(x, y, 11)); o.append(T(x, y-30, 'الظهر', 14) + T(x, y+38, 'بعد الزوال', 11, DIM, bold=False))
+    x, y = P(math.pi/2); o.append(sun(x, y, 11)); o.append(T(x, y-30, 'الظهر', 17) + T(x, y+40, 'بعد الزوال', 13.5, DIM))
     o.append(dot(*P(math.pi*0.74), 'العصر', 'بطول الظل', -36, 0))
     o.append(dot(*P(math.pi), 'المغرب', '', 30, -6))
     ix, iy = under(math.pi + 0.3)
@@ -139,40 +139,40 @@ CSS = '''@font-face{font-family:Amiri;src:url(/fonts/Amiri-Regular.woff) format(
 @font-face{font-family:AmiriR;src:url(/fonts/Amiri-Regular.woff) format("woff");font-display:swap}
 @font-face{font-family:AmiriB;src:url(/fonts/Amiri-Bold.woff) format("woff");font-display:swap}
 @font-face{font-family:P;src:url(/fonts/Amiri-Bold.woff) format("woff");font-display:swap}
-:root{--bg:#0a0c12;--card:#11141d;--brass:#c9a35d;--brass-l:#eddba0;--text:#e8e0c8;--dim:#b9b09a;--line:rgba(201,163,93,.28)}
+:root{--bg:#0a0c12;--card:#11141d;--brass:#d4af68;--brass-l:#f0dfa8;--text:#f1eadb;--dim:#d2c8b0;--line:rgba(201,163,93,.28)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:18px/1.9 Amiri,"Noto Naskh Arabic",serif}
+body{margin:0;background:var(--bg);color:var(--text);font:20px/1.95 Amiri,"Noto Naskh Arabic",serif}
 .wrap{max-width:720px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-inset-bottom,0px))}
 header{text-align:center;padding:10px 0 16px;border-bottom:1px solid var(--line);margin-bottom:18px}
 header img{width:64px;height:64px;border-radius:16px}
 header .name{font-size:26px;font-weight:700;color:var(--brass-l);margin:4px 0 0}
 nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 0}
-nav a{color:var(--brass-l);text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:4px 14px;font-size:15px}
+nav a{color:var(--brass-l);text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:5px 14px;font-size:17px;font-weight:700}
 nav a[aria-current]{background:#2a2416;border-color:var(--brass)}
-.crumb{font-size:15px;margin:0 0 6px}.crumb a{text-decoration:none}
+.crumb{font-size:17px;margin:0 0 6px}.crumb a{text-decoration:none}
 h1{font-size:30px;color:var(--brass-l);margin:6px 0 6px;line-height:1.5}
 h2{font-size:22px;color:var(--brass);margin:28px 0 6px}
 p,li{color:var(--text)}
 ul{padding-inline-start:22px;margin:6px 0}li{margin:4px 0}
-.lead{font-size:20px}
+.lead{font-size:22px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0}
 .box.key{border-color:var(--brass)}
 figure{margin:18px 0}figure svg{display:block;width:100%;height:auto}
-figcaption{font-size:15px;color:var(--dim);text-align:center;margin-top:6px;line-height:1.7}
+figcaption{font-size:17px;color:var(--dim);text-align:center;margin-top:6px;line-height:1.7}
 .pair{display:flex;gap:14px;justify-content:center;align-items:flex-end}
-.pair div{flex:1;text-align:center;font-size:15px;color:var(--brass-l)}
+.pair div{flex:1;text-align:center;font-size:17px;font-weight:700;color:var(--brass-l)}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.cards a{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:var(--text);font-size:15px;line-height:1.6}
-.cards a b{display:block;color:var(--brass-l);font-size:19px}
+.cards a{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:var(--text);font-size:17px;line-height:1.65}
+.cards a b{display:block;color:var(--brass-l);font-size:21px}
 a{color:var(--brass-l)}
-.note{font-size:15px;color:var(--dim)}
+.note{font-size:17px;color:var(--dim)}
 .warn{border-color:#e0533d80}
-.src{font-size:14px;color:var(--dim);border-top:1px solid var(--line);margin-top:30px;padding-top:10px}
+.src{font-size:16px;color:var(--dim);border-top:1px solid var(--line);margin-top:30px;padding-top:10px}
 .src ol{padding-inline-start:20px}.src li{color:var(--dim);margin:3px 0;line-height:1.6}
 .src a{word-break:break-word}
-.next{display:flex;justify-content:space-between;gap:10px;margin-top:26px;font-size:16px}
-footer{text-align:center;color:var(--dim);font-size:14px;border-top:1px solid var(--line);margin-top:24px;padding-top:14px}
+.next{display:flex;justify-content:space-between;gap:10px;margin-top:26px;font-size:18px;font-weight:700}
+footer{text-align:center;color:var(--dim);font-size:16px;border-top:1px solid var(--line);margin-top:24px;padding-top:14px}
 '''
 
 PAGES = [  # path, short title, card blurb
