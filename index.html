@@ -6132,7 +6132,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
 function beep(f,dur,vol,at){if(!AC)return;const t=AC.currentTime+(at||0),o=AC.createOscillator(),g=AC.createGain();
   o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.02);}
-window.zijHaptic=k=>{if(k!=='ok'&&document.body.dataset.scr!=='qibla')return;   // ticks belong to the Qibla tab only (the settings test plays «ok»)
+window.zijHaptic=(k,test)=>{if(!test&&document.body.dataset.scr!=='qibla')return;   // ticks and the chime belong to the Qibla tab only; the settings test passes test
+  // 4 Dec: «ok» used to pass on every tab — the compass keeps running, so on the Prayer tab the phone happening to face the Qibla rang the chime (heard as an alert bell)
   const n=performance.now();if(k!=='ok'&&n-lastHap<70)return;lastHap=n;
   if(navigator.vibrate){navigator.vibrate(k==='ok'?[35,60,35]:k==='cardinal'?22:10);return;}
   try{const l=$('zHapL');l.click();if(k==='ok')setTimeout(()=>l.click(),110);}catch(e){}
@@ -6159,7 +6160,7 @@ window.zijSetLang=function(l){if(l===window.ZIJ_LANG)return;try{localStorage.set
 {const lab=document.createElement('label');lab.className='z-btn';lab.style.cssText='display:flex;align-items:center;gap:10px;justify-content:space-between';
  lab.innerHTML='<span>صوت البوصلة (تكّة وجرس عند القبلة)</span><input type="checkbox" id="zSnd" style="width:22px;height:22px;accent-color:#c9a35d">';
  $('mView').prepend(lab);$('zSnd').checked=soundOn();$('zSnd').addEventListener('change',e=>{try{localStorage.setItem('zijCompassSound',e.target.checked?'1':'0');}catch(_){}
-   if(e.target.checked){wakeAudio();setTimeout(()=>{lastHap=0;window.zijHaptic('ok');},120);}});} // ticking it plays the Qibla chime once, so the user hears that sound works
+   if(e.target.checked){wakeAudio();setTimeout(()=>{lastHap=0;window.zijHaptic('ok',true);},120);}});} // ticking it plays the Qibla chime once, so the user hears that sound works
 
 
 
@@ -6709,7 +6710,10 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='zLocAsk'){LS.s
 /* ===== Black box: the last 60 things that happened on this phone, kept only on the phone ===== */
 function zijLog(what,detail){
   try{const k='zijBox';let a=JSON.parse(localStorage.getItem(k)||'[]');
-    a.push([Date.now(),String(what).slice(0,40),String(detail==null?'':detail).slice(0,140)]);
+    const w=String(what).slice(0,40),d=String(detail==null?'':detail).slice(0,140),l=a[a.length-1];
+    // 4 Dec: the same line again within 5 minutes is counted on the last one («(×13)») — repeats pushed the useful lines out of the report
+    if(l&&l[1]===w&&String(l[2]).replace(/ \(×\d+\)$/,'')===d&&Date.now()-l[0]<300e3){const m=/ \(×(\d+)\)$/.exec(l[2]);l[2]=d+' (×'+((m?+m[1]:1)+1)+')';l[0]=Date.now();}
+    else a.push([Date.now(),w,d]);
     if(a.length>60)a=a.slice(-60);localStorage.setItem(k,JSON.stringify(a));}catch(e){}
 }
 window.zijLog=zijLog;
