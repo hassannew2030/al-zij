@@ -6842,8 +6842,10 @@ function zijFullCheck(){
     const pl=zijNative.plan&&zijNative.plan(),nx=((pl&&pl.notifications)||[]).filter(x=>+x.at>Date.now()).sort((a,b)=>a.at-b.at).slice(0,3);   // #114: the nearest three
     const PR={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'},KI={pre:'قبل أذان',adhan:'أذان',iqama:'إقامة',reminder:'تذكير'};
     const SN={'zij-brass.wav':'نغمة النحاس','zij-bell.wav':'جرس','zij-soft.wav':'نغمة هادئة'};
+    // 4 Dec: on a Friday the noon prayer is «الجمعة» here too, as on the screens and in the notification itself; its optional iqamah is «الصلاة», as that notification says
+    const fri=t=>{try{return new Date(+t+observer.tz*36e5).getUTCDay()===5;}catch(e){return false;}},nmOf=x=>x.prayer==='dhuhr'&&fri(x.at)?(x.kind==='iqama'?'الصلاة':'الجمعة'):(PR[x.prayer]||'');
     const tm=t=>{const D=new Date(+t);let h=D.getHours();const ap=h<12?'ص':'م';h=h%12||12;const t1=new Date(Date.now()+864e5),day=D.toDateString()===new Date().toDateString()?'':D.toDateString()===t1.toDateString()?' غدًا':' '+n(D.getDate()+'/'+(D.getMonth()+1));return n(h+':'+String(D.getMinutes()).padStart(2,'0'))+' '+ap+day;};
-    if(nx.length)add('next','⏰','أقرب التنبيهات','ok',nx.map(x=>(KI[x.kind]||'')+(x.prayer?' '+(PR[x.prayer]||''):'')+' '+tm(x.at)+' ('+(SN[x.sound]||'رسالة بلا نغمة')+')').join(' · '));
+    if(nx.length)add('next','⏰','أقرب التنبيهات','ok',nx.map(x=>(KI[x.kind]||'')+(x.prayer?' '+nmOf(x):'')+' '+tm(x.at)+' ('+(SN[x.sound]||'رسالة بلا نغمة')+')').join(' · '));
   });
   // 7c · #116 (29 Nov): the inspector's latest comparison with independent sources (it still runs by itself once a day),
   //      folded into the same lines — one line per subject. In the app the inspector asks no outside source but the phone clock (#98).
