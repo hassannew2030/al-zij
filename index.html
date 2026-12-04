@@ -6841,7 +6841,7 @@ function zijFullCheck(){
   safe('next','⏰','أقرب التنبيهات',()=>{if(!window.zijNative||zijNative.perm()!=='granted')return;   // review 29 Nov: a plan the phone was not allowed to keep is not «saved»
     const pl=zijNative.plan&&zijNative.plan(),nx=((pl&&pl.notifications)||[]).filter(x=>+x.at>Date.now()).sort((a,b)=>a.at-b.at).slice(0,3);   // #114: the nearest three
     const PR={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'},KI={pre:'قبل أذان',adhan:'أذان',iqama:'إقامة',reminder:'تذكير'};
-    const SN={'zij-brass.wav':'نغمة النحاس','zij-bell.wav':'جرس','zij-soft.wav':'نغمة هادئة'};
+    const SN0={'zij-brass.wav':'نغمة النحاس','zij-bell.wav':'جرس','zij-soft.wav':'نغمة هادئة'},SN=new Proxy(SN0,{get:(o,f)=>o[f]||((m=>m&&('بيب ×'+n(m[1])))(/^zij-beep-(\d+)\.wav$/.exec(String(f))))});
     // 4 Dec: on a Friday the noon prayer is «الجمعة» here too, as on the screens and in the notification itself; its optional iqamah is «الصلاة», as that notification says
     const fri=t=>{try{return new Date(+t+observer.tz*36e5).getUTCDay()===5;}catch(e){return false;}},nmOf=x=>x.prayer==='dhuhr'&&fri(x.at)?(x.kind==='iqama'?'الصلاة':'الجمعة'):(PR[x.prayer]||'');
     const tm=t=>{const D=new Date(+t);let h=D.getHours();const ap=h<12?'ص':'م';h=h%12||12;const t1=new Date(Date.now()+864e5),day=D.toDateString()===new Date().toDateString()?'':D.toDateString()===t1.toDateString()?' غدًا':' '+n(D.getDate()+'/'+(D.getMonth()+1));return n(h+':'+String(D.getMinutes()).padStart(2,'0'))+' '+ap+day;};
@@ -6909,7 +6909,7 @@ function zijReport(topic,words,chk){
     (()=>{try{const A=window.zijAlerts&&zijAlerts.get();if(!A||!A.p)return 'التنبيهات: غير متاحة';
       const P=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']],
         on=(k,f)=>A.p[k]&&A.p[k][f]&&A.p[k][f].on,list=f=>P.filter(([k])=>on(k,f)).map(([k,a])=>a+' '+n(A.p[k][f].min)+(f==='iqama'&&A.p[k].iqama.auto===false?' (مخصص)':'')),iq=list('iqama'),pre=list('pre'),
-        fri=A.p.dhuhr&&A.p.dhuhr.friIqama&&A.p.dhuhr.friIqama.on,fa=A.p.dhuhr&&A.p.dhuhr.friAdhan,SNM={brass:'النحاس',bell:'الجرس',soft:'الهادئة',silent:'بلا صوت'};
+        fri=A.p.dhuhr&&A.p.dhuhr.friIqama&&A.p.dhuhr.friIqama.on,fa=A.p.dhuhr&&A.p.dhuhr.friAdhan,SNM={brass:'النحاس',bell:'الجرس',soft:'الهادئة',beep:'البيب',silent:'بلا صوت'};
       return 'التنبيهات: '+(A.on===false?'مطفأة كلها':'تعمل')+' · الإقامة بعد الأذان (دقائق): '+(iq.length?iq.join('، '):'مطفأة')+(fri?' · إقامة الجمعة: '+n(A.p.dhuhr.friIqama.min)+' ('+(SNM[A.p.dhuhr.friIqama.snd]||'؟')+')':'')+(fa?' · أذان الجمعة: '+(SNM[fa.snd]||'؟'):'')+
         (pre.length?' · قبل الأذان (دقائق): '+pre.join('، '):'');}catch(e){return 'التنبيهات: ؟';}})(),
     '',
@@ -8520,7 +8520,9 @@ html[data-lang=en] .zSh .sh{font-family:'EB Garamond',Amiri,serif}
   const MIN_OF=(k,d)=>SA()&&RAM(d)&&(k==='fajr'||k==='isha')?15:IQ[k];   // the Ministry's gap for that prayer on that day
   const iqMin=(c,k,d)=>c&&c.auto!==false?MIN_OF(k,d):(+((c||{}).min)||0);
   const AUTO_LBL=()=>SA()?T('حسب الوزارة','Ministry'):T('الافتراضي','Default');
-  const SOUNDS={brass:['نغمة النحاس','Brass chime'],bell:['جرس','Bell'],soft:['نغمة هادئة','Soft tone'],silent:['بدون صوت (رسالة فقط)','No sound (message only)']};
+  const SOUNDS={brass:['نغمة النحاس','Brass chime'],bell:['جرس','Bell'],soft:['نغمة هادئة','Soft tone'],beep:['بيب الساعة الرقمية','Digital watch beep'],silent:['بدون صوت (رسالة فقط)','No sound (message only)']};
+  // 4 Dec: the digital-watch beep — Al-Zij's own, made here (no brand's recording). One ring = three quick beeps; the user picks how many rings
+  const BEEP_REPS=[1,2,3,5,10,20,30],repOf=c=>{const r=+((c||{}).rep)||3;return BEEP_REPS.includes(r)?r:3;};
   const PRE_MIN=[5,10,15,20,25,30,45,60], IQ_MIN=[5,10,15,20,25,30,35,40,45];
   const LS={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}}};
 
@@ -8542,7 +8544,7 @@ html[data-lang=en] .zSh .sh{font-family:'EB Garamond',Amiri,serif}
       if(fa){if(a.friAdhan===undefined&&a.friIqama&&!a.friIqama.on&&a.friIqama.snd==='bell')d.p[k].friIqama.snd='silent';d.p[k].friAdhan={...fa,...(a.friAdhan||{})};}});
     d.on=s.on!==false;return d;}
   let S=load();
-  const save=()=>{LS.set(KEY,JSON.stringify(S));try{window.zijLog&&zijLog('التنبيهات','حُفظت');}catch(e){}};
+  const save=()=>{LS.set(KEY,JSON.stringify(S));try{window.zijLog&&zijLog('التنبيهات','حُفظت');}catch(e){}try{ensureBeeps();}catch(e){}};
   const mins=n=>EN?(n===60?'1 hour':n+' min'):(n===60?'ساعة':D(n)+' '+(n<=10?'دقائق':'دقيقة'));
   const pname=k=>{const fri=isFriday();const r=P.find(x=>x[0]===k);if(k==='dhuhr'&&fri)return T('الجمعة','Jumu\'ah');return EN?r[2]:r[1];};
 
@@ -8562,11 +8564,39 @@ html[data-lang=en] .zSh .sh{font-family:'EB Garamond',Amiri,serif}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ctx)wake(ctx);});
   function strike(c,f,t,dur,vol){[[1,1],[2.76,.35],[5.4,.12]].forEach(([m,g])=>{const o=c.createOscillator(),v=c.createGain();o.type='sine';o.frequency.value=f*m;
     v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol*g,t+.02);v.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(v);v.connect(c.destination);o.start(t);o.stop(t+dur+.05);});}
-  function play(snd){if(snd==='silent')return;const c=ac();if(!c)return;const t=c.currentTime+.05;
+  function play(snd,reps,preview){if(snd==='silent')return;const c=ac();if(!c)return;const t=c.currentTime+.05;
+    if(snd==='beep'){const n=Math.min(preview?5:30,reps||3);   // a test plays at most 5 rings; the alert itself plays them all
+      for(let r=0;r<n;r++)for(let b=0;b<3;b++){const o=c.createOscillator(),v=c.createGain(),s0=t+r*.8+b*.1;o.type='square';o.frequency.value=4096;
+        v.gain.setValueAtTime(.0001,s0);v.gain.linearRampToValueAtTime(.09,s0+.003);v.gain.setValueAtTime(.09,s0+.047);v.gain.linearRampToValueAtTime(.0001,s0+.05);
+        o.connect(v);v.connect(c.destination);o.start(s0);o.stop(s0+.06);}
+      try{navigator.vibrate&&navigator.vibrate([150,80,150]);}catch(e){}return;}
     if(snd==='brass'){[0,1.6].forEach(o=>{strike(c,523.25,t+o,1.4,.32);strike(c,659.25,t+o+.45,1.4,.3);strike(c,783.99,t+o+.9,1.8,.3);});}
     else if(snd==='bell'){[0,.35,.7].forEach((o,i)=>strike(c,i===2?880:660,t+o,.9,.28));}
     else{strike(c,523.25,t,1.2,.16);strike(c,659.25,t+.5,1.4,.16);}
     try{navigator.vibrate&&navigator.vibrate(snd==='brass'?[300,150,300,150,600]:[200,100,200]);}catch(e){}}
+
+  /* 4 Dec: the beep's sound files for the iPhone app — made here, the same pattern as above (4096 Hz, three 50 ms beeps a ring, a ring
+     every 0.8 s), and written once per number of rings to the app's Library/Sounds, where iOS looks for a notification's sound. Only
+     the counts the settings use are written; nothing happens in a browser. */
+  const BEEP_V='b1';
+  function beepWav(n){const SR=32000,ring=.8,len=Math.round(SR*(.05+n*ring+.15)),pcm=new Int16Array(len);
+    for(let r=0;r<n;r++)for(let b=0;b<3;b++){const s0=Math.round(SR*(.05+r*ring+b*.1)),L=Math.round(SR*.05),e=Math.round(SR*.002);
+      for(let i=0;i<L;i++){const x=2*Math.PI*4096*i/SR,y=(Math.sin(x)+Math.sin(3*x)/3)*4/Math.PI*.45/1.2,g=i<e?i/e:i>L-e?(L-i)/e:1;pcm[s0+i]=Math.round(y*g*32767);}}
+    const buf=new ArrayBuffer(44+len*2),dv=new DataView(buf),w=(o,str)=>{for(let i=0;i<str.length;i++)dv.setUint8(o+i,str.charCodeAt(i));};
+    w(0,'RIFF');dv.setUint32(4,36+len*2,true);w(8,'WAVE');w(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
+    dv.setUint32(24,SR,true);dv.setUint32(28,SR*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,len*2,true);
+    new Int16Array(buf,44).set(pcm);const u=new Uint8Array(buf);let bin='';for(let i=0;i<u.length;i+=32768)bin+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(bin);}
+  const beepFile=n=>'zij-beep-'+n+'.wav';
+  function ensureBeeps(){try{
+    const C=window.Capacitor;if(!window.ZIJ_NATIVE||!C)return;const FS=(C.Plugins&&C.Plugins.Filesystem)||(C.registerPlugin&&C.registerPlugin('Filesystem'));if(!FS||!FS.writeFile)return;
+    const want=new Set();P.forEach(([k])=>{const c=S.p[k];[c.pre,c.adhan,c.iqama,c.friAdhan,c.friIqama].forEach(x=>{if(x&&x.snd==='beep')want.add(repOf(x));});});
+    let have=[];try{const o=JSON.parse(LS.get('zijBeepFiles')||'{}');if(o.v===BEEP_V)have=o.n||[];}catch(e){}
+    const todo=[...want].filter(n=>!have.includes(n));if(!todo.length)return;
+    Promise.all(todo.map(n=>FS.writeFile({path:'Sounds/'+beepFile(n),data:beepWav(n),directory:'LIBRARY',recursive:true}).then(()=>n)))
+      .then(done=>{LS.set('zijBeepFiles',JSON.stringify({v:BEEP_V,n:have.concat(done)}));try{window.zijLog&&zijLog('التنبيهات','البيب جاهز: '+done.join('، '));}catch(e){}
+        try{window.zijNative&&zijNative.resync&&zijNative.resync('beep');}catch(e){}})
+      .catch(e=>{try{window.zijLog&&zijLog('التنبيهات','البيب لم يُكتب: '+(e&&e.message||e));}catch(x){}});
+  }catch(e){}}
 
   /* ---- firing ---- */
   function banner(text,secs,snd){const b=document.getElementById('adhanBanner'),t=document.getElementById('adhanBannerText');
@@ -8590,7 +8620,7 @@ html[data-lang=en] .zSh .sh{font-family:'EB Garamond',Amiri,serif}
     // Friday's optional iqamah is for someone praying away from the mosque — whether it is Jumu'ah or Dhuhr is not ours to name (same text as the app)
     else if(k==='dhuhr'&&isFriday())text=EN?'🕌 It is now time for the iqamah':'🕌 حان الآن وقت إقامة الصلاة';
     else text=EN?'🕌 It is now time for the '+n+' iqamah':'🕌 حان الآن وقت إقامة صلاة '+n;
-    banner(text,secs,cfg.snd);play(cfg.snd);notify(text);
+    banner(text,secs,cfg.snd);play(cfg.snd,repOf(cfg));notify(text);
     try{window.zijLog&&zijLog('تنبيه',kind+' '+k);}catch(e){}
   }
   let fired={};try{fired=JSON.parse(LS.get(FIRED)||'{}');}catch(e){}
@@ -8605,8 +8635,9 @@ html[data-lang=en] .zSh .sh{font-family:'EB Garamond',Amiri,serif}
     P.forEach(([k])=>{const t=p[k];if(t==null||isNaN(t))return;const c=S.p[k];
       const iq=k==='dhuhr'&&L.wd===5?c.friIqama:c.iqama; // Friday: Dhuhr's iqamah comes from its own setting, off unless the user chose it
       const iqm=k==='dhuhr'&&L.wd===5?(iq?+iq.min||0:0):iqMin(c.iqama,k,L.now);   // #138
-      const ad=k==='dhuhr'&&L.wd===5&&c.friAdhan?{...c.adhan,snd:c.friAdhan.snd}:c.adhan;   // #140: Friday's adhan, silent unless chosen
-      [['pre',t-c.pre.min,c.pre],['adhan',t,ad],['iqama',t+iqm,iq]].forEach(([kind,at,cfg])=>{
+      // #140: on a Friday the before-adhan reminder and the adhan take Friday's own sound (silent unless chosen)
+      const fa=k==='dhuhr'&&L.wd===5&&c.friAdhan?{snd:c.friAdhan.snd,rep:c.friAdhan.rep}:null,ad=fa?{...c.adhan,...fa}:c.adhan,pr=fa?{...c.pre,...fa}:c.pre;
+      [['pre',t-c.pre.min,pr],['adhan',t,ad],['iqama',t+iqm,iq]].forEach(([kind,at,cfg])=>{
         if(!cfg||!cfg.on)return;const id=k+'.'+kind;
         if(L.nm>=at&&L.nm<at+1&&fired[id]!==L.key){fired[id]=L.key;LS.set(FIRED,JSON.stringify(fired));fire(kind,k,cfg);}
       });});
@@ -8644,6 +8675,8 @@ html[data-lang=en] .zSh .sh{font-family:'EB Garamond',Amiri,serif}
   const sw=(id,on)=>`<span class="sw"><input type="checkbox" data-k="${id}"${on?' checked':''} aria-label="${T('تشغيل','On')}"><i></i></span>`;
   const sel=(id,list,val,lab)=>`<select data-k="${id}">${list.map(v=>`<option value="${v}"${String(v)===String(val)?' selected':''}>${lab(v)}</option>`).join('')}</select>`;
   const sndSel=(id,val,keys)=>sel(id,keys,val,v=>EN?SOUNDS[v][1]:SOUNDS[v][0]);
+  const rings=v=>EN?(v===1?'1 ring':v+' rings'):(v===1?'رنّة واحدة':v===2?'رنّتان':D(v)+' '+(v<=10?'رنّات':'رنّة'));
+  const repRow=(id,c,on)=>c&&c.snd==='beep'?`<div class="row${on?'':' dim'}"><label>${T('عدد الرنّات','Rings')}</label>${sel(id+'.rep',BEEP_REPS,repOf(c),rings)}<span class="note" style="margin:0 6px">${T('الرنّة = ٣ بيبات','1 ring = 3 beeps')}</span></div>`:'';
   function chips(c,k){const a=[];
     a.push(`<span class="chip${c.pre.on?' on':''}">${T('قبل','Before')} ${c.pre.on?mins(c.pre.min):'—'}</span>`);
     a.push(`<span class="chip${c.adhan.on?' on':''}">${T('الأذان','Adhan')}${c.adhan.on?'':' —'}</span>`);
@@ -8652,12 +8685,12 @@ html[data-lang=en] .zSh .sh{font-family:'EB Garamond',Amiri,serif}
     if(c.friIqama)a.push(`<span class="chip${c.friIqama.on?' on':''}">${T('إقامة الجمعة','Friday iqamah')} ${c.friIqama.on?mins(c.friIqama.min)+(c.friIqama.snd==='silent'?' 🔇':''):'—'}</span>`);return a.join('');}
   // ④ under Dhuhr: Friday's iqamah, with its own switch and minutes (10 Nov) — off by default
   // ⑤ under Dhuhr: Friday's adhan sound (#140, 4 Dec) — silent by default: at Jumu'ah the worshipper is in the mosque as the imam comes in
-  const friAdBlk=(k,c)=>`<div class="blk" data-fri-adhan><div class="bh"><span>④ ${T('أذان يوم الجمعة','The adhan on Friday')}<small>${T('بلا صوت في الأصل: تكون في المسجد والإمام يدخل','Silent by default: you are in the mosque as the imam comes in')}</small></span></div>
-<div class="row${c.adhan.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${sndSel(k+'.friAdhan.snd',c.friAdhan.snd,['silent','brass','bell','soft'])}<button type="button" class="try" data-try="${c.friAdhan.snd}">🔊 ${T('جرّب','Test')}</button></div>
-<div class="note" style="margin:6px 0 0">${T('اختر له صوتًا إن كنت تصلي الظهر في بيتك. يظهر التنبيه على الشاشة في الحالتين، ووقت الأذان لا يتغير.','Choose a sound if you pray Dhuhr at home. The alert shows on the screen either way; the adhan time does not change.')}</div></div>`;
+  const friAdBlk=(k,c)=>`<div class="blk" data-fri-adhan><div class="bh"><span>④ ${T('يوم الجمعة: قبل الأذان والأذان','Friday: before the adhan and the adhan')}<small>${T('بلا صوت في الأصل: تكون في المسجد والإمام يدخل','Silent by default: you are in the mosque as the imam comes in')}</small></span></div>
+<div class="row${c.adhan.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${sndSel(k+'.friAdhan.snd',c.friAdhan.snd,['silent','brass','bell','soft','beep'])}<button type="button" class="try" data-try="${c.friAdhan.snd}" data-rep="${repOf(c.friAdhan)}">🔊 ${T('جرّب','Test')}</button></div>${repRow(k+'.friAdhan',c.friAdhan,true)}
+<div class="note" style="margin:6px 0 0">${T('اختر لهما صوتًا إن كنت تصلي الظهر في بيتك. يظهر التنبيه على الشاشة في الحالتين، ووقت الأذان لا يتغير.','Choose a sound if you pray Dhuhr at home. The alerts show on the screen either way; the adhan time does not change.')}</div></div>`;
   const friBlk=(k,f)=>`<div class="blk" data-fri><div class="bh"><span>⑤ ${T('إقامة يوم الجمعة','The iqamah on Friday')}<small>${T('مطفأة في الأصل: الإمام يقيم الصلاة في المسجد','Off by default: the imam calls the iqamah in the mosque')}</small></span>${sw(k+'.friIqama.on',f.on)}</div>
 <div class="row${f.on?'':' dim'}"><label>${T('بعده بـ','After by')}</label>${sel(k+'.friIqama.min',IQ_MIN,f.min,mins)}</div>
-<div class="row${f.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${sndSel(k+'.friIqama.snd',f.snd,['silent','bell','soft','brass'])}<button type="button" class="try" data-try="${f.snd}">🔊 ${T('جرّب','Test')}</button></div>
+<div class="row${f.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${sndSel(k+'.friIqama.snd',f.snd,['silent','bell','soft','brass','beep'])}<button type="button" class="try" data-try="${f.snd}" data-rep="${repOf(f)}">🔊 ${T('جرّب','Test')}</button></div>${repRow(k+'.friIqama',f,f.on)}
 <div class="note" style="margin:6px 0 0">${T('فعّلها إن كنت تصلي خارج المسجد. وقت الأذان لا يتغير.','Turn it on if you pray away from a mosque. The adhan time does not change.')}</div></div>`;
   let openK=null,custOpen=false;
   // 11 Nov: the most common reason for «no sound» on an iPhone is the silent switch (it mutes this page by design) or a low media volume
@@ -8672,20 +8705,20 @@ html[data-lang=en] .zSh .sh{font-family:'EB Garamond',Amiri,serif}
     box.innerHTML=`<div id="zAl"><div class="m"><button type="button" class="mb${S.on?'':' off'}" id="zAlMaster">${S.on?T('🔔 التنبيهات مفعّلة','🔔 Alerts are on'):T('🔕 التنبيهات متوقفة','🔕 Alerts are off')}</button></div>
 <div class="note">${T('لكل صلاة ثلاثة تنبيهات تعدّلها كما تحب: قبل الأذان، والأذان، والإقامة. تعمل ما دام الزيج مفتوحًا على جوالك، والتنبيه والجوال مقفَل يأتي مع تطبيق الزيج في المتجر قريبًا.','Each prayer has three alerts you can set as you like: before the adhan, the adhan, and the iqamah. They work while Al-Zij is open on your phone; alerts with the phone locked come with the Al-Zij app in the stores.')}</div>
 <div class="note" id="zAlHint" style="margin-top:-4px">${HINT()}</div>
-<div class="note" id="zAlFri">🕌 ${T('يوم الجمعة: أذان الجمعة وإقامتها بلا صوت في الأصل، لأنك تكون في المسجد والإمام يدخل. إن كنت تصلي الظهر في بيتك فاختر لهما صوتًا من «تخصيص تنبيه كل صلاة ← الظهر».','On Friday: the Jumu\'ah adhan and iqamah are silent by default, as you are in the mosque when the imam comes in. If you pray Dhuhr at home, choose a sound for them under “Customise each prayer’s alerts → Dhuhr”.')}</div>
+<div class="note" id="zAlFri">🕌 ${T('يوم الجمعة: التذكير قبل الأذان، وأذان الجمعة، وإقامتها بلا صوت في الأصل، لأنك تكون في المسجد والإمام يدخل. إن كنت تصلي الظهر في بيتك فاختر لها صوتًا من «تخصيص تنبيه كل صلاة ← الظهر».','On Friday: the reminder before the adhan, the Jumu\'ah adhan and its iqamah are silent by default, as you are in the mosque when the imam comes in. If you pray Dhuhr at home, choose a sound for them under “Customise each prayer’s alerts → Dhuhr”.')}</div>
 ${canNotif?`<button type="button" class="try" id="zAlNotif" style="margin-bottom:6px">${T('اسمح بإشعارات المتصفح','Allow browser notifications')}</button>`:''}
 <details id="zAlCust"${custOpen?' open':''}><summary class="cs">⚙️ ${T('تخصيص تنبيه كل صلاة','Customise each prayer’s alerts')}<small>${T('قبل الأذان · الأذان · الإقامة','Before · Adhan · Iqamah')}</small></summary><div class="${S.on?'':'dim'}">${SA()?`<div class="note" style="margin:8px 4px 0">${T('مدد الإقامة حسب وزارة الشؤون الإسلامية: الفجر ٢٥ دقيقة، والمغرب ١٠، والظهر والعصر والعشاء ٢٠. وفي رمضان: الفجر والعشاء ١٥.','Iqamah gaps of the Saudi Ministry of Islamic Affairs: Fajr 25 minutes, Maghrib 10, Dhuhr, Asr and Isha 20. In Ramadan: Fajr and Isha 15.')}</div>`:''}
 <button type="button" class="all" id="zAlIqReset" style="margin:4px 4px 4px">${SA()?T('↺ أعد مدد الإقامة كلها كما اعتمدتها الوزارة','↺ Set every iqamah gap back to the Ministry’s'):T('↺ أعد مدد الإقامة كلها إلى الافتراضي','↺ Set every iqamah gap back to the default')}</button>
 ${P.map(([k])=>{const c=S.p[k];return `<details data-p="${k}"${openK===k?' open':''}><summary><b>${pname(k)}</b><span class="chips">${chips(c,k)}</span></summary>
 <div class="blk"><div class="bh"><span>① ${T('قبل الأذان','Before the adhan')}<small>${T('تذكير يسبق الأذان','A reminder ahead of the adhan')}</small></span>${sw(k+'.pre.on',c.pre.on)}</div>
 <div class="row${c.pre.on?'':' dim'}"><label>${T('قبله بـ','Ahead by')}</label>${sel(k+'.pre.min',PRE_MIN,c.pre.min,mins)}</div>
-<div class="row${c.pre.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${sndSel(k+'.pre.snd',c.pre.snd,['soft','bell','brass','silent'])}<button type="button" class="try" data-try="${c.pre.snd}">🔊 ${T('جرّب','Test')}</button></div></div>
+<div class="row${c.pre.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${sndSel(k+'.pre.snd',c.pre.snd,['soft','bell','brass','beep','silent'])}<button type="button" class="try" data-try="${c.pre.snd}" data-rep="${repOf(c.pre)}">🔊 ${T('جرّب','Test')}</button></div>${repRow(k+'.pre',c.pre,c.pre.on)}${c.friAdhan?`<div class="note" style="margin:4px 0 0">${T('يوم الجمعة صوته في ④ أدناه.','On Friday its sound is in ④ below.')}</div>`:''}</div>
 <div class="blk"><div class="bh"><span>② ${T('الأذان','The adhan')}<small>${T('عند دخول الوقت','When the time begins')}</small></span>${sw(k+'.adhan.on',c.adhan.on)}</div>
-<div class="row${c.adhan.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${sndSel(k+'.adhan.snd',c.adhan.snd,['brass','bell','soft','silent'])}<button type="button" class="try" data-try="${c.adhan.snd}">🔊 ${T('جرّب','Test')}</button></div>${c.friAdhan?`<div class="note" style="margin:4px 0 0">${T('يوم الجمعة له صوته في ④ أدناه.','Friday has its own sound in ④ below.')}</div>`:''}
+<div class="row${c.adhan.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${sndSel(k+'.adhan.snd',c.adhan.snd,['brass','bell','soft','beep','silent'])}<button type="button" class="try" data-try="${c.adhan.snd}" data-rep="${repOf(c.adhan)}">🔊 ${T('جرّب','Test')}</button></div>${repRow(k+'.adhan',c.adhan,c.adhan.on)}${c.friAdhan?`<div class="note" style="margin:4px 0 0">${T('يوم الجمعة صوته في ④ أدناه.','On Friday its sound is in ④ below.')}</div>`:''}
 </div>
 <div class="blk"><div class="bh"><span>③ ${T('الإقامة','The iqamah')}<small>${c.friIqama?T('بعد الأذان بمدة تختارها، في غير الجمعة','A set time after the adhan, except on Friday'):T('بعد الأذان بمدة تختارها','A set time after the adhan')}</small></span>${sw(k+'.iqama.on',c.iqama.on)}</div>
 <div class="row${c.iqama.on?'':' dim'}"><label>${T('بعده بـ','After by')}</label><select data-k="${k}.iqama.min"><option value="auto"${c.iqama.auto!==false?' selected':''}>${AUTO_LBL()} (${mins(MIN_OF(k))})</option>${IQ_MIN.map(v=>`<option value="${v}"${c.iqama.auto===false&&+c.iqama.min===v?' selected':''}>${mins(v)}</option>`).join('')}</select></div>
-<div class="row${c.iqama.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${sndSel(k+'.iqama.snd',c.iqama.snd,['bell','soft','brass','silent'])}<button type="button" class="try" data-try="${c.iqama.snd}">🔊 ${T('جرّب','Test')}</button></div></div>
+<div class="row${c.iqama.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${sndSel(k+'.iqama.snd',c.iqama.snd,['bell','soft','brass','beep','silent'])}<button type="button" class="try" data-try="${c.iqama.snd}" data-rep="${repOf(c.iqama)}">🔊 ${T('جرّب','Test')}</button></div>${repRow(k+'.iqama',c.iqama,c.iqama.on)}</div>
 ${c.friAdhan?friAdBlk(k,c):''}${c.friIqama?friBlk(k,c.friIqama):''}
 <button type="button" class="all" data-all="${k}">${T('طبّق إعدادات '+pname(k)+' على كل الصلوات','Apply '+pname(k)+'\'s settings to all prayers')}</button></details>`;}).join('')}</div></details></div>`;
     box.querySelector('#zAlMaster').onclick=()=>{S.on=!S.on;ac();save();if(S.on)play('bell');render();};
@@ -8694,9 +8727,9 @@ ${c.friAdhan?friAdBlk(k,c):''}${c.friIqama?friBlk(k,c.friIqama):''}
     {const cu=box.querySelector('#zAlCust');if(cu)cu.addEventListener('toggle',()=>{custOpen=cu.open;});}
     box.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('change',()=>{const [k,kind,f]=el.dataset.k.split('.');
       if(kind==='iqama'&&f==='min'){if(el.value==='auto')S.p[k].iqama.auto=true;else{S.p[k].iqama.auto=false;S.p[k].iqama.min=+el.value;}}   // #138
-      else S.p[k][kind][f]=el.type==='checkbox'?el.checked:(f==='min'?+el.value:el.value);openK=k;save();
-      if(el.type==='checkbox'&&el.checked)ac();if(f==='snd')play(el.value);render();}));
-    box.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{ac();play(b.dataset.try);});
+      else S.p[k][kind][f]=el.type==='checkbox'?el.checked:(f==='min'||f==='rep'?+el.value:el.value);openK=k;save();
+      if(el.type==='checkbox'&&el.checked)ac();if(f==='snd'||f==='rep'){const c=S.p[k][kind];play(c.snd,repOf(c),true);}render();}));
+    box.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{ac();play(b.dataset.try,+b.dataset.rep||3,true);});
     {const r=box.querySelector('#zAlIqReset');if(r)r.onclick=()=>{P.forEach(([k])=>{S.p[k].iqama.auto=true;S.p[k].iqama.min=IQ[k];});save();render();   // #138: on/off and sounds stay as they are
       const r2=document.getElementById('zAlIqReset');if(r2)r2.textContent=T('✅ مدد الإقامة كما اعتمدتها الوزارة','✅ The iqamah gaps are the Ministry’s');};}
     box.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const src=S.p[b.dataset.all];
@@ -8707,24 +8740,27 @@ ${c.friAdhan?friAdBlk(k,c):''}${c.friIqama?friBlk(k,c.friIqama):''}
       save();render();b.textContent=T('✅ طُبّقت على كل الصلوات، وبقيت لكل صلاة مدة إقامتها','✅ Applied to all prayers; each keeps its own iqamah gap');});
   }
 
-  /* 4 Dec (#140): the iPhone app's scheduler is bundled inside the app (it changes only with a store build) and does not know
-     Friday's own adhan sound yet. Its plan is adjusted here, from the page that updates by itself: on a Friday, Dhuhr's adhan
-     alert takes friAdhan's sound — with «silent» the alert carries no sound at all (the notification plugin then plays none).
-     A scheduler that already applies it (FRI_ADHAN) is left as it is, and any error returns its plan untouched. */
+  /* 4 Dec (#140): the iPhone app's scheduler is bundled inside the app (it changes only with a store build) and knows neither
+     Friday's own sound nor the beep. Its plan is adjusted here, from the page that updates by itself: each alert gets the sound its
+     settings choose — on a Friday, Dhuhr's before-adhan and adhan alerts take Friday's sound (silent unless chosen), and Friday's
+     iqamah its own; «silent» = no sound at all (the plugin then plays none); the beep = its file for that many rings, written by
+     ensureBeeps. A scheduler that already does this (ZIJ_SOUNDS) is left as it is; any error returns its plan untouched. */
   (function(){
-    const fix=api=>{if(!api||api.FRI_ADHAN||api.zijFriWrapped||typeof api.plan!=='function')return api;const orig=api.plan;
+    const fix=api=>{if(!api||api.ZIJ_SOUNDS||api.zijFriWrapped||typeof api.plan!=='function')return api;const orig=api.plan;
       api.plan=function(o){const r=orig.apply(this,arguments);
-        try{const fa=o&&o.settings&&o.settings.p&&o.settings.p.dhuhr&&o.settings.p.dhuhr.friAdhan;
-          if(fa&&r&&Array.isArray(r.notifications))r.notifications.forEach(n=>{
-            if(!n||n.kind!=='adhan'||n.prayer!=='dhuhr'||!/^\d{4}-\d\d-\d\d$/.test(n.date||''))return;
-            const q=n.date.split('-').map(Number);if(new Date(Date.UTC(q[0],q[1]-1,q[2])).getUTCDay()!==5)return;
-            const f=api.SOUND_FILES&&api.SOUND_FILES[fa.snd];if(f)n.sound=f;else delete n.sound;});}catch(e){}
+        try{const SS=o&&o.settings&&o.settings.p,F=api.SOUND_FILES||{};
+          if(SS&&r&&Array.isArray(r.notifications))r.notifications.forEach(n=>{
+            if(!n||!SS[n.prayer]||!/^(pre|adhan|iqama)$/.test(n.kind||''))return;const c=SS[n.prayer];
+            let fri=false;if(/^\d{4}-\d\d-\d\d$/.test(n.date||'')){const q=n.date.split('-').map(Number);fri=new Date(Date.UTC(q[0],q[1]-1,q[2])).getUTCDay()===5;}
+            let cfg=n.kind==='iqama'?(fri&&n.prayer==='dhuhr'&&c.friIqama?c.friIqama:c.iqama):c[n.kind];
+            if(fri&&n.prayer==='dhuhr'&&c.friAdhan&&n.kind!=='iqama')cfg={...cfg,snd:c.friAdhan.snd,rep:c.friAdhan.rep};
+            if(!cfg)return;const f=cfg.snd==='beep'?beepFile(repOf(cfg)):F[cfg.snd];if(f)n.sound=f;else delete n.sound;});}catch(e){}
         return r;};
       api.zijFriWrapped=true;return api;};
     if(window.ZijSchedule)fix(window.ZijSchedule);
     else{let v;try{Object.defineProperty(window,'ZijSchedule',{configurable:true,enumerable:true,get(){return v;},set(x){v=fix(x);}});}catch(e){}}
-    // a plan made before the adjustment was in place is made again (the bridge compares plans, so an equal one changes nothing)
-    setTimeout(()=>{try{window.zijNative&&zijNative.resync&&zijNative.resync('friday-sound');}catch(e){}},2000);
+    // the beep's files first (if the settings use it), then a plan made before this adjustment is made again (an equal plan changes nothing)
+    setTimeout(()=>{try{ensureBeeps();}catch(e){}try{window.zijNative&&zijNative.resync&&zijNative.resync('sounds');}catch(e){}},2000);
   })();
   window.zijAlerts={
     // #138: the iqamah minutes as they are today (the Ministry's gap, Ramadan included, unless the user chose one) — the app schedules from these
