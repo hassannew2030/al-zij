@@ -160,6 +160,8 @@
     'body.zv-k[data-kc=C] #zHjA,body.zv-k[data-kc=C] #zGrA,body.zv-k[data-kc=C] #zHjB,body.zv-k[data-kc=C] #zGrB{justify-self:stretch}',
     'body.zv-k[data-kc=C] #zHjA,body.zv-k[data-kc=C] #zGrA{align-self:end;line-height:1.25;padding-bottom:6px}', 'body.zv-k[data-kc=C] #zHjB,body.zv-k[data-kc=C] #zGrB{align-self:start;padding-top:3px;line-height:1.35}',
     'body.zv-k[data-kc=C] #zNx{text-align:center;margin-bottom:4px}',
+    /* 4 Dec: «٢٤ جمادى الآخرة» broke onto two lines beside the Moon (a long month in a larger text size): one line, fitted by fitPair */
+    'body.zv-k[data-kc=C] #zHjA,body.zv-k[data-kc=C] #zGrA{white-space:nowrap;overflow:hidden}', 'body.zv-k[data-kc=C] #zHjA.zk-fold,body.zv-k[data-kc=C] #zGrA.zk-fold{white-space:normal}',
     /* a short phone (iPhone SE, 667 px): the same page, tighter — the dial keeps at least ~320 px so its words stay ≥ 15 px */
     '@media (max-height:740px){' +
       'body.zv-k[data-kc=C] #zToday .tm{font-size:62px}body.zv-k #zToday .sc{font-size:22px}' +
@@ -326,7 +328,26 @@
       setTxt('zWp', window.ZIJ_LANG === 'en' ? ($('zWd') ? $('zWd').textContent : '') : (($('zWd') ? $('zWd').textContent : '') + ' ' + period()).trim());
       if ($('zHj')) { var hy = splitYear($('zHj').textContent); setTxt('zHjA', hy[0]); setTxt('zHjB', hy[1]); }
       if ($('zGr')) { var gy = splitYear($('zGr').textContent); setTxt('zGrA', gy[0]); setTxt('zGrB', gy[1]); }
+      if (document.body.dataset.kc === 'C') fitPair($('zHjA'), $('zGrA'), [$('zHjB'), $('zGrB')]);
     }
+  }
+  /* 4 Dec: the two dates beside the Moon keep their day and month on one line — when one is wider than its side, both shrink
+     together just enough (not under 60%), and the years under them by the same ratio, so the two calendars stay one size and
+     the day-and-month line stays larger than its year. data-noscale: the text-size setting does not enlarge them again after
+     the fit. Only a date still too wide at 60% may wrap (a long English month). */
+  var pairKey = '';
+  function fitPair(a, b, yrs) {
+    if (!a || !b) return; yrs = (yrs || []).filter(Boolean);
+    var ty = ''; try { ty = localStorage.getItem('zijType') || ''; } catch (e) {}
+    var k = a.textContent + '|' + b.textContent + '|' + a.clientWidth + '|' + b.clientWidth + '|' + document.body.className + '|' + ty;
+    if (k === pairKey) return; pairKey = k;
+    [a, b].concat(yrs).forEach(function (e) { e.setAttribute('data-noscale', ''); e.style.fontSize = ''; e.classList.remove('zk-fold'); });
+    var base = parseFloat(getComputedStyle(a).fontSize) || 20, fs = base;
+    var yb = yrs.map(function (e) { return parseFloat(getComputedStyle(e).fontSize) || 17; });
+    var over = function () { return a.scrollWidth > a.clientWidth + 1 || b.scrollWidth > b.clientWidth + 1; };
+    for (var i = 0; i < 40 && over() && fs > base * 0.6; i++) { fs -= 0.5; a.style.fontSize = b.style.fontSize = fs + 'px'; }
+    if (fs < base) yrs.forEach(function (e, j) { e.style.fontSize = Math.round(yb[j] * fs / base * 10) / 10 + 'px'; });
+    if (over()) [a, b].forEach(function (e) { if (e.scrollWidth > e.clientWidth + 1) e.classList.add('zk-fold'); });
   }
   function setTxt(id, x) { var e = document.getElementById(id); if (e && e.textContent !== x) e.textContent = x; }
   // «١٢ جمادى الآخرة ١٤٤٨ هـ» → [«١٢ جمادى الآخرة», «١٤٤٨ هـ»] (the day and month on one line, the year under it)
