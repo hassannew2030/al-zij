@@ -1,0 +1,324 @@
+{
+ "model": {
+  "rule": {
+   "fajr": {
+    "kind": "angle",
+    "param": 18.5,
+    "sampling": "dec24_eot12",
+    "offset_s": 1.0
+   },
+   "sunrise": {
+    "kind": "rise",
+    "param": -0.8325,
+    "sampling": "event",
+    "offset_s": -58.5
+   },
+   "dhuhr": {
+    "kind": "transit",
+    "param": 0.0,
+    "sampling": "event",
+    "offset_s": 1.0
+   },
+   "asr": {
+    "kind": "asr",
+    "param": 1.0,
+    "sampling": "dec24_eot12",
+    "offset_s": 1.5
+   },
+   "maghrib": {
+    "kind": "set",
+    "param": -0.835,
+    "sampling": "event",
+    "offset_s": 1.0
+   },
+   "isha": {
+    "kind": "after_maghrib",
+    "minutes_by_hijri_month": {},
+    "default": 90
+   }
+  },
+  "delays_seen": [
+   "2026-01-23"
+  ],
+  "periodic": null,
+  "use_periodic": false
+ },
+ "results": {
+  "2026": {
+   "learned": {
+    "times": 96.02238234750706,
+    "days": 85.34959220840922,
+    "diff": 15070,
+    "max_diff": 30,
+    "n": 378870
+   },
+   "learned_periodic": {
+    "times": 96.02238234750706,
+    "days": 85.34959220840922,
+    "diff": 15070,
+    "max_diff": 30,
+    "n": 378870
+   },
+   "full": {
+    "times": 99.58983292422204,
+    "days": 98.03468208092485,
+    "diff": 1554,
+    "max_diff": 1,
+    "n": 378870
+   }
+  },
+  "2027": {
+   "learned": {
+    "times": 95.88038113337028,
+    "days": 85.33692295510333,
+    "diff": 15608,
+    "max_diff": 30,
+    "n": 378870
+   },
+   "learned_periodic": {
+    "times": 95.88038113337028,
+    "days": 85.33692295510333,
+    "diff": 15608,
+    "max_diff": 30,
+    "n": 378870
+   },
+   "full": {
+    "times": 99.65898593184997,
+    "days": 98.36091535355135,
+    "diff": 1292,
+    "max_diff": 1,
+    "n": 378870
+   }
+  },
+  "2028": {
+   "learned": {
+    "times": 95.9734988470893,
+    "days": 85.62336144540257,
+    "diff": 15297,
+    "max_diff": 30,
+    "n": 379908
+   },
+   "learned_periodic": {
+    "times": 95.9734988470893,
+    "days": 85.62336144540257,
+    "diff": 15297,
+    "max_diff": 30,
+    "n": 379908
+   },
+   "full": {
+    "times": 99.75888899417754,
+    "days": 98.79970940332923,
+    "diff": 916,
+    "max_diff": 1,
+    "n": 379908
+   }
+  },
+  "2029": {
+   "learned": {
+    "times": 96.25808324755192,
+    "days": 85.88328450391955,
+    "diff": 14177,
+    "max_diff": 30,
+    "n": 378870
+   },
+   "learned_periodic": {
+    "times": 96.25808324755192,
+    "days": 85.88328450391955,
+    "diff": 14177,
+    "max_diff": 30,
+    "n": 378870
+   },
+   "full": {
+    "times": 99.80652994430808,
+    "days": 99.04030406207934,
+    "diff": 733,
+    "max_diff": 1,
+    "n": 378870
+   }
+  },
+  "2030": {
+   "learned": {
+    "times": 95.55098054741732,
+    "days": 83.55372555230026,
+    "diff": 16856,
+    "max_diff": 30,
+    "n": 378870
+   },
+   "learned_periodic": {
+    "times": 95.55098054741732,
+    "days": 83.55372555230026,
+    "diff": 16856,
+    "max_diff": 30,
+    "n": 378870
+   },
+   "full": {
+    "times": 99.77010584105366,
+    "days": 98.8771874257661,
+    "diff": 871,
+    "max_diff": 1,
+    "n": 378870
+   }
+  },
+  "jeddah-2000": {
+   "learned": {
+    "times": 96.22040072859745,
+    "days": 85.24590163934425,
+    "diff": 83,
+    "max_diff": 30,
+    "n": 2196
+   },
+   "learned_periodic": {
+    "times": 96.22040072859745,
+    "days": 85.24590163934425,
+    "diff": 83,
+    "max_diff": 30,
+    "n": 2196
+   },
+   "full": {
+    "times": 99.59016393442623,
+    "days": 98.08743169398907,
+    "diff": 9,
+    "max_diff": 1,
+    "n": 2196
+   }
+  },
+  "jeddah-2010": {
+   "learned": {
+    "times": 96.25570776255708,
+    "days": 85.2054794520548,
+    "diff": 82,
+    "max_diff": 31,
+    "n": 2190
+   },
+   "learned_periodic": {
+    "times": 96.25570776255708,
+    "days": 85.2054794520548,
+    "diff": 82,
+    "max_diff": 31,
+    "n": 2190
+   },
+   "full": {
+    "times": 99.68036529680366,
+    "days": 98.63013698630137,
+    "diff": 7,
+    "max_diff": 1,
+    "n": 2190
+   }
+  },
+  "jeddah-2012": {
+   "learned": {
+    "times": 96.85792349726776,
+    "days": 87.1584699453552,
+    "diff": 69,
+    "max_diff": 31,
+    "n": 2196
+   },
+   "learned_periodic": {
+    "times": 96.85792349726776,
+    "days": 87.1584699453552,
+    "diff": 69,
+    "max_diff": 31,
+    "n": 2196
+   },
+   "full": {
+    "times": 99.54462659380692,
+    "days": 97.54098360655738,
+    "diff": 10,
+    "max_diff": 1,
+    "n": 2196
+   }
+  },
+  "jeddah-2023": {
+   "learned": {
+    "times": 97.89954337899543,
+    "days": 88.76712328767124,
+    "diff": 46,
+    "max_diff": 30,
+    "n": 2190
+   },
+   "learned_periodic": {
+    "times": 97.89954337899543,
+    "days": 88.76712328767124,
+    "diff": 46,
+    "max_diff": 30,
+    "n": 2190
+   },
+   "full": {
+    "times": 99.40639269406392,
+    "days": 97.26027397260275,
+    "diff": 13,
+    "max_diff": 1,
+    "n": 2190
+   }
+  },
+  "jeddah-2031": {
+   "learned": {
+    "times": 95.93607305936072,
+    "days": 83.28767123287672,
+    "diff": 89,
+    "max_diff": 30,
+    "n": 2190
+   },
+   "learned_periodic": {
+    "times": 95.93607305936072,
+    "days": 83.28767123287672,
+    "diff": 89,
+    "max_diff": 30,
+    "n": 2190
+   },
+   "full": {
+    "times": 99.54337899543378,
+    "days": 97.80821917808218,
+    "diff": 10,
+    "max_diff": 1,
+    "n": 2190
+   }
+  },
+  "jeddah-2044": {
+   "learned": {
+    "times": 96.67577413479053,
+    "days": 86.88524590163934,
+    "diff": 73,
+    "max_diff": 31,
+    "n": 2196
+   },
+   "learned_periodic": {
+    "times": 96.67577413479053,
+    "days": 86.88524590163934,
+    "diff": 73,
+    "max_diff": 31,
+    "n": 2196
+   },
+   "full": {
+    "times": 99.27140255009107,
+    "days": 96.17486338797814,
+    "diff": 16,
+    "max_diff": 1,
+    "n": 2196
+   }
+  },
+  "jeddah-2045": {
+   "learned": {
+    "times": 97.94520547945206,
+    "days": 89.04109589041096,
+    "diff": 45,
+    "max_diff": 30,
+    "n": 2190
+   },
+   "learned_periodic": {
+    "times": 97.94520547945206,
+    "days": 89.04109589041096,
+    "diff": 45,
+    "max_diff": 30,
+    "n": 2190
+   },
+   "full": {
+    "times": 99.77168949771689,
+    "days": 98.63013698630137,
+    "diff": 5,
+    "max_diff": 1,
+    "n": 2190
+   }
+  }
+ }
+}
