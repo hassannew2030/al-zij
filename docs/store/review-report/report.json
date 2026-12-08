@@ -1,10 +1,12 @@
 {
- "started": "2026-12-08 21:38:59 UTC",
+ "started": "2026-12-08 22:33:43 UTC",
  "steps": [
   "notes: 1528 characters",
   "app 6839166164 contentRightsDeclaration = USES_THIRD_PARTY_CONTENT",
   "version 1.0 PREPARE_FOR_SUBMISSION copyright: 2026 HASSAN M. B. TMAISH release: AFTER_APPROVAL",
-  "review detail before: {'contactFirstName': 'Hassan', 'contactLastName': 'Tmaish', 'demoAccountRequired': False, 'notes': 1505} (phone/email present: True/True)",
+  "release type set to MANUAL",
+  "release type now: MANUAL",
+  "review detail before: {'contactFirstName': 'Hassan', 'contactLastName': 'Tmaish', 'demoAccountRequired': False, 'notes': 1528} (phone/email present: True/True)",
   "notes stored: identical",
   "--- readiness ---",
   "build attached: NONE",
@@ -20,5 +22,5 @@
   "  info en-US name: Al-Zij — الزيج | subtitle: Prayer times, adhan and Qibla | privacy: https://alzijapp.com/privacy/"
  ],
  "status": "ok",
- "finished": "2026-12-08 21:39:04 UTC"
+ "finished": "2026-12-08 22:33:50 UTC"
 }
