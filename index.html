@@ -8582,6 +8582,10 @@ html[data-lang=en] .zSh .sh{font-family:'EB Garamond',Amiri,serif}
       if(fa){if(a.friAdhan===undefined&&a.friIqama&&!a.friIqama.on&&a.friIqama.snd==='bell')d.p[k].friIqama.snd='silent';d.p[k].friAdhan={...fa,...(a.friAdhan||{})};}});
     d.on=s.on!==false;return d;}
   let S=load();
+  /* 8 Dec: the muezzin's voice is the adhan of all five prayers, once for everyone already here (settings saved before he joined);
+     an adhan the user had made silent stays silent, and any choice made after this is kept. Friday's own adhan is not touched. */
+  try{if(LS.get('zijMzDefault')!=='1'){let ch=0;P.forEach(([k])=>{const a=S.p[k]&&S.p[k].adhan;if(a&&a.snd!=='silent'&&a.snd!=='muezzin'){a.snd='muezzin';ch++;}});
+    LS.set('zijMzDefault','1');if(ch){LS.set(KEY,JSON.stringify(S));setTimeout(()=>{try{window.zijLog&&zijLog('التنبيهات','الأذان بصوت المؤذن للصلوات الخمس');}catch(e){}},0);}}}catch(e){}
   const save=()=>{LS.set(KEY,JSON.stringify(S));try{window.zijLog&&zijLog('التنبيهات','حُفظت');}catch(e){}try{ensureBeeps();}catch(e){}try{ensureAdhanFile();}catch(e){}};
   const mins=n=>EN?(n===60?'1 hour':n+' min'):(n===60?'ساعة':D(n)+' '+(n<=10?'دقائق':'دقيقة'));
   const pname=k=>{const fri=isFriday();const r=P.find(x=>x[0]===k);if(k==='dhuhr'&&fri)return T('الجمعة','Jumu\'ah');return EN?r[2]:r[1];};
