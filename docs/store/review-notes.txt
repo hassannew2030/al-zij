@@ -1,0 +1,20 @@
+Al-Zij is a free prayer-times app: prayer times matching the official Umm al-Qura calendar in Saudi Arabia (each country's official method elsewhere), adhan alerts, the Qibla, and the Hijri calendar.
+
+No account, no sign-in, no ads, no in-app purchases, no data collected. Everything is calculated on the phone and works offline.
+
+How to review:
+1. First launch: choose Arabic or English, then allow location (or pick a city by name) and allow notifications.
+2. Clock tab: the current time, today's prayer times and the time left to the next prayer.
+3. Prayer tab > Alerts: each prayer has three alerts (before the adhan, the adhan, the iqamah). Use "Test" to hear the adhan.
+4. Qibla tab: the compass uses the motion sensors, so it needs a real device.
+5. More tab: settings, location, privacy and support.
+
+Location: used only on the phone, to calculate prayer times and the Qibla, and to name the city with Apple's geocoder. It is never sent to us. Without location permission the user picks a city.
+
+Notifications: local notifications scheduled on the phone for the coming days. None come from a server. They are Time Sensitive because the adhan must arrive at the exact prayer time.
+
+Network: the app contacts only our own website, alzijapp.com: to fetch the newest version of its page, the adhan audio, and the time (to check the phone's clock). No personal data is sent.
+
+Adhan voice: recorded by the muezzin Salahuddin Saleh Ahmed and used with his written permission.
+
+Contact: alzijapp@gmail.com
