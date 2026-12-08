@@ -8656,20 +8656,34 @@ html[data-lang=en] .zSh .sh{font-family:'EB Garamond',Amiri,serif}
      worked for them on the iPhone), not through an <audio> element, which played nothing on the test iPhone. Decoded once per file.
      If Web Audio cannot decode it, an <audio> element is tried; every failure is written to the log. */
   let adhanSrc=null,adhanAudio=null;const adhanBuf={};
-  function stopAdhan(){try{if(adhanSrc){adhanSrc.onended=null;adhanSrc.stop();}}catch(e){}adhanSrc=null;try{if(adhanAudio)adhanAudio.pause();}catch(e){}adhanAudio=null;
+  /* 9 Dec (store build item ب٣): in the app, the iPhone's own player (ZijAudio) plays the adhan, so it goes on when the screen locks and
+     shows «الأذان» with a stop button on the lock screen. Only in a store build that has it (its name is in Capacitor.PluginHeaders);
+     otherwise, or if it refuses, Web Audio as before. */
+  let adhanNat=false,natL=null;
+  const natAudio=()=>{try{const C=window.Capacitor;if(!window.ZIJ_NATIVE||!C||!(C.PluginHeaders||[]).some(h=>h&&h.name==='ZijAudio'))return null;
+    const P=(C.Plugins&&C.Plugins.ZijAudio)||(natAudio.p||(natAudio.p=C.registerPlugin('ZijAudio')));
+    if(P&&!natL&&P.addListener){natL=1;try{P.addListener('ended',d=>{if(adhanNat){adhanNat=false;stopAdhan();}alog('انتهى ('+(d&&d.reason||'')+')');});}catch(e){}}
+    return P;}catch(e){return null;}};
+  function stopAdhan(){if(adhanNat){adhanNat=false;try{const N=natAudio();N&&N.stop();}catch(e){}}
+    try{if(adhanSrc){adhanSrc.onended=null;adhanSrc.stop();}}catch(e){}adhanSrc=null;try{if(adhanAudio)adhanAudio.pause();}catch(e){}adhanAudio=null;
     const x=document.getElementById('adhanBannerStop');if(x)x.hidden=true;}
   const alog=m=>{try{window.zijLog&&zijLog('المؤذن',m);}catch(e){}};
   function adhanFallback(url,preview,prayer){try{const a=new Audio(url);adhanAudio=a;a.onended=()=>{if(adhanAudio===a)stopAdhan();};
       const p=a.play();if(p&&p.catch)p.catch(e=>{alog('لم يُشغَّل: '+(e&&e.name||e));if(adhanAudio===a){adhanAudio=null;const sb=sndBtn();if(sb&&!preview){sb.dataset.snd='muezzin';sb.dataset.prayer=prayer||'';sb.hidden=false;}}});}
     catch(e){alog('لم يُشغَّل: '+(e&&e.message||e));}}
   function playAdhan(preview,prayer){stopAdhan();const url=preview?ADHAN.clip:prayer==='fajr'?ADHAN.fajr:ADHAN.full,c=ac(),tok={};playAdhan.tok=tok;
+    const N=natAudio();
+    if(N){N.play({path:url.replace(/^https?:\/\/[^/]+\//,''),title:T('الأذان','Adhan')}).then(()=>{if(playAdhan.tok===tok)adhanNat=true;else N.stop();},
+      e=>{alog('مشغّل الآيفون: '+(e&&(e.message||e))+' — Web Audio');if(playAdhan.tok===tok)webAdhan();});}
+    else webAdhan();
+    function webAdhan(){
     if(!c||!c.decodeAudioData){adhanFallback(url,preview,prayer);}
     else{(adhanBuf[url]||(adhanBuf[url]=afetch(url)
           .then(ab=>new Promise((ok,no)=>{const q=c.decodeAudioData(ab,ok,no);if(q&&q.then)q.then(ok,no);}))))
       .then(buf=>{if(playAdhan.tok!==tok)return;const go=()=>{const src=c.createBufferSource();src.buffer=buf;src.connect(c.destination);
           src.onended=()=>{if(adhanSrc===src)stopAdhan();};adhanSrc=src;src.start();};
         if(c.state!=='running'&&c.resume)c.resume().then(go,go);else go();})
-      .catch(e=>{delete adhanBuf[url];alog('Web Audio: '+(e&&(e.message||e.name)||e)+' · '+url.replace(/^.*\//,''));if(playAdhan.tok===tok&&!window.ZIJ_NATIVE)adhanFallback(url,preview,prayer);});}   // in the app: no <audio> fallback
+      .catch(e=>{delete adhanBuf[url];alog('Web Audio: '+(e&&(e.message||e.name)||e)+' · '+url.replace(/^.*\//,''));if(playAdhan.tok===tok&&!window.ZIJ_NATIVE)adhanFallback(url,preview,prayer);});}}   // in the app: no <audio> fallback
     if(!preview){const b=document.getElementById('adhanBanner');let x=document.getElementById('adhanBannerStop');
       if(b&&!x){x=document.createElement('button');x.type='button';x.id='adhanBannerStop';x.setAttribute('data-notr','');
         x.style.cssText='margin:10px 4px 0;background:none;color:#eddba0;border:1px solid #c9a35d;border-radius:16px;padding:7px 16px;font-family:inherit;font-size:15px;cursor:pointer';
