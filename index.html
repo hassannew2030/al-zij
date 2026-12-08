@@ -188,6 +188,8 @@ window.ZIJ_CN={day:['يوم واحد','يومان','يومين','أيام','يو
 "منتصف الليل": "Middle of the night",
 "نهاية وقت العشاء": "Isha's time ends",
 "مضى على الأذان": "Since the adhan",
+"باقي على الإقامة": "Iqamah in",
+"حان الآن": "Now",
 "انتهى وقته الاختياري": "its preferred time is over",
 "الإمساك بعد": "Suhoor ends in",
 
@@ -6224,8 +6226,12 @@ function renderPrayer(){
   const sinceC=cur>=0&&cur<6?nm-p[L[cur][0]]:999,fridayDhuhr=friday&&cur===2;
   let friIqL=0;try{const A=JSON.parse(localStorage.getItem('zijAlerts')||'null'),f=A&&A.p&&A.p.dhuhr&&A.p.dhuhr.friIqama;if(f&&f.on&&+f.min>0)friIqL=+f.min;}catch(e){}
   const sTxt=ar(two(Math.floor(Math.max(0,sinceC)))+':'+two(Math.floor(Math.max(0,sinceC)*60%60)));
+  /* 8 Dec: between the adhan and the iqamah the row counts down to the iqamah (the user's gap, Ramadan included), as the home card does */
+  let iqC=0;if(cur>=0&&cur<6&&L[cur][0]!=='sunrise'&&!fridayDhuhr){try{iqC=+window.zijAlerts.get().p[L[cur][0]].iqama.min||0;}catch(e){}}
+  const iqLeft=iqC>0&&sinceC>=0&&sinceC<iqC?iqC-sinceC:0;
+  const iqTag=iqC>0&&sinceC>=0&&sinceC<1?'<span class="tag el">حان الآن</span>':iqLeft?'<span class="tag el">باقي على الإقامة <b style="font-family:\'EB Garamond\',serif;direction:ltr;unicode-bidi:isolate">'+ar(two(Math.floor(iqLeft))+':'+two(Math.floor(iqLeft*60%60)))+'</b></span>':'';
   const curTag=sinceC>=0&&sinceC<25?(fridayDhuhr?(friIqL&&sinceC<friIqL?'<span class="tag el">باقي على الإقامة <b style="font-family:\'EB Garamond\',serif;direction:ltr;unicode-bidi:isolate">'+ar(two(Math.floor((friIqL-sinceC)))+':'+two(Math.floor((friIqL-sinceC)*60%60)))+'</b></span>':'<span class="tag el">خطبة الجمعة</span>'):'<span class="tag el">مضى على الأذان <b style="font-family:\'EB Garamond\',serif;direction:ltr;unicode-bidi:isolate">'+sTxt+'</b></span>'):'<span class="tag">الآن</span>';
-  const rowsP=L.map((x,i)=>`<li class="${x[0]==='sunrise'?'minor':''}${i===cur?' cur':''}${i===nx?' next':''}"><span class="n">${zijPrIcon(x[0])}${x[1]}${i===cur&&isIsha&&i!==nx?'<span class="tag el">مضى على الأذان <b style="font-family:\'EB Garamond\',serif;direction:ltr;unicode-bidi:isolate">'+elTxt+'</b></span>':i===cur&&x[0]!=='sunrise'&&i!==nx?curTag:''}${i===nx?'<span class="tag cd">'+nxWord+' <b style="font-family:\'EB Garamond\',serif;direction:ltr;unicode-bidi:isolate">'+cdTxt+'</b></span>':''}</span><span class="t">${fmt(i===nx?nmin:p[x[0]])}</span></li>`);
+  const rowsP=L.map((x,i)=>`<li class="${x[0]==='sunrise'?'minor':''}${i===cur?' cur':''}${i===nx?' next':''}"><span class="n">${zijPrIcon(x[0])}${x[1]}${i===cur&&iqTag&&i!==nx?iqTag:i===cur&&isIsha&&i!==nx?'<span class="tag el">مضى على الأذان <b style="font-family:\'EB Garamond\',serif;direction:ltr;unicode-bidi:isolate">'+elTxt+'</b></span>':i===cur&&x[0]!=='sunrise'&&i!==nx?curTag:''}${i===nx?'<span class="tag cd">'+nxWord+' <b style="font-family:\'EB Garamond\',serif;direction:ltr;unicode-bidi:isolate">'+cdTxt+'</b></span>':''}</span><span class="t">${fmt(i===nx?nmin:p[x[0]])}</span></li>`);
   rowsP.splice(2,0,`<li class="minor extra"><span class="n">${zijPrIcon('duha')}الضحى <small>يبدأ</small></span><span class="t">${fmt(duha)}</span></li>`);
   rowsP.push(`<li class="minor extra"><span class="n">${zijPrIcon('night')}ثلث الليل الأخير <small>قيام الليل</small></span><span class="t">${fmt(third)}</span></li>`);
   $('pList').innerHTML=rowsP.join('');
