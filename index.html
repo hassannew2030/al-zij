@@ -8598,7 +8598,11 @@ html[data-lang=en] .zSh .sh{font-family:'EB Garamond',Amiri,serif}
     v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol*g,t+.02);v.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(v);v.connect(c.destination);o.start(t);o.stop(t+dur+.05);});}
   /* 8 Dec: the adhan in the voice of Salahuddin Saleh Ahmed (by his written permission, 8 Dec 2026). In the page: the whole adhan
      (Fajr's own recording at Fajr); a test plays the 29-second opening. Files in audio/, served by alzijapp.com only. */
-  const ADHAN={full:'audio/adhan-salahuddin.mp3',fajr:'audio/adhan-fajr-salahuddin.mp3',clip:'audio/adhan-salahuddin-29.mp3',wav:'audio/adhan-salahuddin-29.wav',file:'zij-adhan-sd-a1.wav',v:'a1'};
+  /* 8 Dec (fix 2): inside the iPhone app the page is not served from alzijapp.com, so «audio/…» found nothing («Load failed» in the
+     report): the app takes the files from alzijapp.com by their full address (the app talks to alzijapp.com only). */
+  const AB=()=>{try{if(window.ZIJ_NATIVE||(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())||!/^https?:$/.test(location.protocol))return 'https://alzijapp.com/';}catch(e){}return '';};   // decided when used: the app's bridge may load after this
+  const ADHAN={get full(){return AB()+'audio/adhan-salahuddin.mp3';},get fajr(){return AB()+'audio/adhan-fajr-salahuddin.mp3';},get clip(){return AB()+'audio/adhan-salahuddin-29.mp3';},
+    get wav(){return AB()+'audio/adhan-salahuddin-29.wav';},file:'zij-adhan-sd-a1.wav',v:'a1'};
   /* 8 Dec (fix): the recording plays through the same Web Audio context as the other sounds (already unlocked by the tap, and it
      worked for them on the iPhone), not through an <audio> element, which played nothing on the test iPhone. Decoded once per file.
      If Web Audio cannot decode it, an <audio> element is tried; every failure is written to the log. */
@@ -8616,7 +8620,7 @@ html[data-lang=en] .zSh .sh{font-family:'EB Garamond',Amiri,serif}
       .then(buf=>{if(playAdhan.tok!==tok)return;const go=()=>{const src=c.createBufferSource();src.buffer=buf;src.connect(c.destination);
           src.onended=()=>{if(adhanSrc===src)stopAdhan();};adhanSrc=src;src.start();};
         if(c.state!=='running'&&c.resume)c.resume().then(go,go);else go();})
-      .catch(e=>{delete adhanBuf[url];alog('Web Audio: '+(e&&(e.message||e.name)||e)+' — أجرّب طريقة أخرى');if(playAdhan.tok===tok)adhanFallback(url,preview,prayer);});}
+      .catch(e=>{delete adhanBuf[url];alog('Web Audio: '+(e&&(e.message||e.name)||e)+' · '+url.replace(/^.*\//,''));if(playAdhan.tok===tok&&!window.ZIJ_NATIVE)adhanFallback(url,preview,prayer);});}   // in the app: no <audio> fallback
     if(!preview){const b=document.getElementById('adhanBanner');let x=document.getElementById('adhanBannerStop');
       if(b&&!x){x=document.createElement('button');x.type='button';x.id='adhanBannerStop';x.setAttribute('data-notr','');
         x.style.cssText='margin:10px 4px 0;background:none;color:#eddba0;border:1px solid #c9a35d;border-radius:16px;padding:7px 16px;font-family:inherit;font-size:15px;cursor:pointer';
