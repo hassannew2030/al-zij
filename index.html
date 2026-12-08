@@ -8313,7 +8313,7 @@ html[data-lang=en] .zSh .sh{font-family:'EB Garamond',Amiri,serif}
       cells+=`<button type="button" data-d="${D}" class="${G.w===5?'fri ':''}${oc&&!/البيض|White/.test(oc)?'occ ':''}${/البيض|White/.test(oc)?'wht ':''}${tk?'tsk ':''}${D===T?'tdy ':''}${D===S.sel?'sel':''}"><b>${dg(big)}</b><small>${dg(small)}</small>${S.moon?moonIcon(D,7):''}${sun}</button>`;});
     // the selected day
     const D=S.sel,G=g(D),H=hj(D),oc=occasion(H),p=PT(D),list=tasksOn(D);
-    let ph='';try{ph=Ephemeris.moonPhase(at(D)).name;}catch(e){}
+    let ph='';try{ph=Ephemeris.moonPhase(at(D)).name;if(en&&window.zijTr)ph=zijTr(ph);}catch(e){}
     const dayCard=`<div class="card"><div style="display:flex;gap:12px;align-items:center">${moonIcon(D,20)}<div><div class="dd">${wd(G.w)} ${dg(H.d)} ${hm(H.m)} ${dg(H.y)}${en?' AH':' هـ'}</div><div class="ds">${dg(G.d)} ${gm(G.m)} ${dg(G.y)}${en?'':' م'}${ph?' · '+ph:''}</div></div></div>
       ${oc?`<div class="oc">✦ ${oc}</div>`:''}${SACRED[H.m]?`<div class="oc" style="color:#ffd7b0">${L('من الأشهر الحُرُم','In a sacred month')}</div>`:''}
       ${p?`<div class="row" style="margin-top:6px"><span>☀️ ${L('الشروق','Sunrise')} ${fmt12(p.sunrise)} ${ap(p.sunrise)}</span><span>🌇 ${L('الغروب','Sunset')} ${fmt12(p.maghrib)} ${ap(p.maghrib)}</span></div>
