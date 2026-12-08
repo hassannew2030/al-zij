@@ -171,7 +171,14 @@ def main():
     log('version localizations:', [l['attributes']['locale'] for l in locs])
     en = next((l for l in locs if l['attributes']['locale'] == LOCALE), None)
     if en:
-        log('English version page exists — texts left as they are')
+        at = en['attributes']
+        log('English version page exists:', {k: (len(at.get(k) or '')) for k in ('description', 'keywords', 'promotionalText', 'supportUrl', 'marketingUrl')}, 'characters')
+        fill = {k: TEXT[k] for k in ('description', 'keywords', 'promotionalText', 'supportUrl', 'marketingUrl') if not (at.get(k) or '').strip()}
+        if fill:
+            call('PATCH', '/appStoreVersionLocalizations/%s' % en['id'], json={'data': {'type': 'appStoreVersionLocalizations', 'id': en['id'], 'attributes': fill}})
+            log('filled the empty English fields:', sorted(fill))
+        else:
+            log('all English fields already hold text — left as they are')
     else:
         en = call('POST', '/appStoreVersionLocalizations', json={'data': {'type': 'appStoreVersionLocalizations',
                   'attributes': {'locale': LOCALE, 'description': TEXT['description'], 'keywords': TEXT['keywords'],
