@@ -6285,7 +6285,7 @@ function refreshLocation(force){
     const {latitude:la,longitude:lo,accuracy:ac}=p.coords;
     locNote({lat:la,lon:lo,acc:Math.round(ac||0)});
     if(ac&&ac>20000)return;                                   // a whole-region guess: keep what we have
-    // #126 (2 Dec 2026, Jeddah: «حي الأمير عبدالمجيد» shown in Al-Sanabel at ±1414 m): a rough fix (Wi-Fi/cell, indoors) no longer replaces
+    // #126 (2 Dec 2026, Jeddah: a wrong nearby district shown at ±1414 m): a rough fix (Wi-Fi/cell, indoors) no longer replaces
     // a precise one of the last 2 hours when it agrees with it (the old point is inside the rough circle): nothing says the phone moved.
     // A rough fix farther away than its own circle is a real move and is taken. The precise fix's time is not renewed, so after 2 hours
     // a rough fix is taken again.
