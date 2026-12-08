@@ -64,6 +64,11 @@ def main():
     ver = next(v for v in vers if v['attributes'].get('appStoreState') in EDITABLE)
     va = ver['attributes']
     log('version', va.get('versionString'), va.get('appStoreState'), 'copyright:', va.get('copyright'), 'release:', va.get('releaseType'))
+    # release: manual — Hassan presses «Release» himself after Apple approves (9 Dec 2026)
+    if va.get('releaseType') != 'MANUAL':
+        call('PATCH', '/appStoreVersions/%s' % ver['id'], json={'data': {'type': 'appStoreVersions', 'id': ver['id'], 'attributes': {'releaseType': 'MANUAL'}}})
+        log('release type set to MANUAL')
+    log('release type now:', call('GET', '/appStoreVersions/%s' % ver['id'])['data']['attributes'].get('releaseType'))
 
     # notes for the reviewer
     rd = call('GET', '/appStoreVersions/%s/appStoreReviewDetail' % ver['id'], fatal=False)
