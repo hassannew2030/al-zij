@@ -1,0 +1,25 @@
+{
+ "started": "2026-12-08 20:12:20 UTC",
+ "steps": [
+  "notes: 1505 characters",
+  "app 6839166164 contentRightsDeclaration = None",
+  "Content Rights set to USES_THIRD_PARTY_CONTENT",
+  "version 1.0 PREPARE_FOR_SUBMISSION copyright: 2026 HASSAN M. B. TMAISH release: AFTER_APPROVAL",
+  "review detail before: {'contactFirstName': 'Hassan', 'contactLastName': 'Tmaish', 'demoAccountRequired': False, 'notes': 0} (phone/email present: True/True)",
+  "notes stored: identical",
+  "--- readiness ---",
+  "build attached: NONE",
+  "  build 27 VALID uploaded 2026-11-29T02:19:42-08:00 expires 2027-02-27T02:19:42-08:00 expired False",
+  "  build 26 VALID uploaded 2026-11-25T13:45:17-08:00 expires 2027-02-23T13:45:17-08:00 expired False",
+  "  build 22 VALID uploaded 2026-11-25T11:33:04-08:00 expires 2027-02-23T11:33:04-08:00 expired False",
+  "  build 21 VALID uploaded 2026-11-25T11:12:33-08:00 expires 2027-02-23T11:12:33-08:00 expired False",
+  "  build 19 VALID uploaded 2026-11-25T09:29:06-08:00 expires 2027-02-23T09:29:06-08:00 expired False",
+  "page ar-SA {'description': 596, 'keywords': 51, 'promotionalText': 130, 'supportUrl': 29, 'marketingUrl': 21, 'whatsNew': 0} screenshot sets: 1",
+  "page en-US {'description': 771, 'keywords': 98, 'promotionalText': 168, 'supportUrl': 29, 'marketingUrl': 21, 'whatsNew': 0} screenshot sets: 1",
+  "appInfo PREPARE_FOR_SUBMISSION age rating: FOUR_PLUS",
+  "  info ar-SA name: الزيج — Al-Zij | subtitle: مواقيت الصلاة والأذان والقبلة | privacy: https://alzijapp.com/privacy/",
+  "  info en-US name: Al-Zij — الزيج | subtitle: Prayer times, adhan and Qibla | privacy: https://alzijapp.com/privacy/"
+ ],
+ "status": "ok",
+ "finished": "2026-12-08 20:12:26 UTC"
+}

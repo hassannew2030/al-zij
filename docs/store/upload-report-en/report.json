@@ -1,0 +1,22 @@
+{
+ "started": "2026-12-08 20:02:56 UTC",
+ "steps": [
+  "English images: ['1-clock.png', '2-alerts.png', '3-prayer.png', '4-qibla.png', '5-calendar.png', '6-sky.png', '7-homes.png', '8-meaning.png']",
+  "app: 6839166164 الزيج — Al-Zij primary ar-SA",
+  "appInfo f195f10f-44b5-40fa-adf0-8614f4632981 PREPARE_FOR_SUBMISSION",
+  "app info localizations: ['ar-SA', 'en-US']",
+  "English app info exists — left as it is",
+  "version 1.0 PREPARE_FOR_SUBMISSION 613a48a3-59c6-4c1f-989f-ab96972f9d92",
+  "version localizations: ['ar-SA', 'en-US']",
+  "English version page exists: {'description': 0, 'keywords': 0, 'promotionalText': 0, 'supportUrl': 0, 'marketingUrl': 0} characters",
+  "filled the empty English fields: ['description', 'keywords', 'marketingUrl', 'promotionalText', 'supportUrl']",
+  "English screenshots:",
+  "  set APP_IPHONE_61",
+  "  the English set already holds 8 — left untouched",
+  "Arabic card 8:",
+  "  set APP_IPHONE_61",
+  "  the Arabic set holds 8 (not 7) — left untouched"
+ ],
+ "status": "ok",
+ "finished": "2026-12-08 20:03:00 UTC"
+}

@@ -1,0 +1,34 @@
+# Every hour: is alzijapp.com's clock right? It is the clock the app and the website check the phone against (zijTime in
+# index.html). Compared with Apple's and Google's time (NTP, and their HTTPS Date headers). Nothing about any user is involved.
+# The result goes to the branch clock-watch-log only (latest.json + log.csv), never to main, so the site is not rebuilt hourly.
+# A run fails, and GitHub emails the owner, only when the site's clock is surely more than 2 seconds off.
+name: Clock watch (alzijapp.com against Apple and Google)
+on:
+  schedule: [{ cron: '23 * * * *' }]
+  workflow_dispatch:
+  push:
+    branches: [pending/clock-watch]
+    paths: ['tools/clock_watch.py', '.github/workflows/clock-watch.yml']
+permissions: { contents: write }
+concurrency: { group: clock-watch, cancel-in-progress: false }
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet ntplib
+      - name: Measure
+        run: python3 tools/clock_watch.py /tmp/clock.json /tmp/clock.csv
+      - name: Keep the result on the branch clock-watch-log
+        if: always()
+        run: |
+          [ -f /tmp/clock.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch -q origin clock-watch-log 2>/dev/null; then git checkout -q -B clock-watch-log FETCH_HEAD
+          else git checkout -q --orphan clock-watch-log && git rm -rq --cached . && git clean -fdq && echo "utc,verdict,alzijapp_minus_true_lo_s,alzijapp_minus_true_hi_s,reference,rtt_min_s,samples" > log.csv; fi
+          cp /tmp/clock.json latest.json && cat /tmp/clock.csv >> log.csv
+          git add latest.json log.csv
+          git commit -qm "clock watch: $(cut -d, -f1,2 /tmp/clock.csv) (run ${{ github.run_id }})"
+          git push -q origin clock-watch-log
