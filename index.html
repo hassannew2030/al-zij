@@ -6419,7 +6419,18 @@ function welcome(){
     },300);
   });
   }
-  intro(stepLoc);
+  /* 8 Dec: the very first screen asks for the language; the cards that follow are in that language (a change reloads the page,
+     and the welcome starts again at the cards) */
+  function pickLang(){const cur=window.ZIJ_LANG==='en'?'en':'ar';
+    const b2=(on)=>'margin:0;min-width:220px;border-radius:28px;padding:14px 30px;font-size:23px;font-weight:700;cursor:pointer;'+(on?'background:linear-gradient(180deg,#e6c983,#b8904a);color:#1a140a;border:0;box-shadow:0 6px 18px #0008':'background:transparent;color:#eddba0;border:1px solid #c9a35d');
+    w.innerHTML=G.logo.replace('width="150" height="150"','width="112" height="112"')+
+      '<div data-notr style="font-size:28px;color:#eddba0;font-weight:700;line-height:1.5">اختر اللغة<br><span style="font-family:\'EB Garamond\',Amiri,serif;font-size:24px">Choose your language</span></div>'+
+      '<button type="button" id="zPickAr" data-notr lang="ar" style="'+b2(cur==='ar')+';font-family:Amiri,serif">العربية</button>'+
+      '<button type="button" id="zPickEn" data-notr lang="en" style="'+b2(cur==='en')+';font-family:\'EB Garamond\',Amiri,serif">English</button>'+
+      '<div data-notr style="font-size:14px;color:#8a8570;line-height:1.6">تستطيع تغييرها لاحقًا من المزيد · You can change it later in More</div>';
+    const pick=l=>{LS.set('zijLangPicked','1');zijLog('الترحيب','اللغة '+l);if(l!==cur)window.zijSetLang(l);else intro(stepLoc);};
+    zq('zPickAr').onclick=()=>pick('ar');zq('zPickEn').onclick=()=>pick('en');}
+  if(LS.get('zijLangPicked')==='1')intro(stepLoc);else pickLang();
   return true;
 }
 if(!welcome())refreshLocation(false);
