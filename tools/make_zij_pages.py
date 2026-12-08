@@ -9,6 +9,23 @@ import math, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, 'tools', 'zij_art')
 AR = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
+EN = False   # set by build(): the same pages are written in Arabic (/zij/) and in English (/en/zij/)
+
+
+def L(ar, en):
+    return en if EN else ar
+
+
+def LA(svg):
+    """the drawings kept in zij_art carry Arabic labels: the English pages get them in English, with Western digits"""
+    if not EN:
+        return svg
+    for a, e in [('الشروق', 'Sunrise'), ('الظهر', 'Dhuhr'), ('العصر', 'Asr'), ('المغرب', 'Maghrib'), ('زيج البتّاني', 'Zij of al-Battānī'),
+                 ('ميل الشمس', 'Declination of the Sun'), ('البُعد', 'Longitude'), ('درجة', 'Deg.'), ('دقيقة', 'Min.')]:
+        svg = svg.replace('>' + a + '<', '>' + e + '<')
+    if 'Declination of the Sun' in svg:   # the table's columns read left to right in English: longitude first
+        svg = svg.replace('x="121"', 'x="@@"').replace('x="29"', 'x="121"').replace('x="@@"', 'x="29"')
+    return re.sub(r'>([٠-٩]+)<', lambda m: '>' + m.group(1).translate(str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')) + '<', svg)
 
 
 def art(name):
@@ -71,11 +88,11 @@ def astrolabe_use():
     o.append(f'<line x1="{bx:.1f}" y1="{by:.1f}" x2="{ex:.1f}" y2="{ey:.1f}" stroke="{LITE}" stroke-width="4" stroke-linecap="round"/><circle cx="{cx}" cy="{cy}" r="4" fill="{LITE}"/>')
     o.append(f'<line x1="{ex:.1f}" y1="{ey:.1f}" x2="{sx-20:.1f}" y2="{sy+12:.1f}" stroke="{LITE}" stroke-width="1.3" stroke-dasharray="3 5"/>')
     o.append(f'<path d="M{cx+40},{cy} A40,40 0 0,0 {cx+math.cos(a)*40:.1f},{cy-math.sin(a)*40:.1f}" fill="none" stroke="#e0533d" stroke-width="2.2"/>')
-    o.append(T(cx+58, cy-10, f'{str(alt).translate(AR)}°', 18, '#ffb3a6'))
-    o.append(T(180, cy+R+32, 'العضادة نحو الشمس، والارتفاع على الحافة', 16, LITE))
-    o.append(T(58, 36, 'الحلقة', 15, DIM))
+    o.append(T(cx+58, cy-10, f'{L(str(alt).translate(AR), str(alt))}°', 18, '#ffb3a6'))
+    o.append(T(180, cy+R+32, L('العضادة نحو الشمس، والارتفاع على الحافة', 'The alidade to the sun; the altitude on the rim'), 16, LITE))
+    o.append(T(58, 36, L('الحلقة', 'Ring'), 15, DIM))
     o.append(f'<line x1="80" y1="30" x2="{cx-8}" y2="{cy-R-30}" stroke="{DIM}" stroke-width=".8"/>')
-    o.append(T(sx, sy+44, 'الشمس', 16, LITE))
+    o.append(T(sx, sy+44, L('الشمس', 'Sun'), 16, LITE))
     return frame(W, H, ''.join(o))
 
 
@@ -96,10 +113,10 @@ def sundial():
     o.append(f'<path d="M{fx},{fy} L{fx+70},{fy-40}" stroke="#151515" stroke-opacity=".9" stroke-width="5" stroke-linecap="round"/>')
     o.append(f'<path d="M{fx},{fy} L{fx},{fy-62} " stroke="{LITE}" stroke-width="3" stroke-linecap="round"/>')
     o.append(f'<path d="M{fx},{fy} L{fx},{fy-62} L{fx-46},{fy}Z" fill="{LITE}" fill-opacity=".85" stroke="{LITE}" stroke-width="1"/>')
-    o.append(T(180, 222, 'ظلّ الشاخص يدلّ على الوقت', 16, LITE))
-    o.append(T(88, 104, 'الشاخص', 16, LITE))
+    o.append(T(180, 222, L('ظلّ الشاخص يدلّ على الوقت', 'The gnomon’s shadow shows the time'), 16, LITE))
+    o.append(T(88, 104, L('الشاخص', 'Gnomon'), 16, LITE))
     o.append(f'<line x1="108" y1="108" x2="{fx-20}" y2="{fy-30}" stroke="{DIM}" stroke-width=".8"/>')
-    o.append(T(280, 150, 'الظل', 16, LITE))
+    o.append(T(280, 150, L('الظل', 'Shadow'), 16, LITE))
     return frame(W, H, ''.join(o))
 
 
@@ -124,13 +141,13 @@ def prayer_path():
         return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{LITE}"/>' + T(x+dx, y+dy, name, 17) + (T(x+dx, y+dy+17, sub, 13.5, DIM) if sub else '')
 
     fx, fy = under(-0.3)
-    o.append(dot(fx, fy, 'الفجر', 'الشمس تحت الأفق', -34, 4))
-    o.append(dot(*P(0), 'الشروق', '', -30, -6))
-    x, y = P(math.pi/2); o.append(sun(x, y, 11)); o.append(T(x, y-30, 'الظهر', 17) + T(x, y+40, 'بعد الزوال', 13.5, DIM))
-    o.append(dot(*P(math.pi*0.74), 'العصر', 'بطول الظل', -36, 0))
-    o.append(dot(*P(math.pi), 'المغرب', '', 30, -6))
+    o.append(dot(fx, fy, L('الفجر', 'Fajr'), L('الشمس تحت الأفق', 'sun below horizon'), L(-34, -44), 4))
+    o.append(dot(*P(0), L('الشروق', 'Sunrise'), '', L(-30, -34), -6))
+    x, y = P(math.pi/2); o.append(sun(x, y, 11)); o.append(T(x, y-30, L('الظهر', 'Dhuhr'), 17) + T(x, y+40, L('بعد الزوال', 'after noon'), 13.5, DIM))
+    o.append(dot(*P(math.pi*0.74), L('العصر', 'Asr'), L('بطول الظل', 'by the shadow'), L(-36, 44), L(0, 2)))
+    o.append(dot(*P(math.pi), L('المغرب', 'Maghrib'), '', L(30, 36), -6))
     ix, iy = under(math.pi + 0.3)
-    o.append(dot(ix, iy, 'العشاء', 'مغيب الشفق', 34, 4))
+    o.append(dot(ix, iy, L('العشاء', 'Isha'), L('مغيب الشفق', 'twilight gone'), L(34, 44), 4))
     return frame(W, H, ''.join(o))
 
 
@@ -139,6 +156,7 @@ CSS = '''@font-face{font-family:Amiri;src:url(/fonts/Amiri-Regular.woff) format(
 @font-face{font-family:AmiriR;src:url(/fonts/Amiri-Regular.woff) format("woff");font-display:swap}
 @font-face{font-family:AmiriB;src:url(/fonts/Amiri-Bold.woff) format("woff");font-display:swap}
 @font-face{font-family:P;src:url(/fonts/Amiri-Bold.woff) format("woff");font-display:swap}
+@font-face{font-family:'EB Garamond';src:url(/fonts/EBGaramond.woff) format("woff");font-weight:400 800;font-display:swap}
 :root{--bg:#0a0c12;--card:#11141d;--brass:#d4af68;--brass-l:#f0dfa8;--text:#f1eadb;--dim:#d2c8b0;--line:rgba(201,163,93,.28)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -160,6 +178,8 @@ ul{padding-inline-start:22px;margin:6px 0}li{margin:4px 0}
 .box.key{border-color:var(--brass)}
 figure{margin:18px 0}figure svg{display:block;width:100%;height:auto}
 figcaption{font-size:17px;color:var(--dim);text-align:center;margin-top:6px;line-height:1.7}
+:lang(en) body,html[lang=en] body{font-family:'EB Garamond',Amiri,serif}
+html[lang=en] svg text{font-family:'EB Garamond',serif}
 .pair{display:flex;gap:14px;justify-content:center;align-items:flex-end}
 .pair div{flex:1;text-align:center;font-size:17px;font-weight:700;color:var(--brass-l)}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
@@ -182,26 +202,44 @@ PAGES = [  # path, short title, card blurb
     ('hisab', 'من الزيج إلى جوالك', 'كيف تُحسب المواقيت من موضع الشمس اليوم'),
 ]
 
+PAGES_EN = [
+    ('asturlab', 'The astrolabe', 'The observing instrument: how it measures the sun’s altitude and tells the time'),
+    ('battani', 'The Zij of al-Battānī', 'The astronomer of Raqqa who measured the sun’s declination with rare accuracy'),
+    ('ibn-al-shatir', 'Ibn al-Shāṭir', 'Timekeeper of the Umayyad Mosque in Damascus and author of «The New Zij»'),
+    ('hisab', 'From the zij to your phone', 'How the prayer times come from the sun’s position today'),
+]
+
 
 def page(path, title, desc, body, sources, crumb=True):
-    canon = f'https://alzijapp.com/zij/{path + "/" if path else ""}'
-    idx = [p[0] for p in PAGES]
+    base = '/en/zij/' if EN else '/zij/'
+    other = ('/zij/' if EN else '/en/zij/') + (path + '/' if path else '')
+    here = base + (path + '/' if path else '')
+    PG = PAGES_EN if EN else PAGES
+    idx = [q[0] for q in PG]
+    home = L('ما الزِّيج؟', 'What is a zij?')
     nxt = ''
     if path:
         i = idx.index(path)
-        prev = ('<a href="/zij/">→ ما الزِّيج؟</a>' if i == 0 else f'<a href="/zij/{PAGES[i-1][0]}/">→ {PAGES[i-1][1]}</a>')
-        after = (f'<a href="/zij/{PAGES[i+1][0]}/">{PAGES[i+1][1]} ←</a>' if i+1 < len(PAGES) else '<a href="/">افتح الزيج ←</a>')
+        if EN:
+            prev = (f'<a href="{base}">← {home}</a>' if i == 0 else f'<a href="{base}{PG[i-1][0]}/">← {PG[i-1][1]}</a>')
+            after = (f'<a href="{base}{PG[i+1][0]}/">{PG[i+1][1]} →</a>' if i+1 < len(PG) else '<a href="/">Open Al-Zij →</a>')
+        else:
+            prev = (f'<a href="{base}">→ {home}</a>' if i == 0 else f'<a href="{base}{PG[i-1][0]}/">→ {PG[i-1][1]}</a>')
+            after = (f'<a href="{base}{PG[i+1][0]}/">{PG[i+1][1]} ←</a>' if i+1 < len(PG) else '<a href="/">افتح الزيج ←</a>')
         nxt = f'<div class="next">{prev}{after}</div>'
     src = ''.join(f'<li><a href="{u}" rel="noopener">{t}</a></li>' for t, u in sources)
-    cr = '<div class="crumb"><a href="/zij/">ما الزِّيج؟</a> › ' + title + '</div>' if path else ''
+    cr = f'<div class="crumb"><a href="{base}">{home}</a> › ' + title + '</div>' if path else ''
+    sw = f'<a href="{other}" lang="{"ar" if EN else "en"}" hreflang="{"ar" if EN else "en"}">{"العربية" if EN else "English"}</a>'
     return f'''<!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="{L('ar', 'en')}" dir="{L('rtl', 'ltr')}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{title} — ما الزِّيج؟ | الزيج</title>
+<title>{title} — {home} | {L('الزيج', 'Al-Zij')}</title>
 <meta name="description" content="{desc}">
-<link rel="canonical" href="{canon}">
+<link rel="canonical" href="https://alzijapp.com{here}">
+<link rel="alternate" hreflang="ar" href="https://alzijapp.com/zij/{path + '/' if path else ''}">
+<link rel="alternate" hreflang="en" href="https://alzijapp.com/en/zij/{path + '/' if path else ''}">
 <meta name="theme-color" content="#0a0c12">
 <link rel="icon" href="/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -211,15 +249,15 @@ def page(path, title, desc, body, sources, crumb=True):
 <body>
 <div class="wrap">
 <header>
-  <a href="/"><img src="/icons/icon-192.png" alt="شعار الزيج"></a>
-  <div class="name">الزيج</div>
-  <nav><a href="/">افتح الزيج</a><a href="/zij/"{' aria-current="page"' if not path else ''}>ما الزِّيج؟</a><a href="/about/">عن الزيج</a><a href="/mawaqit/">مواقيت المدن</a></nav>
+  <a href="/"><img src="/icons/icon-192.png" alt="{L('شعار الزيج', 'Al-Zij logo')}"></a>
+  <div class="name">{L('الزيج', 'Al-Zij')}</div>
+  <nav><a href="/">{L('افتح الزيج', 'Open Al-Zij')}</a><a href="{base}"{' aria-current="page"' if not path else ''}>{home}</a><a href="/about/">{L('عن الزيج', 'About')}</a>{'' if EN else '<a href="/mawaqit/">مواقيت المدن</a>'}{sw}</nav>
 </header>
 {cr}
 {body}
 {nxt}
-<div class="src"><b>المصادر</b><ol>{src}</ol></div>
-<footer>الزيج — Al-Zij · مجاني · <a href="https://alzijapp.com">alzijapp.com</a></footer>
+<div class="src"><b>{L('المصادر', 'Sources')}</b><ol>{src}</ol></div>
+<footer>{L('الزيج — Al-Zij · مجاني', 'Al-Zij · free')} · <a href="https://alzijapp.com">alzijapp.com</a></footer>
 </div>
 </body>
 </html>
@@ -251,8 +289,8 @@ def src(*k):
 
 
 def build():
-    scene = sized(art('sceneE.svg'), 'width:100%;height:auto;display:block')
-    table = sized(art('battani.svg'), 'width:150px;height:auto')
+    scene = sized(LA(art('sceneE.svg')), 'width:100%;height:auto;display:block')
+    table = sized(LA(art('battani.svg')), 'width:150px;height:auto')
     astro = sized(art('astro.svg'), 'width:150px;height:auto')
     cards = ''.join(f'<a href="/zij/{p}/"><b>{t}</b>{b}</a>' for p, t, b in PAGES)
     out = {}
@@ -294,7 +332,7 @@ def build():
 <p>على كثير من الأسطرلابات الإسلامية خطوط لأوقات الصلاة. وكان <b>الموقّت</b>، وهو الفلكي الذي يعمل في المسجد، يحسب المواقيت من الجداول ثم يتحقّق بالآلة من دخول الوقت فعلًا، وكانت الأسطرلابات والمزاول أكثر الآلات استعمالًا لذلك.<sup>٤</sup></p>
 ''', src('cab', 'ox', 'acad', 'cam'))
 
-    big = sized(art('battani.svg'), 'width:min(320px,100%);height:auto;display:block;margin:0 auto')
+    big = sized(LA(art('battani.svg')), 'width:min(320px,100%);height:auto;display:block;margin:0 auto')
     out['battani'] = page('battani', 'زيج البتّاني', 'محمد بن جابر البتّاني، فلكيّ الرقة، وزيجه الذي قاس فيه ميل الشمس ٢٣° ٣٥′ بدقة نادرة.', f'''
 <h1>زيج البتّاني</h1>
 <p class="lead"><b>أبو عبد الله محمد بن جابر بن سنان البتّاني</b>، من أعظم فلكيّي الحضارة الإسلامية، وعُرف في أوروبا باسم <span dir="ltr">Albategnius</span>.<sup>١</sup></p>
@@ -350,5 +388,121 @@ def build():
         print('wrote', os.path.relpath(os.path.join(d, 'index.html'), ROOT))
 
 
+
+S_EN = dict(S, beapdf=('St Andrews — the same article (PDF)', 'https://mathshistory.st-andrews.ac.uk/BEA/al_battani_bea.pdf'),
+            kennedy=('Kennedy, A Survey of Islamic Astronomical Tables (1956) — publisher’s summary', S['kennedy'][1]),
+            vandalen=('van Dalen, Islamic Astronomical Tables — contents of the zijes (prayer-time and qibla tables)', S['vandalen'][1]),
+            about=('About Al-Zij — questions and answers', 'https://alzijapp.com/about/'))
+
+
+def src_en(*k):
+    return [S_EN[x] for x in k]
+
+
+def build_en():
+    global EN
+    EN = True
+    try:
+        scene = sized(LA(art('sceneE.svg')), 'width:100%;height:auto;display:block')
+        table = sized(LA(art('battani.svg')), 'width:150px;height:auto')
+        astro = sized(art('astro.svg'), 'width:150px;height:auto')
+        cards = ''.join(f'<a href="/en/zij/{p}/"><b>{t}</b>{b}</a>' for p, t, b in PAGES_EN)
+        out = {}
+        out[''] = page('', 'What does «Al-Zij» mean?', 'A zij is a book of astronomical tables for finding the time and the positions of the Sun and Moon; the Al-Zij app takes its name from it: the astrolabe, the Zij of al-Battānī, Ibn al-Shāṭir, and how prayer times are computed.', f'''
+<h1>What does «Al-Zij» mean?</h1>
+<p class="lead">A <b>zij</b> (Arabic <span lang="ar">زِيج</span>, pronounced <i>zeej</i>) is a book of astronomy: numerical tables with instructions for using them, from which the time is found and the positions of the Sun, the Moon and the planets are computed.<sup>1</sup></p>
+<figure>{scene}<figcaption>The astronomer observes the sun with the astrolabe; the dotted line is the sun’s path through the day, with the prayer times on it.</figcaption></figure>
+<h2>Observe, then record</h2>
+<p>The astronomer observed the sky with instruments such as the astrolabe, then recorded what he saw and computed the tables from it. The astrolabe is for observing; the zij is for computing.</p>
+<div class="pair"><div>{astro}<br>The astrolabe · observing</div><div>{table}<br>A table from a zij · computing</div></div>
+<h2>What is in a zij?</h2>
+<ul>
+<li>Calendars, and converting dates from one calendar to another.</li>
+<li>Trigonometric tables, on which all the computing rests.</li>
+<li>The positions of the Sun, the Moon and the planets, and eclipses.</li>
+<li>And in many of them, tables of prayer times and tables for finding the qibla direction.<sup>2</sup></li>
+</ul>
+<p>More than two hundred zijes written by Muslim astronomers between the eighth and the fifteenth centuries are known.<sup>3</sup></p>
+<h2>Read more</h2>
+<div class="cards">{cards}</div>
+<h2>Why is the app called «Al-Zij»?</h2>
+<div class="box key">Because it does the work of a zij: it computes the position of the Sun and the Moon for your place and your day, and from it the prayer times, the qibla direction and the Hijri calendar. The difference is that a computation once written out in a volume now runs on your phone, with no internet.</div>
+''', src_en('kennedy', 'vandalen', 'wzij'))
+
+        out['asturlab'] = page('asturlab', 'The astrolabe', 'The astrolabe is an astronomical instrument for measuring the altitude of the Sun and the stars and finding the time; mosque timekeepers used it to check the prayer times.', f'''
+<h1>The astrolabe</h1>
+<p class="lead">The astrolabe is an astronomical instrument made of plates and rotating rules. It measures the altitude of the Sun or a star above the horizon, and from that altitude the time is found, by day or by night.<sup>1</sup></p>
+<figure>{astrolabe_use()}<figcaption>Illustration: the astrolabe hangs from its ring, the alidade is turned towards the sun, and the red angle is the sun’s altitude above the horizon.</figcaption></figure>
+<h2>How is the sun’s altitude measured?</h2>
+<ul>
+<li>The astrolabe is hung from its ring, so it hangs straight down.</li>
+<li>The <b>alidade</b>, the sighting rule on its back, is turned until the sunlight passes through both of its holes, or the star is seen through them.</li>
+<li>The altitude is read in degrees on the scale engraved on its rim.<sup>2</sup></li>
+</ul>
+<div class="box warn">Warning: never look at the sun directly, with the eye or through any instrument. The right way is to follow the alidade’s shadow or the spot of light.</div>
+<h2>From altitude to time</h2>
+<p>On the front of the astrolabe is a plate engraved for the latitude of the town, and over it a rotating openwork plate called the <b>rete</b> (Arabic <i>al-ʿankabūt</i>, «the spider»), which stands for the sky. The observer turns the rete until the sun’s place matches the altitude he measured, then reads the time on the rim.<sup>3</sup></p>
+<h2>The astrolabe and prayer</h2>
+<p>Many Islamic astrolabes carry lines for the prayer times. The <b>muwaqqit</b>, the astronomer who served the mosque, computed the times from the tables and then checked with the instrument that the time had truly come; astrolabes and sundials were the instruments most used for this.<sup>4</sup></p>
+''', src_en('cab', 'ox', 'acad', 'cam'))
+
+        big = sized(LA(art('battani.svg')), 'width:min(320px,100%);height:auto;display:block;margin:0 auto')
+        out['battani'] = page('battani', 'The Zij of al-Battānī', 'Muḥammad ibn Jābir al-Battānī, the astronomer of Raqqa, and his zij, in which he measured the obliquity of the ecliptic as 23° 35′ with rare accuracy.', f'''
+<h1>The Zij of al-Battānī</h1>
+<p class="lead"><b>Abū ʿAbdallāh Muḥammad ibn Jābir ibn Sinān al-Battānī</b>, one of the greatest astronomers of Islamic civilisation, known in Europe as <i>Albategnius</i>.<sup>1</sup></p>
+<h2>His life</h2>
+<ul>
+<li>Born in Ḥarrān before 858 CE.<sup>1</sup></li>
+<li>He observed in Raqqa, in northern Syria, for about forty years, and built a private observatory there at his own expense, where he observed between 877 and 918 CE.<sup>1</sup></li>
+<li>He died in 929 CE at Qaṣr al-Jiṣṣ near Samarra, on his way back from Baghdad.<sup>2</sup></li>
+</ul>
+<h2>His zij</h2>
+<p>His book, «the Zij», is his most important work, in fifty-seven chapters.<sup>3</sup> In it he used trigonometry instead of the geometrical methods followed by Ptolemy, an important step forward.<sup>3</sup></p>
+<h2>The declination of the Sun</h2>
+<p>Al-Battānī measured the <b>obliquity of the ecliptic</b>, the angle between the celestial equator and the ecliptic along which the sun moves, and found it to be <b>23 degrees 35 minutes</b>. The true value in 880 CE was 23 degrees 35 minutes 6 seconds: a difference of only six seconds of arc.<sup>4</sup></p>
+<p>From this value the sun’s <b>declination</b> on any day is computed, that is, how far north or south it is, and on it rest the length of the day and the prayer times.</p>
+<figure>{big}<figcaption>A table of the sun’s declination in the manner of the zij tables: «Longitude» is the sun’s place on the ecliptic in degrees from the equinox, and beside it its declination in degrees and minutes.</figcaption></figure>
+<p class="note">A note in honesty: we computed the numbers in this table ourselves from al-Battānī’s value of the obliquity (23 degrees 35 minutes); they are not copied from the manuscript of his zij. The old zijes wrote their numbers in letters (the <i>abjad</i> numerals).</p>
+''', src_en('bea', 'wbat', 'stand', 'beapdf'))
+
+        out['ibn-al-shatir'] = page('ibn-al-shatir', 'Ibn al-Shāṭir', 'Ibn al-Shāṭir, chief muezzin and timekeeper of the Umayyad Mosque in Damascus, author of «The New Zij» and maker of the minaret’s sundial.', f'''
+<h1>Ibn al-Shāṭir</h1>
+<p class="lead"><b>ʿAlāʾ al-Dīn Abū al-Ḥasan ʿAlī ibn Ibrāhīm</b>, known as Ibn al-Shāṭir, an astronomer of Damascus, born about 1304 CE and died about 1375 CE.<sup>1</sup></p>
+<h2>Timekeeper of the Umayyad Mosque</h2>
+<p>For many years he was chief muezzin and timekeeper (<i>muwaqqit</i>) of the Umayyad Mosque in Damascus.<sup>2</sup> His work included fixing the times of the five daily prayers, and the beginning and end of the month of Ramadan.<sup>1</sup></p>
+<h2>The sundial</h2>
+<p>He made a sundial for the minaret of the Umayyad Mosque in 1371 or 1372 CE.<sup>1</sup></p>
+<figure>{sundial()}<figcaption>Illustration of a horizontal sundial; it is not a picture of Ibn al-Shāṭir’s own sundial.</figcaption></figure>
+<h2>The New Zij</h2>
+<p>He wrote «The New Zij» (<i>al-Zīj al-jadīd</i>), tables for astronomy and timekeeping,<sup>3</sup> and «The Final Inquiry concerning the Rectification of Planetary Theory» (<i>Nihāyat al-sūl fī taṣḥīḥ al-uṣūl</i>), in which he set out new models for the motion of the Moon and the planets. His models for the Moon and for Mercury are the same as those of Copernicus, who came about a century later; whether Copernicus knew of them is not known for certain.<sup>1</sup></p>
+''', src_en('wshat', 'ismi', 'deblock'))
+
+        out['hisab'] = page('hisab', 'From the zij to your phone', 'Every prayer is tied to the position of the Sun: Fajr, Dhuhr, Asr, Maghrib and Isha, and how the Al-Zij app computes them today.', f'''
+<h1>From the zij to your phone</h1>
+<p class="lead">Each prayer time is tied to the position of the sun in the sky. Whoever knows where the sun is on his day and in his place knows his prayer times.</p>
+<figure>{prayer_path()}<figcaption>The sun’s path through the day from the east (right of the drawing) to the west, with the prayer times on it. The part below the horizon is for Fajr and Isha.</figcaption></figure>
+<h2>Each prayer and the sun</h2>
+<ul>
+<li><b>Fajr:</b> when the sun is a set angle below the eastern horizon, and the white light spreads across the horizon.</li>
+<li><b>Sunrise:</b> when the sun’s upper edge rises above the horizon; the time of Fajr ends with it.</li>
+<li><b>Dhuhr:</b> after the sun passes its highest point in the sky.</li>
+<li><b>Asr:</b> when an object’s shadow equals its length plus its shadow at noon (twice its length in the Ḥanafī school).</li>
+<li><b>Maghrib:</b> at sunset.</li>
+<li><b>Isha:</b> when the twilight is gone; computed from the sun’s angle below the western horizon, or as a fixed time after Maghrib in some countries.</li>
+</ul>
+<h2>What has changed?</h2>
+<p>The astronomer computed the tables by hand for a single town, and the timekeeper needed an astrolabe or a sundial to be sure the time had come. The Al-Zij app computes the sun’s position with astronomical equations for any place and any day, on your phone, with no internet.</p>
+<div class="box key">In Saudi Arabia, Al-Zij takes the times from the official Umm al-Qura calendar table itself, for the nearest city to you; outside the Kingdom it computes them by the country’s official method.<sup>1</sup></div>
+''', src_en('about'))
+        for p, html in out.items():
+            d = os.path.join(ROOT, 'en', 'zij', p) if p else os.path.join(ROOT, 'en', 'zij')
+            os.makedirs(d, exist_ok=True)
+            open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(html)
+            print('wrote', os.path.relpath(os.path.join(d, 'index.html'), ROOT))
+    finally:
+        EN = False
+
+
 if __name__ == '__main__':
     build()
+    build_en()
