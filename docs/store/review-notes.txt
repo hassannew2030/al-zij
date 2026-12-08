@@ -15,6 +15,8 @@ Notifications: local notifications scheduled on the phone for the coming days. N
 
 Network: the app contacts only our own website, alzijapp.com: to fetch the newest version of its page and the time (to check the phone's clock). The adhan recordings are inside the app. No personal data is sent.
 
+Background audio: when the user taps an adhan notification (or presses "Test"), the full adhan they started keeps playing with the screen locked, with a stop button on the lock screen. The audio session is active only while that adhan plays and is released when it ends or is stopped.
+
 Adhan voice: recorded by the muezzin Salahuddin Saleh Ahmed and used with his written permission.
 
 Contact: alzijapp@gmail.com
