@@ -13,7 +13,7 @@ Location: used only on the phone, to calculate prayer times and the Qibla, and t
 
 Notifications: local notifications scheduled on the phone for the coming days. None come from a server. They are Time Sensitive because the adhan must arrive at the exact prayer time.
 
-Network: the app contacts only our own website, alzijapp.com: to fetch the newest version of its page, the adhan audio, and the time (to check the phone's clock). No personal data is sent.
+Network: the app contacts only our own website, alzijapp.com: to fetch the newest version of its page and the time (to check the phone's clock). The adhan recordings are inside the app. No personal data is sent.
 
 Adhan voice: recorded by the muezzin Salahuddin Saleh Ahmed and used with his written permission.
 

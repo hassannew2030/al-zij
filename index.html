@@ -8632,6 +8632,12 @@ html[data-lang=en] .zSh .sh{font-family:'EB Garamond',Amiri,serif}
   const AB=()=>{try{if(window.ZIJ_NATIVE||(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())||!/^https?:$/.test(location.protocol))return 'https://alzijapp.com/';}catch(e){}return '';};   // decided when used: the app's bridge may load after this
   const ADHAN={get full(){return AB()+'audio/adhan-salahuddin.mp3';},get fajr(){return AB()+'audio/adhan-fajr-salahuddin.mp3';},get clip(){return AB()+'audio/adhan-salahuddin-29.mp3';},
     get wav(){return AB()+'audio/adhan-salahuddin-29.wav';},file:'zij-adhan-sd-a1.wav',v:'a1'};
+  /* 9 Dec: the muezzin's files are bundled inside the app (and copied into every silent-update snapshot), so in the app they are read
+     from the app first — the adhan works offline from the first launch — and from alzijapp.com only if the app copy is missing
+     (an older store build). Judged by size, not r.ok: Capacitor answers audio files with a non-HTTP response. On the web: the site. */
+  const afetch=abs=>{const rel=abs.replace(/^https?:\/\/[^/]+\//,''),net=()=>fetch(abs).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer();});
+    if(!AB())return net();
+    return fetch(rel).then(r=>r.arrayBuffer()).then(b=>{if(!b||b.byteLength<4096)throw 0;return b;}).catch(()=>net());};
   /* 8 Dec (fix): the recording plays through the same Web Audio context as the other sounds (already unlocked by the tap, and it
      worked for them on the iPhone), not through an <audio> element, which played nothing on the test iPhone. Decoded once per file.
      If Web Audio cannot decode it, an <audio> element is tried; every failure is written to the log. */
@@ -8644,7 +8650,7 @@ html[data-lang=en] .zSh .sh{font-family:'EB Garamond',Amiri,serif}
     catch(e){alog('لم يُشغَّل: '+(e&&e.message||e));}}
   function playAdhan(preview,prayer){stopAdhan();const url=preview?ADHAN.clip:prayer==='fajr'?ADHAN.fajr:ADHAN.full,c=ac(),tok={};playAdhan.tok=tok;
     if(!c||!c.decodeAudioData){adhanFallback(url,preview,prayer);}
-    else{(adhanBuf[url]||(adhanBuf[url]=fetch(url).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer();})
+    else{(adhanBuf[url]||(adhanBuf[url]=afetch(url)
           .then(ab=>new Promise((ok,no)=>{const q=c.decodeAudioData(ab,ok,no);if(q&&q.then)q.then(ok,no);}))))
       .then(buf=>{if(playAdhan.tok!==tok)return;const go=()=>{const src=c.createBufferSource();src.buffer=buf;src.connect(c.destination);
           src.onended=()=>{if(adhanSrc===src)stopAdhan();};adhanSrc=src;src.start();};
@@ -8694,7 +8700,7 @@ html[data-lang=en] .zSh .sh{font-family:'EB Garamond',Amiri,serif}
     const C=window.Capacitor;if(!window.ZIJ_NATIVE||!C)return;const FS=(C.Plugins&&C.Plugins.Filesystem)||(C.registerPlugin&&C.registerPlugin('Filesystem'));if(!FS||!FS.writeFile)return;
     let want=false;P.forEach(([k])=>{const c=S.p[k];[c.adhan,c.friAdhan].forEach(x=>{if(x&&x.snd==='muezzin')want=true;});});
     if(!want||LS.get('zijAdhanFile')===ADHAN.v)return;
-    fetch(ADHAN.wav,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer();}).then(buf=>{const u=new Uint8Array(buf);let bin='';
+    afetch(ADHAN.wav).then(buf=>{const u=new Uint8Array(buf);let bin='';
       for(let i=0;i<u.length;i+=32768)bin+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
       return FS.writeFile({path:'Sounds/'+ADHAN.file,data:btoa(bin),directory:'LIBRARY',recursive:true});})
       .then(()=>{LS.set('zijAdhanFile',ADHAN.v);try{window.zijLog&&zijLog('التنبيهات','صوت المؤذن جاهز');}catch(e){}try{window.zijNative&&zijNative.resync&&zijNative.resync('adhan');}catch(e){}})
