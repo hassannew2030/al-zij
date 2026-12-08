@@ -6488,6 +6488,25 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.service
 window.zijLocInfo=function(){
   const box=zq('mLoc');if(!box)return;let el=zq('zLocInfo');
   if(!el){el=document.createElement('p');el.id='zLocInfo';el.style.cssText='margin:0 0 10px;font-size:14px;line-height:1.7;color:var(--h-dim)';box.prepend(el);}
+  if(!zq('zLocWhy')){const d=document.createElement('details'),en=window.ZIJ_LANG==='en',app=!!window.ZIJ_NATIVE_CFG;   // when and why the app reads the location (asked 8 Dec 2026)
+    d.id='zLocWhy';d.open=true;d.setAttribute('data-notr','');   // open by default: nothing about the location is tucked away
+    d.style.cssText='margin:12px 0 0;font-size:15px;line-height:1.8;color:var(--h-dim)';
+    const li=en?['When you open Al-Zij, or come back to it, more than <b>10 minutes</b> after the last reading, it asks the phone for your location. That is why the location arrow appears at the top of the screen for a moment and then goes away; it is shown by Apple’s system, not by Al-Zij.',
+        'Within 10 minutes it does not ask, so the arrow does not appear.',
+        'It also asks when you yourself press a button to set the location.',
+        'Indoors the precise reading may take too long, so it asks for a rough one instead. A rough reading does not replace a recent precise one.',
+        'If you have moved more than <b>300 m</b>, the prayer times, the Qibla and the city and district names are updated. In the same place nothing changes.',
+        'It reads the location only while Al-Zij is open, and keeps it only on your phone. '+(app?'The district name comes from Apple Maps on the iPhone':'The district name comes from OpenStreetMap and BigDataCloud, which receive the location for this only, as the privacy page says')+'; it is then kept on your phone, so the same place is not asked about again.',
+        'If you pin the location yourself, it never asks.']
+      :['عند فتح الزيج، أو الرجوع إليه، بعد أكثر من <b>١٠ دقائق</b> من آخر قراءة، يطلب موقعك من الجوال. لذلك تظهر علامة الموقع أعلى الشاشة لحظات ثم تختفي، وهي من نظام آبل لا من الزيج.',
+        'قبل مرور ١٠ دقائق لا يطلبه، فلا تظهر العلامة.',
+        'ويطلبه أيضًا حين تضغط أنت زرًا لتحديد الموقع.',
+        'داخل البيوت قد تتأخر القراءة الدقيقة، فيطلب قراءة تقريبية بدلها. والتقريبية لا تحلّ محلّ قراءة دقيقة حديثة.',
+        'إذا ابتعدت أكثر من <b>٣٠٠ متر</b>، تتحدّث المواقيت والقبلة واسم المدينة والحي. وفي المكان نفسه لا يتغيّر شيء.',
+        'يقرأ الموقع والزيج مفتوح فقط، ويحفظه على جوالك فقط. '+(app?'واسم الحي من خرائط آبل في الآيفون':'واسم الحي من OpenStreetMap وBigDataCloud، ويصلهما الموقع لهذا فقط، كما في صفحة الخصوصية')+'، ثم يُحفظ على جوالك فلا يُسأل عن المكان نفسه مرة أخرى.',
+        'إذا ثبّتَّ الموقع بيدك، لا يطلبه أبدًا.'];
+    d.innerHTML='<summary style="cursor:pointer;color:var(--h-brass-l);font-size:16px">📍 '+(en?'When does Al-Zij read your location?':'متى يقرأ الزيج موقعك؟')+'</summary><ul style="margin:6px 0 0;padding-inline-start:20px;text-align:start">'+li.map(x=>'<li style="margin:4px 0">'+x+'</li>').join('')+'</ul>';
+    box.append(d);}
   const acc=+LS.get('zijLocAcc')||0,auto=LS.get('zijLocAuto')!=='0',denied=LS.get('zijLocDenied')==='1',byUser=LS.get('zijLockByUser')==='1';
   const m=a=>a>=1000?(a/1000).toFixed(1)+' كم':Math.round(a)+' م';
   const app=!!window.ZIJ_NATIVE_CFG,pk=app&&window.zijPickInUse&&zijPickInUse();
