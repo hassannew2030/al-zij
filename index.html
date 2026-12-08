@@ -5868,13 +5868,19 @@ function tick(){
      Friday: «خطبة الجمعة» (no counter: the sermon's length differs), or «باقي على الإقامة» for whoever turned on Friday's iqamah. */
   const WIN=25,fri=curI>=0&&list[curI][0]==='dhuhr'&&friday,EN=window.ZIJ_LANG==='en';
   let friIq=0;try{const A=JSON.parse(localStorage.getItem('zijAlerts')||'null'),f=A&&A.p&&A.p.dhuhr&&A.p.dhuhr.friIqama;if(f&&f.on&&+f.min>0)friIq=+f.min;}catch(e){}
+  // the iqamah gap for the current prayer (the user's setting, Ramadan included); after it has passed, the hero shows the next prayer
+  let iqNow=0;if(curI>=0){try{iqNow=+window.zijAlerts.get().p[list[curI][0]].iqama.min||0;}catch(e){}}
   const atSub=()=>EN?fmt(p[list[curI][0]]):'الساعة '+fmt(p[list[curI][0]])+((c=>c&&!/موقع|°|—|اضغط/.test(c)?' حسب توقيت '+c:'')(((window.zijCityName&&zijCityName())||'').split(/[·•(]/)[0].trim()));
   if(curIsPrayer&&sinceMin<1){hero.classList.add('now');hero.classList.remove('subrep');$('hLbl').textContent='';$('hCd').textContent=EN?(fri?'Time for Jumu\'ah prayer':'Time for the '+((window.ZIJ_EN||{})[list[curI][1]]||list[curI][1])+' adhan'):'حان الآن '+(fri?'وقت صلاة الجمعة':'وقت أذان '+list[curI][1]);$('hSub').textContent=atSub();}
   else if(curIsPrayer&&sinceMin<WIN&&fri&&!(friIq&&sinceMin<friIq)){hero.classList.add('now');hero.classList.remove('subrep');$('hLbl').textContent='';$('hCd').textContent=EN?'Friday sermon':'خطبة الجمعة';$('hSub').textContent=atSub();}
-  else if(curIsPrayer&&sinceMin<WIN){hero.classList.remove('now');hero.classList.remove('subrep');
+  else if(curIsPrayer&&sinceMin<WIN&&(fri||!(iqNow>0&&sinceMin>=iqNow))){hero.classList.remove('now');hero.classList.remove('subrep');
     if(fri){const l=Math.max(0,(friIq-sinceMin)*60);$('hLbl').textContent=EN?'Iqamah in':'باقي على الإقامة';$('hCd').textContent=ar(two(Math.floor(l/60))+':'+two(Math.floor(l%60)));}
-    else{const e=Math.max(0,sinceMin*60);$('hLbl').textContent=EN?'Since the '+((window.ZIJ_EN||{})[list[curI][1]]||list[curI][1])+' adhan':'مضى على أذان '+list[curI][1];$('hCd').textContent=ar(two(Math.floor(e/60))+':'+two(Math.floor(e%60)));}
-    $('hSub').textContent=atSub();}
+    else{/* 8 Dec: between the adhan and the iqamah, what matters is the time left to the iqamah (the user's iqamah gap, Ramadan
+         included: Fajr 25, Dhuhr 20, Asr 20, Maghrib 10, Isha 20 by default); after the iqamah, the next prayer as before */
+      const nm=(window.ZIJ_EN||{})[list[curI][1]]||list[curI][1],iq=iqNow;
+      if(iq>0){const l=Math.max(0,(iq-sinceMin)*60);$('hLbl').textContent=EN?'Iqamah of '+nm+' in':'باقي على إقامة '+list[curI][1];$('hCd').textContent=ar(two(Math.floor(l/60))+':'+two(Math.floor(l%60)));}
+      else{const e=Math.max(0,sinceMin*60);$('hLbl').textContent=EN?'Since the '+nm+' adhan':'مضى على أذان '+list[curI][1];$('hCd').textContent=ar(two(Math.floor(e/60))+':'+two(Math.floor(e%60)));}}
+    $('hSub').textContent=(!fri&&iqNow>0)?(EN?'Iqamah at '+fmt(p[list[curI][0]]+iqNow):'الإقامة الساعة '+fmt(p[list[curI][0]]+iqNow)):atSub();}
   else{hero.classList.remove('now');
     // 22 Nov: the times are adhan times — «أذان العصر بعد», not «العصر بعد» (and not «صلاة»: the congregation is after the iqamah)
     let lbl=(list[nextI][0]==='sunrise'||window.ZIJ_LANG==='en'?nextName:'أذان '+nextName)+' بعد',sub='الأذان '+fmt(nextMin);
@@ -6873,7 +6879,7 @@ function zijFullCheck(){
   safe('next','⏰','أقرب التنبيهات',()=>{if(!window.zijNative||zijNative.perm()!=='granted')return;   // review 29 Nov: a plan the phone was not allowed to keep is not «saved»
     const pl=zijNative.plan&&zijNative.plan(),nx=((pl&&pl.notifications)||[]).filter(x=>+x.at>Date.now()).sort((a,b)=>a.at-b.at).slice(0,3);   // #114: the nearest three
     const PR={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'},KI={pre:'قبل أذان',adhan:'أذان',iqama:'إقامة',reminder:'تذكير'};
-    const SN0={'zij-brass.wav':'نغمة النحاس','zij-bell.wav':'جرس','zij-soft.wav':'نغمة هادئة'},SN=new Proxy(SN0,{get:(o,f)=>o[f]||((m=>m&&('بيب ×'+n(m[1])))(/^zij-beep-(\d+)\.wav$/.exec(String(f))))});
+    const SN0={'zij-brass.wav':'نغمة النحاس','zij-bell.wav':'جرس','zij-soft.wav':'نغمة هادئة','zij-adhan-sd-a1.wav':'المؤذن'},SN=new Proxy(SN0,{get:(o,f)=>o[f]||((m=>m&&('بيب ×'+n(m[1])))(/^zij-beep-(\d+)\.wav$/.exec(String(f))))});
     // 4 Dec: on a Friday the noon prayer is «الجمعة» here too, as on the screens and in the notification itself; its optional iqamah is «الصلاة», as that notification says
     const fri=t=>{try{return new Date(+t+observer.tz*36e5).getUTCDay()===5;}catch(e){return false;}},nmOf=x=>x.prayer==='dhuhr'&&fri(x.at)?(x.kind==='iqama'?'الصلاة':'الجمعة'):(PR[x.prayer]||'');
     const tm=t=>{const D=new Date(+t);let h=D.getHours();const ap=h<12?'ص':'م';h=h%12||12;const t1=new Date(Date.now()+864e5),day=D.toDateString()===new Date().toDateString()?'':D.toDateString()===t1.toDateString()?' غدًا':' '+n(D.getDate()+'/'+(D.getMonth()+1));return n(h+':'+String(D.getMinutes()).padStart(2,'0'))+' '+ap+day;};
