@@ -46,6 +46,25 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, 'native'), { recursive: true });
 COPY.forEach(copy);
 
+// «ما الزيج؟» pages (store build review ب٤, 9 Dec 2026): a copy inside the app, so they open in the app, offline too.
+// Links between them become relative files (…/index.html), «/» goes back to the app's own page, and the site's other pages
+// (/about/, /mawaqit/ …) keep their alzijapp.com address (they open in Safari, as before).
+const ZIJ_DIRS = ['zij', 'en/zij'];
+function zijCopy(rel) {
+  const from = path.join(ROOT, rel), to = path.join(OUT, rel);
+  if (fs.statSync(from).isDirectory()) { for (const f of fs.readdirSync(from)) zijCopy(path.join(rel, f)); return; }
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  if (!rel.endsWith('.html')) { fs.copyFileSync(from, to); return; }
+  const up = '../'.repeat(rel.split('/').length - 1);
+  const local = u => u === '/' ? up + 'index.html' : ZIJ_DIRS.some(d => u === '/' + d + '/' || u.startsWith('/' + d + '/')) ? up + u.slice(1).replace(/\/?$/, '/') + 'index.html'
+    : /^\/icons\//.test(u) ? up + u.slice(1) : 'https://alzijapp.com' + u;
+  const out = fs.readFileSync(from, 'utf8').replace(/(\b(?:href|src)=")(\/[^"]*)"/g, (m, a, u) => a + local(u) + '"')
+    .replace(/url\(\/fonts\//g, 'url(' + up + 'fonts/');
+  if (/(?:href|src)="\/[^/]/.test(out)) throw new Error('zij page kept a site-absolute link: ' + rel);
+  fs.writeFileSync(to, out);
+}
+ZIJ_DIRS.forEach(zijCopy);
+
 // native scripts
 const natives = [
   ['@capacitor/core', 'dist/capacitor.js', 'capacitor.js'],

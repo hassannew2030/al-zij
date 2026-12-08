@@ -6,5 +6,6 @@ import Capacitor
 class ZijViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(ZijGeocoderPlugin())
+        bridge?.registerPluginInstance(ZijAudioPlugin())
     }
 }

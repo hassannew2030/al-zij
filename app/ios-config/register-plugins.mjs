@@ -7,9 +7,9 @@ import fs from 'node:fs';
 const f = 'ios/App/App/capacitor.config.json';
 const cfg = JSON.parse(fs.readFileSync(f, 'utf8'));
 const list = new Set(cfg.packageClassList || []);
-for (const c of ['ZijGeocoderPlugin']) list.add(c);   // the @objc runtime name of the Swift class
+for (const c of ['ZijGeocoderPlugin', 'ZijAudioPlugin']) list.add(c);   // ZijAudio: the adhan with the screen locked (9 Dec)   // the @objc runtime name of the Swift class
 cfg.packageClassList = [...list];
 fs.writeFileSync(f, JSON.stringify(cfg, null, '\t') + '\n');
 const back = JSON.parse(fs.readFileSync(f, 'utf8')).packageClassList || [];
-if (!back.includes('ZijGeocoderPlugin')) { console.error('::error::ZijGeocoderPlugin is not in packageClassList'); process.exit(1); }
+for (const c of ['ZijGeocoderPlugin', 'ZijAudioPlugin']) if (!back.includes(c)) { console.error('::error::' + c + ' is not in packageClassList'); process.exit(1); }
 console.log('packageClassList:', back.join(', '));

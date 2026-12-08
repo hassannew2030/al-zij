@@ -29,6 +29,11 @@ $PB -c "Delete :UISupportedInterfaceOrientations" "$PLIST" >/dev/null 2>&1 || tr
 $PB -c "Add :UISupportedInterfaceOrientations array" "$PLIST"
 $PB -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" "$PLIST"
 $PB -c "Delete :UISupportedInterfaceOrientations~ipad" "$PLIST" >/dev/null 2>&1 || true
+# the adhan keeps playing when the screen locks (ZijAudioPlugin, 9 Dec 2026): audio only, while the adhan the user started plays
+$PB -c "Delete :UIBackgroundModes" "$PLIST" >/dev/null 2>&1 || true
+$PB -c "Add :UIBackgroundModes array" "$PLIST"
+$PB -c "Add :UIBackgroundModes:0 string audio" "$PLIST"
+[ "$($PB -c "Print :UIBackgroundModes:0" "$PLIST")" = audio ] || { echo "::error::UIBackgroundModes audio was not set"; exit 1; }
 set_key UIUserInterfaceStyle string Dark
 set_key UIStatusBarStyle string UIStatusBarStyleLightContent
 
