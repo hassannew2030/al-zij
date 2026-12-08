@@ -22,8 +22,10 @@ const pkg = JSON.parse(fs.readFileSync(path.join(APP, 'package.json'), 'utf8'));
 // data/uq (Umm al-Qura tables; the year files are for tools), data/my (JAKIM, Malaysia; raw/ is for tools), voice/ (the talking clock)
 const PAGE = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const pageScripts = html => [...new Set([...html.matchAll(/<script\b[^>]*\bsrc=["']([^"'?#:]+)(?:\?[^"']*)?["']/gi)].map(m => m[1]))];
+// audio/: the muezzin's adhan (9 Dec 2026) — inside the app so it plays offline from the first launch; the page reads the app copy first
+const ADHAN_FILES = ['audio/adhan-salahuddin.mp3', 'audio/adhan-fajr-salahuddin.mp3', 'audio/adhan-salahuddin-29.mp3', 'audio/adhan-salahuddin-29.wav'];
 const COPY = ['manifest.json', 'version.json', 'fonts', 'icons', 'data/uq/index.json', 'data/uq/c', 'data/my/index.json', 'data/my/z', 'voice',
-  ...pageScripts(PAGE)];
+  ...ADHAN_FILES, ...pageScripts(PAGE)];
 const SKIP = /(^|\/)(OFL-[^/]*\.txt|\.DS_Store)$/;
 
 function copy(rel) {

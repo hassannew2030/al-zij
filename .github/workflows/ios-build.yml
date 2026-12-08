@@ -9,7 +9,7 @@ on:
   push:
     branches: [ios-app]
     tags: ['ios-v*']
-    paths: ['app/**', 'index.html', '*.js', 'voice/**', 'data/uq/**', 'data/my/**', 'fonts/**', 'icons/**', '.github/workflows/ios-build.yml']
+    paths: ['app/**', 'index.html', 'audio/**', '*.js', 'voice/**', 'data/uq/**', 'data/my/**', 'fonts/**', 'icons/**', '.github/workflows/ios-build.yml']
   workflow_dispatch:
     inputs:
       testflight:
