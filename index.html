@@ -6257,12 +6257,15 @@ function applyAutoLocation(lat,lon){
   syncModules();
 }
 let locBusy=false;
+// how old the location may be before opening (or coming back to) the app reads it again — the user's choice in More › Location; default 30 min (8 Dec 2026)
+window.zijLocEvery=()=>{const v=LS.get('zijLocEvery');return v===null||v===''||isNaN(+v)?30:+v;};
 function locNote(o){try{localStorage.setItem('zijLocLast',JSON.stringify({...o,at:Date.now()}));}catch(e){}
   try{zijLog('موقع',o.err?o.err:('±'+o.acc+'م'));}catch(e){}}
 function refreshLocation(force){
   if(locBusy||!navigator.geolocation)return;
   if(LS.get('zijLocationLocked')==='true'&&LS.get('zijLockByUser')==='1')return; // the user pinned it on purpose
-  {const age=Date.now()-(+LS.get('zijLocAt')||0);if(!force&&age>=0&&age<10*60e3)return;}   // #122: a fix «from the future» (clock was ahead) is not recent
+  {const ev=zijLocEvery();if(!force&&ev===0&&LS.get('zijLocAuto')==='0')return;   // «only when I ask»: after the first reading, only a button reads it
+   const age=Date.now()-(+LS.get('zijLocAt')||0);if(!force&&age>=0&&age<ev*60e3)return;}   // #122: a fix «from the future» (clock was ahead) is not recent
   locBusy=true;
   const ok=p=>{locBusy=false;LS.set('zijLocDenied','0');LS.set('zijCardShown','0');
     const {latitude:la,longitude:lo,accuracy:ac}=p.coords;
@@ -6488,23 +6491,28 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.service
 window.zijLocInfo=function(){
   const box=zq('mLoc');if(!box)return;let el=zq('zLocInfo');
   if(!el){el=document.createElement('p');el.id='zLocInfo';el.style.cssText='margin:0 0 10px;font-size:14px;line-height:1.7;color:var(--h-dim)';box.prepend(el);}
-  if(!zq('zLocWhy')){const d=document.createElement('details'),en=window.ZIJ_LANG==='en',app=!!window.ZIJ_NATIVE_CFG;   // when and why the app reads the location (asked 8 Dec 2026)
+  if(!zq('zLocEvery')){const en=window.ZIJ_LANG==='en',w=document.createElement('div');   // the user picks the interval
+    w.id='zLocEvery';w.setAttribute('data-notr','');w.style.cssText='margin:12px 0 0;font-size:15px;line-height:1.7;color:var(--h-dim)';
+    const opts=[[10,'١٠ دقائق','10 minutes'],[30,'٣٠ دقيقة (الافتراضي)','30 minutes (default)'],[60,'ساعة','1 hour'],[360,'٦ ساعات','6 hours'],[1440,'٢٤ ساعة','24 hours'],[0,'يدويًا فقط','Only when I ask']],cur=zijLocEvery();
+    w.innerHTML='<label for="zLocEverySel" style="display:block;color:var(--h-brass-l);font-size:16px;margin-bottom:6px">🔄 '+(en?'Update my location when I open Al-Zij, if the last reading is older than':'حدّث موقعي عند فتح الزيج إذا مرّ على آخر قراءة')+'</label>'
+      +'<select id="zLocEverySel" style="width:100%;padding:8px 10px;border-radius:12px;background:#161c2c;color:var(--h-brass-l);border:1px solid var(--h-brass);font:inherit;font-size:16px">'
+      +opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+(en?o[2]:o[1])+'</option>').join('')+'</select><div id="zLocEveryNote" style="margin-top:6px"></div>';
+    box.append(w);
+    const note=()=>{const v=zijLocEvery();zq('zLocEveryNote').innerHTML=(v===0||v>=360)?'⚠️ '+(en?'If you travel, press 📍 to set your location; otherwise the prayer times stay on your previous city.':'إذا سافرت، اضغط 📍 لتحديد موقعك، وإلا بقيت المواقيت على مدينتك السابقة.'):'';};
+    note();
+    zq('zLocEverySel').addEventListener('change',e=>{LS.set('zijLocEvery',e.target.value);note();try{zijLog('موقع','التحديث: '+e.target.value+' د');}catch(_){}
+      const o=zq('zLocWhy');if(o)o.remove();zijLocInfo();});}
+  if(!zq('zLocWhy')){const d=document.createElement('details'),en=window.ZIJ_LANG==='en',app=!!window.ZIJ_NATIVE_CFG,ev=zijLocEvery();   // when and why the app reads the location (asked 8 Dec 2026)
     d.id='zLocWhy';d.open=true;d.setAttribute('data-notr','');   // open by default: nothing about the location is tucked away
     d.style.cssText='margin:12px 0 0;font-size:15px;line-height:1.8;color:var(--h-dim)';
-    const li=en?['When you open Al-Zij, or come back to it, more than <b>10 minutes</b> after the last reading, it asks the phone for your location. That is why the location arrow appears at the top of the screen for a moment and then goes away; it is shown by Apple’s system, not by Al-Zij.',
-        'Within 10 minutes it does not ask, so the arrow does not appear.',
-        'It also asks when you yourself press a button to set the location.',
-        'Indoors the precise reading may take too long, so it asks for a rough one instead. A rough reading does not replace a recent precise one.',
-        'If you have moved more than <b>300 m</b>, the prayer times, the Qibla and the city and district names are updated. In the same place nothing changes.',
-        'It reads the location only while Al-Zij is open, and keeps it only on your phone. '+(app?'The district name comes from Apple Maps on the iPhone':'The district name comes from OpenStreetMap and BigDataCloud, which receive the location for this only, as the privacy page says')+'; it is then kept on your phone, so the same place is not asked about again.',
-        'If you pin the location yourself, it never asks.']
-      :['عند فتح الزيج، أو الرجوع إليه، بعد أكثر من <b>١٠ دقائق</b> من آخر قراءة، يطلب موقعك من الجوال. لذلك تظهر علامة الموقع أعلى الشاشة لحظات ثم تختفي، وهي من نظام آبل لا من الزيج.',
-        'قبل مرور ١٠ دقائق لا يطلبه، فلا تظهر العلامة.',
-        'ويطلبه أيضًا حين تضغط أنت زرًا لتحديد الموقع.',
-        'داخل البيوت قد تتأخر القراءة الدقيقة، فيطلب قراءة تقريبية بدلها. والتقريبية لا تحلّ محلّ قراءة دقيقة حديثة.',
-        'إذا ابتعدت أكثر من <b>٣٠٠ متر</b>، تتحدّث المواقيت والقبلة واسم المدينة والحي. وفي المكان نفسه لا يتغيّر شيء.',
-        'يقرأ الموقع والزيج مفتوح فقط، ويحفظه على جوالك فقط. '+(app?'واسم الحي من خرائط آبل في الآيفون':'واسم الحي من OpenStreetMap وBigDataCloud، ويصلهما الموقع لهذا فقط، كما في صفحة الخصوصية')+'، ثم يُحفظ على جوالك فلا يُسأل عن المكان نفسه مرة أخرى.',
-        'إذا ثبّتَّ الموقع بيدك، لا يطلبه أبدًا.'];
+    const N=({10:['١٠ دقائق','10 minutes'],30:['٣٠ دقيقة','30 minutes'],60:['ساعة','an hour'],360:['٦ ساعات','6 hours'],1440:['٢٤ ساعة','24 hours']}[ev]||[ev+' دقيقة',ev+' minutes'])[en?1:0];
+    const priv='<a href="/privacy/" target="_blank" rel="noopener" style="color:var(--h-brass-l)">'+(en?'privacy page':'صفحة الخصوصية')+'</a>';
+    const li=en?[(ev===0?'It does not ask by itself: only the first time, and when you press the location button.':'When you open Al-Zij, or come back to it, after <b>'+N+'</b> (you can change this above), or when you press the location button.')+' That is why the phone’s location arrow appears at the top for a moment.',
+        'Never while Al-Zij is closed, and it is kept only on your phone. The district name comes from '+(app?'Apple Maps':'OpenStreetMap and BigDataCloud')+'.',
+        'If you move more than <b>300 m</b>, the prayer times and the Qibla are updated. What is sent, and where: the '+priv+'.']
+      :[(ev===0?'لا يطلبه وحده: أول مرة فقط، ثم حين تضغط زر الموقع.':'عند فتحه أو الرجوع إليه بعد مرور <b>'+N+'</b> (تغيّرها أعلاه)، أو حين تضغط زر الموقع.')+' ولهذا تظهر علامة الموقع أعلى الشاشة لحظات.',
+        'لا يقرؤه والزيج مغلق، ويحفظه على جوالك فقط. واسم الحي من '+(app?'خرائط آبل':'OpenStreetMap وBigDataCloud')+'.',
+        'إذا ابتعدت أكثر من <b>٣٠٠ متر</b> تتحدّث المواقيت والقبلة. وما يُرسل وإلى أين في '+priv+'.'];
     d.innerHTML='<summary style="cursor:pointer;color:var(--h-brass-l);font-size:16px">📍 '+(en?'When does Al-Zij read your location?':'متى يقرأ الزيج موقعك؟')+'</summary><ul style="margin:6px 0 0;padding-inline-start:20px;text-align:start">'+li.map(x=>'<li style="margin:4px 0">'+x+'</li>').join('')+'</ul>';
     box.append(d);}
   const acc=+LS.get('zijLocAcc')||0,auto=LS.get('zijLocAuto')!=='0',denied=LS.get('zijLocDenied')==='1',byUser=LS.get('zijLockByUser')==='1';
