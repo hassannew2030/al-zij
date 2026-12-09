@@ -1,4 +1,4 @@
-/* fable · runs before any of beta's scripts.
+/* desktop-b · runs before any of beta's scripts.
    R8: the scripts that only draw (the home header and the prayer list) keep their own one-second timers, copied verbatim.
    This wrapper pauses those timers while the tab is hidden and runs them once the moment it is visible again,
    so nothing draws in a hidden tab and the first frame after sleep comes straight from the clock.

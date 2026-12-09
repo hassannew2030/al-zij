@@ -8,7 +8,7 @@ function legacyFrame(host,id,file){
   f.setAttribute('allow','geolocation; accelerometer; gyroscope; magnetometer; screen-wake-lock');
   host.appendChild(f);
   f.addEventListener('load',()=>{ f._ready=true; },{once:true});
-  fetch('claude/legacy/'+file).then(r=>r.text()).then(h=>{ f.srcdoc=h; }).catch(()=>{ host.textContent=T('تعذّر فتح الأداة.','The instrument could not be opened.'); });
+  fetch('desktop/legacy/'+file).then(r=>r.text()).then(h=>{ f.srcdoc=h; }).catch(()=>{ host.textContent=T('تعذّر فتح الأداة.','The instrument could not be opened.'); });
 }
 
 /* ==================== the qibla ==================== */
@@ -86,14 +86,14 @@ Z.screens.qibla = (()=>{
 
 /* ==================== the sky ==================== */
 Z.screens.sky = (()=>{
-  const el=$('scr-sky'); let built=false, tab=LS.get('zijClaudeSkyTab')||'moon', lastKey='', selNight=null;
+  const el=$('scr-sky'); let built=false, tab=LS.get('zijDeskSkyTab')||'moon', lastKey='', selNight=null;
   const TABS=[['moon',T('القمر','Moon')],['sun',T('الشمس','Sun')],['earth',T('الأرض والشمس والقمر','Earth, Sun & Moon')],['events',T('الأحداث','Events')],['full',T('المرصد الكامل','Full observatory')]];
   function build(){
     el.innerHTML=`<div class="row" style="margin-bottom:16px"><div class="seg" role="tablist">${TABS.map(([k,n])=>`<button type="button" role="tab" data-tab="${k}">${n}</button>`).join('')}</div></div><div id="skyBody"></div><div id="skyFull" hidden></div>`;
     el.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
     built=true;
   }
-  function setTab(t){ tab=t; LS.set('zijClaudeSkyTab',t); lastKey=''; el.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
+  function setTab(t){ tab=t; LS.set('zijDeskSkyTab',t); lastKey=''; el.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
     $('skyFull').hidden=t!=='full'; $('skyBody').hidden=t==='full';
     if(t==='full'){ const h=$('skyFull'); if(!h.firstChild) h.innerHTML=`<p class="muted" style="margin:0 0 10px">${T('المرصد التفصيلي كما هو في الزيج: الكسوف والخسوف، وترقّب الهلال، والمد والجزر، والأشعة فوق البنفسجية، والمدارات، وصور القمر الحقيقية، وإضافة الأحداث للتقويم.','The detailed observatory as it is in Al-Zij: eclipses, crescent watch, tides, UV, orbits, real Moon photos, and adding events to your calendar.')}</p>`; legacyFrame(h,'legacy-sky','sky.html'); }
     draw(); }
@@ -241,7 +241,7 @@ Z.screens.more = (()=>{
       $('hM').onclick=()=>{ hijriCal.adjust(-1); settingsChanged(); render(); }; $('hP').onclick=()=>{ hijriCal.adjust(1); settingsChanged(); render(); };
     }
     else if(sec==='view'){
-      const fs=+LS.get('zijClaudeFs')||1, font=LS.get('zijClaudeFont')||'';
+      const fs=+LS.get('zijDeskFs')||1, font=LS.get('zijDeskFont')||'';
       const FONTS=[['',T('بليكس (الأصل)','Plex (default)')],["'ZMarkazi','ZInter',serif",T('مركزي','Markazi')],["'ZNaskh','ZInter',serif",T('نوتو نسخ','Noto Naskh')],["'ZAmiri','ZInter',serif",T('الأميري','Amiri')]];
       B.innerHTML=card(T('العرض والخط','Display & type'),
         field(T('اللغة','Language'),`<div class="seg"><button data-lang="ar" aria-pressed="${!EN()}">العربية</button><button data-lang="en" aria-pressed="${EN()}">English</button></div>`)+
@@ -255,8 +255,8 @@ Z.screens.more = (()=>{
       B.querySelectorAll('[data-dig]').forEach(b=>b.onclick=()=>{ LS.set('zijDigits',b.dataset.dig); settingsChanged(); render(); });
       B.querySelectorAll('[data-h24]').forEach(b=>b.onclick=()=>{ LS.set('zijClk24',b.dataset.h24); settingsChanged(); render(); });
       B.querySelectorAll('[data-d24]').forEach(b=>b.onclick=()=>{ LS.set('zijDial24',b.dataset.d24); settingsChanged(); render(); });
-      B.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{ LS.set('zijClaudeFs',b.dataset.fs); document.documentElement.style.setProperty('--fs',b.dataset.fs); Z.emit('resize'); render(); });
-      $('vFont').onchange=e=>{ if(e.target.value){ LS.set('zijClaudeFont',e.target.value); document.documentElement.style.setProperty('--f-ui',e.target.value); } else { LS.del('zijClaudeFont'); document.documentElement.style.removeProperty('--f-ui'); } };
+      B.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{ LS.set('zijDeskFs',b.dataset.fs); document.documentElement.style.setProperty('--fs',b.dataset.fs); Z.emit('resize'); render(); });
+      $('vFont').onchange=e=>{ if(e.target.value){ LS.set('zijDeskFont',e.target.value); document.documentElement.style.setProperty('--f-ui',e.target.value); } else { LS.del('zijDeskFont'); document.documentElement.style.removeProperty('--f-ui'); } };
       $('vCalm').onchange=e=>{ LS.set('zijCalm',e.target.checked?'1':'0'); document.body.classList.toggle('calm',e.target.checked); };
     }
     else if(sec==='guide'){
@@ -319,12 +319,12 @@ Z.screens.more = (()=>{
       B.innerHTML=card(T('عن الزيج','About Al-Zij'),`<dl class="kv"><dt>${T('فكرة وتطوير','Idea and development')}</dt><dd>${T('حسن محمد بشير طميش','Hassan M. B. Tmaish')}</dd><dt>${T('انطلاقًا من','From')}</dt><dd>${T('مدينة جدة','Jeddah')}</dd><dt>${T('البريد','Email')}</dt><dd><a href="mailto:alzijapp@gmail.com" dir="ltr">alzijapp@gmail.com</a></dd></dl>
 <p class="muted" style="font-size:14px;line-height:1.8">${T('مجاني، دون إعلانات، ودون جمع بيانات. المواقيت في السعودية من جداول تقويم أم القرى الرسمية، وخارجها من حساب الزيج الفلكي. معادلات القمر من Meeus (Astronomical Algorithms). الخطوط: IBM Plex Sans Arabic وInter وMarkazi Text (رخصة OFL، ملفاتها في مجلد fonts).','Free, no ads, no data collected. In Saudi Arabia the times come from the official Umm al-Qura tables; elsewhere from Al-Zij’s own astronomy. Moon equations after Meeus (Astronomical Algorithms). Fonts: IBM Plex Sans Arabic, Inter and Markazi Text (OFL; licences in the fonts folder).')}</p>
 <div class="row"><a class="btn" href="privacy/">${T('الخصوصية','Privacy')}</a><a class="btn" href="support/">${T('الدعم','Support')}</a><a class="btn" href="/">${T('الزيج الحالي','Current Al-Zij')}</a></div>
-<p class="muted num" style="font-size:12.5px;margin-top:14px">CLAUDE · ${T('تصميم الحاسوب','desktop design')} · ${T('المحرك من beta','engine from beta')} ${esc((document.querySelector('script[src*="engine.js"]')||{}).src||'')}</p>`);
+<p class="muted num" style="font-size:12.5px;margin-top:14px">${T('تصميم الحاسوب','Desktop design')} · ${T('المحرك من beta','engine from beta')} ${esc((document.querySelector('script[src*="engine.js"]')||{}).src||'')}</p>`);
     }
   }
   function report(){
     const D=dayOf(new Date());
-    return ['Al-Zij · Claude desktop design', 'page: '+location.href, 'time: '+new Date().toString(), 'lang: '+Z.lang+' · digits: '+(latin()?'123':'١٢٣'),
+    return ['Al-Zij · desktop design', 'page: '+location.href, 'time: '+new Date().toString(), 'lang: '+Z.lang+' · digits: '+(latin()?'123':'١٢٣'),
       'place: '+placeName()+' · '+observer.lat.toFixed(4)+','+observer.lon.toFixed(4)+' · tz '+tzh(new Date())+' · locked '+(LS.get('zijLocationLocked')||'-')+' · auto '+(LS.get('zijLocAuto')||'-'),
       'method: '+observer.calcMethod+' → '+observer.activeMethod()+' · asr '+(LS.get('zijAsr')||'-')+' · highlat '+zijHighLatRule()+' · country '+(zijCountry()||'-'),
       'official table: '+(D.p.official?D.p.official.en:'no'),'times: '+KEYS.map(k=>k+' '+fmt(D.p[k])).join(' · '),'offsets: '+JSON.stringify(alLoadOffsets()),

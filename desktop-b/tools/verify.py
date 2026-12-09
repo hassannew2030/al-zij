@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Prove that every block marked "verbatim" in fable/index.html equals beta/index.html @ 5d74e8f, byte for byte.
-Run from the repository root:   python3 fable/tools/verify.py"""
+"""Prove that every block marked "verbatim" in desktop-b/index.html equals beta/index.html @ 5d74e8f, byte for byte.
+Run from the repository root:   python3 desktop-b/tools/verify.py"""
 import re, subprocess, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 beta = subprocess.run(['git', 'show', '5d74e8f:beta/index.html'], cwd=ROOT, capture_output=True, check=True).stdout.decode('utf-8').split('\n')
-page = (ROOT / 'fable' / 'index.html').read_text(encoding='utf-8')
+page = (ROOT / 'desktop-b' / 'index.html').read_text(encoding='utf-8')
 pat = re.compile(r'(?:<!--|/\*) BEGIN beta/index\.html@5d74e8f L(\d+)-(\d+) \(([^)]*)\) verbatim (?:-->|\*/)\n(.*?)\n(?:<!--|/\*) END L\1-\2 (?:-->|\*/)', re.S)
 bad = 0; total = 0
 for m in pat.finditer(page):

@@ -1,8 +1,9 @@
 """English App Store cards: the app's own screens (main), framed like the Arabic set, 1206×2622."""
-import sys, json, datetime, http.server, threading, functools
+import os, sys, json, datetime, http.server, threading, functools
 from playwright.sync_api import sync_playwright
 http.server.SimpleHTTPRequestHandler.log_message=lambda *a:None
-SITE='/home/claude/al-zij'
+SITE=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..'))   # the repository root
+OUT=os.environ.get('ZIJ_CARDS_OUT','/tmp/zij-cards'); os.makedirs(OUT,exist_ok=True)
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',8971),functools.partial(http.server.SimpleHTTPRequestHandler,directory=SITE))
 threading.Thread(target=srv.serve_forever,daemon=True).start()
 LAT,LON=24.7136,46.6753
@@ -20,6 +21,6 @@ def shot(name, setup=None, when='2026-11-26T09:41:00+03:00', w=440, h=908, extra
         pg.evaluate("()=>{['zWelcome','zToast'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()});return 0}")
         if setup: setup(pg)
         pg.clock.run_for(1500)
-        pg.screenshot(path=f'/home/claude/encards/raw-{name}.png'); b.close()
+        pg.screenshot(path=os.path.join(OUT,f'raw-{name}.png')); b.close()
 if __name__=='__main__':
     shot('1-clock')

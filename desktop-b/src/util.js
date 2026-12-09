@@ -1,4 +1,4 @@
-/* ===== fable · shared helpers for the new renderers. All times and angles come from beta's engine objects. ===== */
+/* ===== desktop-b · shared helpers for the new renderers. All times and angles come from beta's engine objects. ===== */
 const FB = window.FB = {};
 (function(){
   const AR='٠١٢٣٤٥٦٧٨٩';

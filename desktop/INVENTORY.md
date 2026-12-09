@@ -1,16 +1,16 @@
-# Al-Zij features, and where each one lives in Claude's desktop design (claude/)
+# Al-Zij features, and where each one lives in the desktop design (desktop/)
 
 Built from beta's code (beta/index.html, build 1794392194, plus voice.js, variants.js, home-designs.js and the Qibla/Sky modules).
 
-Every number on screen comes from beta's own engine. It is copied verbatim into claude/engine.js by claude/tools/build_engine.py and read with beta's own settings keys.
+Every number on screen comes from beta's own engine. It is copied verbatim into desktop/engine.js by desktop/tools/build_engine.py and read with beta's own settings keys.
 
 **Legend**
-- **new** means redesigned from zero in claude/.
+- **new** means redesigned from zero in desktop/.
 - **reused** means beta's own module, shown inside the new design behind a button.
 - **changed** means the same feature, shown with a more exact value. The change is explained.
 
 ## Navigation and shell
-| Beta | Claude design |
+| Beta | Desktop design |
 |---|---|
 | Five tabs at the bottom (الساعة، الصلاة، القبلة، السماء، المزيد) | **new.** A rail on the side for desktop and a bottom bar on phones. Keys 1–5 switch screens. |
 | Next prayer countdown visible from other screens | **new.** A countdown pill in the header on every screen. |

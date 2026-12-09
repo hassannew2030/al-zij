@@ -134,8 +134,8 @@ window.zijPrIcon=function(k){
 };
 </script>
 <!-- END L114-130 -->
-<style id="fableCss">
-/* ===== fable · «المرصد» — the desktop design of Al-Zij, written from zero =====
+<style id="deskbCss">
+/* ===== desktop-b · «المرصد» — the desktop design of Al-Zij, written from zero =====
    One page for every screen: a wide observatory layout from 1280×720 to 2560×1440 that folds, by itself, into one column on a phone.
    The names of the colour variables and of the two font families are beta's, on purpose: the font, size and tone settings
    (zijType) and every panel that beta's logic draws keep working inside this design. Small text is set in px so that the
@@ -532,8 +532,8 @@ body.window-screen-mode .hero .lbl,body.window-screen-mode .hero .sub{font-size:
 </style>
 </head>
 <body data-scr="clock">
-<script>window.FABLE_BUILD="1794411772";
-/* fable · runs before any of beta's scripts.
+<script>window.DESKB_BUILD="1794411772";
+/* desktop-b · runs before any of beta's scripts.
    R8: the scripts that only draw (the home header and the prayer list) keep their own one-second timers, copied verbatim.
    This wrapper pauses those timers while the tab is hidden and runs them once the moment it is visible again,
    so nothing draws in a hidden tab and the first frame after sleep comes straight from the clock.
@@ -2270,7 +2270,7 @@ body.window-screen-mode .hero .lbl,body.window-screen-mode .hero .sub{font-size:
 };</script>
 <!-- END L139-1845 -->
 <script>
-/* fable · English for the words that are new in this design. Beta's dictionary wins wherever it already has the phrase (R6). */
+/* desktop-b · English for the words that are new in this design. Beta's dictionary wins wherever it already has the phrase (R6). */
 window.ZIJ_EN = Object.assign({
 "تخطَّ إلى المحتوى": "Skip to content",
 "بحث": "Search",
@@ -2557,7 +2557,7 @@ window.ZIJ_EN = Object.assign({
 
 <div id="hToast" role="status"></div>
 
-<!-- beta's old-body panels wait here; beta's own shell moves each one under its section (المزيد / الصلاة), and fable places the rest -->
+<!-- beta's old-body panels wait here; beta's own shell moves each one under its section (المزيد / الصلاة), and this design places the rest -->
 <div class="wrap" id="fbLegacy">
 <!-- from beta L2717-3147, inline styles removed -->
   <div>
@@ -4478,10 +4478,10 @@ try{
 /* END L3151-4608 */
 </script>
 <script>
-/* fable · the engine's ClockRenderer is kept for its numbers (updateDataPanel feeds «كل الأرقام», الميزان and the diagnostics).
-   Its tick() drew beta's old dial; here tick() hands over to the new renderers (FB.frame, defined in fableJs).
+/* desktop-b · the engine's ClockRenderer is kept for its numbers (updateDataPanel feeds «كل الأرقام», الميزان and the diagnostics).
+   Its tick() drew beta's old dial; here tick() hands over to the new renderers (FB.frame, defined in deskbJs).
    The class itself is untouched: this replaces the method on the one instance only. */
-renderer.tick = function(){ try{ if (window.FB && FB.frame) FB.frame(true); }catch(e){ console.error('fable frame', e); } };
+renderer.tick = function(){ try{ if (window.FB && FB.frame) FB.frame(true); }catch(e){ console.error('desktop-b frame', e); } };
 
 </script>
 <script>
@@ -7325,8 +7325,8 @@ ${c.friIqama?friBlk(k,c.friIqama):''}
 </script>
 <!-- END L7848-7872 -->
 <script src="beta/voice.js" defer></script>
-<script id="fableJs">
-/* ===== fable · shared helpers for the new renderers. All times and angles come from beta's engine objects. ===== */
+<script id="deskbJs">
+/* ===== desktop-b · shared helpers for the new renderers. All times and angles come from beta's engine objects. ===== */
 const FB = window.FB = {};
 (function(){
   const AR='٠١٢٣٤٥٦٧٨٩';
@@ -7376,7 +7376,7 @@ const FB = window.FB = {};
       (ph.illum<.99?`<path d="${pd.d}" fill="#05070d" fill-opacity=".9" ${pd.flip?'transform="scale(-1 1)"':''}/>`:'')+`<circle r="${r}" fill="none" stroke="#c9a35d" stroke-opacity=".6" stroke-width="${Math.max(.6,r*.06)}"/></g>`; };
 })();
 
-/* ===== fable · the simple clock «الساعة البسيطة» — drawn from zero =====
+/* ===== desktop-b · the simple clock «الساعة البسيطة» — drawn from zero =====
    One instrument, read from the centre outwards:
      the face (minute track, horizon with the Sun at its real height, three hands)
      → the hour numerals (12 or 24, key zijDial24 as in beta)
@@ -7541,7 +7541,7 @@ const FB = window.FB = {};
   FB.simple={mount, draw, dirty(){ lastKey=''; }, is24:D24};
 })();
 
-/* ===== fable · the Grand Zij «الزيج الكبرى — الساعة الفلكية الكاملة» — drawn from zero =====
+/* ===== desktop-b · the Grand Zij «الزيج الكبرى — الساعة الفلكية الكاملة» — drawn from zero =====
    Rings, from the rim to the centre:
      1 world time: 24 cities (one per hour from Makkah) over a turning 24-hour ring
      2 the Hijri months, 3 the Gregorian months — each with its own pointer (light blue / yellow, as the guide says)
@@ -7733,7 +7733,7 @@ const FB = window.FB = {};
   FB.grand={mount, draw, dirty(){ statKey=dynKey=''; }};
 })();
 
-/* ===== fable · the new shell: clocks on the stage, one scheduler, zoom, commands, keyboard, updates =====
+/* ===== desktop-b · the new shell: clocks on the stage, one scheduler, zoom, commands, keyboard, updates =====
    Beta's own shell (copied verbatim above) still owns the router, the location, the prayer list and the settings logic. */
 (function(){
   const $=id=>document.getElementById(id), body=document.body, q=(s,r)=>(r||document).querySelector(s), qa=(s,r)=>[...(r||document).querySelectorAll(s)];
@@ -7757,7 +7757,7 @@ const FB = window.FB = {};
   let lastPanel=0;
   FB.frame=function(force){
     const now=new Date(), scr=body.dataset.scr, kiosk=body.classList.contains('window-screen-mode');
-    if (force||scr==='more'||now.getTime()-lastPanel>=5000){ lastPanel=now.getTime(); try{ renderer.updateDataPanel(now,hijriCal.fromGregorian(now)); }catch(e){ console.error('fable panel',e); } }
+    if (force||scr==='more'||now.getTime()-lastPanel>=5000){ lastPanel=now.getTime(); try{ renderer.updateDataPanel(now,hijriCal.fromGregorian(now)); }catch(e){ console.error('desktop-b panel',e); } }
     try{ if (body.classList.contains('three-body-mode')) updateThreeBody(now); }catch(e){}
     try{ const alp=$('adhanLogPanel'); if (alp&&alp.style.display==='block') alTick(now); }catch(e){}
     if (document.hidden) return;
@@ -7855,7 +7855,7 @@ const FB = window.FB = {};
     let none=$('fbCmdNone'); if (!none){ none=document.createElement('li'); none.id='fbCmdNone'; none.textContent='لا يوجد أمر بهذا الاسم'; list.appendChild(none); } none.hidden=shown.length>0;
     sel=0; paintCmd(); }
   function paintCmd(){ qa('li[data-i]',list).forEach(li=>{ const s=shown[sel]===+li.dataset.i; li.setAttribute('aria-selected',s); if (s){ inp.setAttribute('aria-activedescendant',li.id); li.scrollIntoView({block:'nearest'}); } }); }
-  function run(i){ dlg.close(); setTimeout(()=>{ try{ CMD[i][2](); }catch(e){ console.error('fable command',e); } },0); }
+  function run(i){ dlg.close(); setTimeout(()=>{ try{ CMD[i][2](); }catch(e){ console.error('desktop-b command',e); } },0); }
   function openCmd(){ if (dlg.open) return; inp.value=''; dlg.showModal(); filter(); inp.focus(); }
   function openKeys(){ const d=$('fbKeys'); if (!d.open) d.showModal(); }
   on(inp,'input',filter);
@@ -7911,8 +7911,8 @@ const FB = window.FB = {};
 }
 @media (min-width:1700px){ .pane{column-count:3} }
 :focus-visible{outline:3px solid #9fe3d4!important;outline-offset:2px}`;
-  ['mod-qibla','mod-sky'].forEach(id=>on($(id),'load',e=>{ try{ const d=e.target.contentDocument; if (!d||d.getElementById('fableFrameCss')) return;
-    const st=d.createElement('style'); st.id='fableFrameCss'; st.textContent=FB.frameCss||''; d.head.appendChild(st);
+  ['mod-qibla','mod-sky'].forEach(id=>on($(id),'load',e=>{ try{ const d=e.target.contentDocument; if (!d||d.getElementById('deskbFrameCss')) return;
+    const st=d.createElement('style'); st.id='deskbFrameCss'; st.textContent=FB.frameCss||''; d.head.appendChild(st);
     d.addEventListener('keydown',ev=>{ if ((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'){ ev.preventDefault(); openCmd(); } }); }catch(_){ } }));
 
   /* ---------- 9. updates and offline: this page's own version file, and one warm-up read so the first visit is enough ---------- */
@@ -7920,17 +7920,17 @@ const FB = window.FB = {};
     if (location.protocol!=='https:') return;
     let last=0;
     async function check(){ if (Date.now()-last<60e3||!navigator.onLine) return; last=Date.now();
-      try{ const r=await fetch('fable/version.json?t='+Date.now(),{cache:'no-store'}); if (!r.ok) return; const v=await r.json(); if (!v.build||v.build===window.FABLE_BUILD) return;
-        let tried={}; try{ tried=JSON.parse(sessionStorage.getItem('fableReloadTry')||'{}'); }catch(e){}
+      try{ const r=await fetch('desktop-b/version.json?t='+Date.now(),{cache:'no-store'}); if (!r.ok) return; const v=await r.json(); if (!v.build||v.build===window.DESKB_BUILD) return;
+        let tried={}; try{ tried=JSON.parse(sessionStorage.getItem('deskbReloadTry')||'{}'); }catch(e){}
         if (tried.b===v.build&&Date.now()-tried.at<10*60e3) return;
         if (q('dialog[open]')||(body.dataset.scr==='qibla'&&document.visibilityState==='visible')) { last=0; return; }
-        try{ sessionStorage.setItem('fableReloadTry',JSON.stringify({b:v.build,at:Date.now()})); }catch(e){}
+        try{ sessionStorage.setItem('deskbReloadTry',JSON.stringify({b:v.build,at:Date.now()})); }catch(e){}
         const t=$('hToast'); if (t) t.textContent='نسخة جديدة من الزيج جاهزة — تُحمَّل الآن';
         setTimeout(()=>location.reload(),900); }catch(e){} }
     document.addEventListener('visibilitychange',()=>{ if (document.visibilityState==='visible') check(); });
     setInterval(()=>{ if (document.visibilityState==='visible') check(); },5*60e3); setTimeout(check,8000);
     if ('serviceWorker' in navigator&&window.caches){
-      const warm=async()=>{ try{ if (!navigator.serviceWorker.controller) return; for (const u of ['fable/index.html','beta/voice.js','data/uq/index.json']){ if (!(await caches.match(new URL(u,document.baseURI).href))) await fetch(u).catch(()=>{}); } }catch(e){} };
+      const warm=async()=>{ try{ if (!navigator.serviceWorker.controller) return; for (const u of ['desktop-b/index.html','beta/voice.js','data/uq/index.json']){ if (!(await caches.match(new URL(u,document.baseURI).href))) await fetch(u).catch(()=>{}); } }catch(e){} };
       navigator.serviceWorker.ready.then(()=>setTimeout(warm,3000)).catch(()=>{}); navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(warm,1500));
     }
   })();
