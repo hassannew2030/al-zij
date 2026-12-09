@@ -1,19 +1,19 @@
 {
- "started": "2026-12-08 23:55:54 UTC",
+ "started": "2026-12-09 05:30:04 UTC",
  "steps": [
   "notes: 1814 characters",
   "app 6839166164 contentRightsDeclaration = USES_THIRD_PARTY_CONTENT",
   "version 1.0 PREPARE_FOR_SUBMISSION copyright: 2026 HASSAN M. B. TMAISH release: MANUAL",
   "release type now: MANUAL",
-  "review detail before: {'contactFirstName': 'Hassan', 'contactLastName': 'Tmaish', 'demoAccountRequired': False, 'notes': 1528} (phone/email present: True/True)",
+  "review detail before: {'contactFirstName': 'Hassan', 'contactLastName': 'Tmaish', 'demoAccountRequired': False, 'notes': 1814} (phone/email present: True/True)",
   "notes stored: identical",
   "--- readiness ---",
   "build attached: NONE",
+  "  build 32 VALID uploaded 2026-12-08T16:03:19-08:00 expires 2027-03-08T16:03:19-08:00 expired False",
   "  build 27 VALID uploaded 2026-11-29T02:19:42-08:00 expires 2027-02-27T02:19:42-08:00 expired False",
   "  build 26 VALID uploaded 2026-11-25T13:45:17-08:00 expires 2027-02-23T13:45:17-08:00 expired False",
   "  build 22 VALID uploaded 2026-11-25T11:33:04-08:00 expires 2027-02-23T11:33:04-08:00 expired False",
   "  build 21 VALID uploaded 2026-11-25T11:12:33-08:00 expires 2027-02-23T11:12:33-08:00 expired False",
-  "  build 19 VALID uploaded 2026-11-25T09:29:06-08:00 expires 2027-02-23T09:29:06-08:00 expired False",
   "page ar-SA {'description': 596, 'keywords': 51, 'promotionalText': 130, 'supportUrl': 29, 'marketingUrl': 21, 'whatsNew': 0} screenshot sets: 1",
   "page en-US {'description': 771, 'keywords': 98, 'promotionalText': 168, 'supportUrl': 29, 'marketingUrl': 21, 'whatsNew': 0} screenshot sets: 1",
   "appInfo PREPARE_FOR_SUBMISSION age rating: FOUR_PLUS",
@@ -21,5 +21,5 @@
   "  info en-US name: Al-Zij — الزيج | subtitle: Prayer times, adhan and Qibla | privacy: https://alzijapp.com/privacy/"
  ],
  "status": "ok",
- "finished": "2026-12-08 23:55:57 UTC"
+ "finished": "2026-12-09 05:30:16 UTC"
 }
