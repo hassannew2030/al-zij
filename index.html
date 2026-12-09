@@ -3498,21 +3498,37 @@ class HijriCalendar {
 // Inside Saudi Arabia the prayer times come straight from the official table of the nearest official city (within 40 km), the same minutes the
 // Umm al-Qura calendar prints; elsewhere, or for a year not in the tables, the astronomical calculation is used. Files are small (one per city) and kept for offline use.
 window.zijUQ = (function(){
-  const KEY='zijUQcity', MAXKM=40; let idx=null, cur=null, busy=false, lastKey='', want=null;
+  const KEY='zijUQcity', MAXKM=40; let idx=null, cur=null, busy=false, lastKey='', want=null, since=0, fail='';
+  // 4 Dec: a file that never answers must not hold the loader for ever (a report at 7:14 pm said «computed» where 6:57 pm said «from the table»)
+  const get=u=>Promise.race([fetch(u).then(r=>r.json()),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout 8 s')),8000))]);
   try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.y&&s.id) cur=s; }catch(e){}
   const rad=Math.PI/180, km=(a,b,c,d)=>{ const x=Math.sin((c-a)*rad/2)**2+Math.cos(a*rad)*Math.cos(c*rad)*Math.sin((d-b)*rad/2)**2; return 12742*Math.asin(Math.sqrt(x)); };
   async function ensure(lat,lon){
-    const k=lat.toFixed(2)+','+lon.toFixed(2); if(busy||k===lastKey) return; busy=true; lastKey=k;
+    const k=lat.toFixed(2)+','+lon.toFixed(2); if(busy||k===lastKey) return; busy=true; lastKey=k; since=Date.now();
     try{
-      if(!idx) idx=await (await fetch('data/uq/index.json')).json();
+      if(!idx) idx=await get('data/uq/index.json');
       let best=null,bd=1e9; for(const c of idx.cities){ const d=km(lat,lon,c[1],c[2]); if(d<bd){bd=d;best=c;} }
       want = (best && bd<=MAXKM) ? best[0] : 0;
       if(want && !(cur&&cur.id===want)){
-        const j=await (await fetch('data/uq/c/'+best[0]+'.json')).json();
+        const j=await get('data/uq/c/'+best[0]+'.json');
         if(j&&j.y){ cur=j; try{ localStorage.setItem(KEY,JSON.stringify(j)); }catch(e){} }
       }
-    }catch(e){ lastKey=''; }
+      fail='';
+    }catch(e){ lastKey=''; const f=String(e&&e.message||e).slice(0,60); if(f!==fail){ fail=f; try{ window.zijLog&&zijLog('جدول أم القرى','لم يصل: '+f); }catch(x){} } }
     busy=false;
+  }
+  // 4 Dec: why the official table is not in use right now, in words for the report (null = it is in use)
+  function why(lat,lon,d,tz){
+    const nm=id=>{ const c=idx&&idx.cities.find(x=>x[0]===id); return c?c[3]:String(id); };
+    if(Math.abs(tz-3)>1e-9) return 'المنطقة الزمنية ليست غرينتش +3';
+    if(busy&&Date.now()-since>3000) return 'ينتظر ملف الجدول منذ '+Math.round((Date.now()-since)/1000)+' ث';
+    if(fail) return 'ملف الجدول لم يصل ('+fail+')';
+    if(want===0) return 'لا مدينة رسمية في حدود '+MAXKM+' كم';
+    if(!cur) return 'لا جدول محفوظ بعد';
+    if(want!==null&&want!==cur.id) return 'أقرب مدينة صارت '+nm(want)+' وجدولها لم يصل (المحفوظ: '+(cur.ar||nm(cur.id))+')';
+    if(km(lat,lon,cur.lat,cur.lon)>MAXKM) return 'الجدول المحفوظ ('+(cur.ar||'')+') أبعد من '+MAXKM+' كم';
+    const ld=new Date(d.getTime()+tz*3600000); if(!cur.y[ld.getUTCFullYear()]) return 'سنة '+ld.getUTCFullYear()+' ليست في الجدول';
+    return null;
   }
   // official minutes [fajr, sunrise, dhuhr, asr, maghrib, isha] for the local date of d, or null
   function lookup(lat,lon,d,tz){
@@ -3524,7 +3540,7 @@ window.zijUQ = (function(){
   }
   // the official city (≤ 40 km) whose coordinates the formula should use, or null
   function near(lat,lon){ ensure(lat,lon); return (cur && km(lat,lon,cur.lat,cur.lon)<=MAXKM && (want===null || want===cur.id)) ? cur : null; }
-  return { ensure, lookup, near, years:()=>(idx&&idx.years)||[2026,2027,2028,2029,2030], city:()=>cur, ready:()=>!busy && want!==null && (!want || (cur&&cur.id===want)) };
+  return { ensure, lookup, near, why, years:()=>(idx&&idx.years)||[2026,2027,2028,2029,2030], city:()=>cur, ready:()=>!busy && want!==null && (!want || (cur&&cur.id===want)) };
 })();
 // ===== Malaysia: the official JAKIM tables (data/my, from e-solat.gov.my — 13 Nov 2026) =====
 // JAKIM publishes one table per zone (60 zones). The zone is: the user's own pick (المواقيت ← منطقة JAKIM), else the nearest zone reference
@@ -6829,7 +6845,10 @@ function zijFullCheck(){
     else if(U)add('prayer','🕌','المواقيت',U.chainMax===0&&U.fMax<=2?'ok':'warn','من جدول أم القرى الرسمي ('+U.city+')، والحساب الفلكي يشهد: أقصى فرق '+n(U.fMax)+' د',U.chainMax===0&&U.fMax<=2?'':'أرسل البلاغ كما هو');
     else if(p.official&&p.official.my)add('prayer','🕌','المواقيت','ok','من جدول JAKIM الرسمي ('+p.official.id+')');
     else if(p.esa)add('prayer','🕌','المواقيت','ok',p.esa.city?'من جدول الهيئة المصرية العامة للمساحة ('+p.esa.ar+')':'بطريقة الهيئة المصرية العامة للمساحة لموقعك (أقرب مدينة في جدولها: '+p.esa.ar+'، '+p.esa.km+' كم)');
-    else add('prayer','🕌','المواقيت',p.polar||(p.est&&(p.est.fajr||p.est.isha))?'info':'ok','محسوبة بطريقة: '+((typeof CALC_NAMES!=='undefined'&&CALC_NAMES[observer.activeMethod()])||observer.activeMethod())+(p.polar?' — يوم قطبي':''));
+    else{let w='';   // 4 Dec: in Saudi time with the Umm al-Qura method the table is expected — when it is not used, the report says why
+      try{if(window.zijUQ&&observer.activeMethod()==='UMM_AL_QURA'&&Math.abs(observer.tzAt(now)-3)<1e-9){const A=(localStorage.getItem('zijAsr')||'');
+        w=A==='hanafi'?'العصر على المذهب الحنفي':(zijUQ.why(observer.lat,observer.lon,now,3)||'');}}catch(e){}
+      add('prayer','🕌','المواقيت',p.polar||(p.est&&(p.est.fajr||p.est.isha))?'info':'ok','محسوبة بطريقة: '+((typeof CALC_NAMES!=='undefined'&&CALC_NAMES[observer.activeMethod()])||observer.activeMethod())+(p.polar?' — يوم قطبي':'')+(w?' — لم يُستعمل الجدول: '+w:''));}
   });
   // 2 · the sun, the moon, the planets, the lunar mansions and the Hijri calendar against known events
   safe('astro','🌙','الحسابات الفلكية',()=>{
@@ -6987,7 +7006,7 @@ function zijReport(topic,words,chk){
     // #137: the alert settings as saved on this phone — each prayer's iqamah gap and the reminders before the adhan
     (()=>{try{const A=window.zijAlerts&&zijAlerts.get();if(!A||!A.p)return 'التنبيهات: غير متاحة';
       const P=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']],
-        on=(k,f)=>A.p[k]&&A.p[k][f]&&A.p[k][f].on,list=f=>P.filter(([k])=>on(k,f)).map(([k,a])=>a+' '+n(A.p[k][f].min)+(f==='iqama'&&A.p[k].iqama.auto===false?' (مخصص)':'')),iq=list('iqama'),pre=list('pre'),
+        on=(k,f)=>A.p[k]&&A.p[k][f]&&A.p[k][f].on,list=f=>P.filter(([k])=>on(k,f)).map(([k,a])=>a+' '+n(A.p[k][f].min)+(f==='iqama'&&A.p[k].iqama.auto===false?' (اختيارك، لا الافتراضي)':'')),iq=list('iqama'),pre=list('pre'),
         fri=A.p.dhuhr&&A.p.dhuhr.friIqama&&A.p.dhuhr.friIqama.on,fa=A.p.dhuhr&&A.p.dhuhr.friAdhan,SNM={muezzin:'المؤذن',brass:'النحاس',bell:'الجرس',soft:'الهادئة',beep:'البيب',silent:'بلا صوت'};
       return 'التنبيهات: '+(A.on===false?'مطفأة كلها':'تعمل')+' · الإقامة بعد الأذان (دقائق): '+(iq.length?iq.join('، '):'مطفأة')+(fri?' · إقامة الجمعة: '+n(A.p.dhuhr.friIqama.min)+' ('+(SNM[A.p.dhuhr.friIqama.snd]||'؟')+')':'')+(fa?' · أذان الجمعة: '+(SNM[fa.snd]||'؟'):'')+
         (pre.length?' · قبل الأذان (دقائق): '+pre.join('، '):'');}catch(e){return 'التنبيهات: ؟';}})(),
