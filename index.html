@@ -6474,12 +6474,15 @@ function welcome(){
 if(!welcome())refreshLocation(false);
 // 8 Dec: «what does Al-Zij mean?» opens in the app's language (full address: inside the iPhone app the page is not served from alzijapp.com)
 try{if(window.ZIJ_LANG==='en'){const a=zq('mZijLink');if(a)a.href='https://alzijapp.com/en/zij/';}}catch(e){}
-/* 9 Dec (store build ب٤): in the app, «ما الزيج؟» opens the copy of the pages bundled in the app (offline too) when this build has
-   them; an older build keeps the site link (Safari). Judged by the file itself, not r.ok (Capacitor's file answers). */
-try{const a=zq('mZijLink');if(a)a.addEventListener('click',e=>{if(!window.ZIJ_NATIVE||a.dataset.local==='no')return;e.preventDefault();
-  const rel=(window.ZIJ_LANG==='en'?'en/':'')+'zij/index.html';
-  fetch(rel).then(r=>r.text()).then(t=>{if(t.length>2000&&/الزيج|Al-Zij/.test(t))location.href=rel;else throw 0;})
-    .catch(()=>{a.dataset.local='no';a.click();});});}catch(e){}
+/* 9 Dec (store build ب٤, and Hassan the same day: «لماذا صفحة الخصوصية تحولني على الإنترنت»): in the app, the site's own pages that
+   the store build carries — «ما الزيج؟», the privacy page and the support page — open from the app itself (offline too), not in Safari.
+   An older build without them keeps the site link (Safari). Judged by the file itself, not r.ok (Capacitor's file answers). */
+try{const LOCAL=/^https:\/\/alzijapp\.com\/((?:en\/)?zij\/(?:[a-z-]+\/)?|privacy\/|support\/)(#.*)?$/;let noLocal=false;
+  document.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a||!window.ZIJ_NATIVE||noLocal||a.dataset.local==='no')return;
+    const m=LOCAL.exec(a.href);if(!m)return;e.preventDefault();e.stopPropagation();
+    const rel=m[1]+'index.html',hash=m[2]||(window.ZIJ_LANG==='en'&&/^(privacy|support)\//.test(m[1])?'#en':'');
+    fetch(rel).then(r=>r.text()).then(t=>{if(t.length>2000&&/الزيج|Al-Zij/.test(t))location.href=rel+hash;else throw 0;})
+      .catch(()=>{noLocal=true;a.dataset.local='no';a.click();});},true);}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshLocation(false);});
 
 // network comes back → refresh what needs it (weather), nothing for the user to press
