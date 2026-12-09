@@ -2315,7 +2315,7 @@ section.philosophy p{font-size:17px;line-height:1.85;color:var(--ink);margin:0 0
 @keyframes prayerFlash{0%,100%{background:linear-gradient(90deg,#c0453a,#e8574a);}50%{background:#ffffff;}}
 .prayer-flash{animation:prayerFlash 0.5s ease-in-out 20;}
 /* 25 Nov 20:27: not in the iPhone app; the website keeps both */
-html.zij-app #tourbillonBtn,html.zij-app #windowScreenBtn{display:none!important}
+html.zij-app #tourbillonBtn,html.zij-app #windowScreenBtn,html.zij-app #viewModeBtn{display:none!important}   /* 9 Dec 2026: one clock in the app; «الزيج الكبرى» stays on the website */
 /* #98 (أ), 25 Nov: «الميزان» and the daily comparison ask Aladhan — not in the app */
 html.zij-app #verifyBtn{display:none!important}
 /* 9 Dec 2026: parts that belong to the website only (the decorative tourbillon line, the wall-clock note, the weather credit, printing) */
@@ -4897,6 +4897,7 @@ class ViewModeController {
     /* 22 Nov: «الزيج الكبرى» only from المزيد, never as a clock layout — everyone (iPad too) starts on the simple clock,
        and once, an older saved «full» goes back to simple; after that, a choice made in المزيد is kept */
     try{ if(!localStorage.getItem('zijGrandMoved')){ localStorage.setItem('zijGrandMoved','1'); if(saved==='full') saved='simple'; } }catch(e){}
+    if (window.ZIJ_NATIVE_CFG) saved = 'simple';   // 9 Dec 2026: the iPhone app has the simple clock only (an older «full» choice there would leave no way back)
     this.apply(saved || 'simple');
   }
 }
