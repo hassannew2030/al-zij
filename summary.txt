@@ -1,0 +1,14 @@
+cur: 728 files, 38850777 bytes | prop: 728 files, 38850742 bytes
+per top folder cur/prop: (root):16/16, about:1/1, assets:1/1, audio:4/4, beta:119/119, data:244/244, en:5/5, fonts:35/35, i18n:3/3, icons:7/7, mawaqit:174/174, privacy:1/1, support:1/1, voice:112/112, zij:5/5
+removed by top folder: {}
+added in prop: 0 []
+in both but different size: 3 ['beta/home-designs.js', 'beta/index.html', 'index.html']
+tracked files outside the excluded folders that prop does NOT publish: 162 ['CNAME', 'al-zij-v2.html', 'beta1/home-designs.js', 'beta1/index.html', 'beta1/variants.js', 'beta1/version.json', 'beta1/voice.js', 'beta2/dial24.js', 'beta2/home-designs.js', 'beta2/index.html', 'beta2/variants.js', 'beta2/version.json', 'beta2/voice.js', 'data/my/raw/JHR01-2026.json', 'data/my/raw/JHR01-2027.json', 'data/my/raw/JHR02-2026.json', 'data/my/raw/JHR02-2027.json', 'data/my/raw/JHR03-2026.json', 'data/my/raw/JHR03-2027.json', 'data/my/raw/JHR04-2026.json', 'data/my/raw/JHR04-2027.json', 'data/my/raw/KDH01-2026.json', 'data/my/raw/KDH01-2027.json', 'data/my/raw/KDH02-2026.json', 'data/my/raw/KDH02-2027.json', 'data/my/raw/KDH03-2026.json', 'data/my/raw/KDH03-2027.json', 'data/my/raw/KDH04-2026.json', 'data/my/raw/KDH04-2027.json', 'data/my/raw/KDH05-2026.json', 'data/my/raw/KDH05-2027.json', 'data/my/raw/KDH06-2026.json', 'data/my/raw/KDH06-2027.json', 'data/my/raw/KDH07-2026.json', 'data/my/raw/KDH07-2027.json', 'data/my/raw/KTN01-2026.json', 'data/my/raw/KTN01-2027.json', 'data/my/raw/KTN02-2026.json', 'data/my/raw/KTN02-2027.json', 'data/my/raw/MLK01-2026.json', 'data/my/raw/MLK01-2027.json', 'data/my/raw/NGS01-2026.json', 'data/my/raw/NGS01-2027.json', 'data/my/raw/NGS02-2026.json', 'data/my/raw/NGS02-2027.json', 'data/my/raw/NGS03-2026.json', 'data/my/raw/NGS03-2027.json', 'data/my/raw/PHG01-2026.json', 'data/my/raw/PHG01-2027.json', 'data/my/raw/PHG02-2026.json', 'data/my/raw/PHG02-2027.json', 'data/my/raw/PHG03-2026.json', 'data/my/raw/PHG03-2027.json', 'data/my/raw/PHG04-2026.json', 'data/my/raw/PHG04-2027.json', 'data/my/raw/PHG05-2026.json', 'data/my/raw/PHG05-2027.json', 'data/my/raw/PHG06-2026.json', 'data/my/raw/PHG06-2027.json', 'data/my/raw/PHG07-2026.json']
+files of the excluded folders still in prop: 0 []
+removed files outside the excluded folders: 0 []
+NAME: 98 hits
+MODEL: 0 hits
+DISTRICT: 0 hits
+ACCOUNT: 0 hits
+PHONE: 0 hits
+distinct emails: 8
