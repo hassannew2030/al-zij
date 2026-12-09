@@ -3235,7 +3235,7 @@ html:not([data-lang="en"]) body:not(.zv-a):not(.zv-b):not(.zv-c) #hGreg::before{
       <div style="grid-column:1/-1;background:rgba(0,0,0,0.2);padding:12px;border-radius:6px;">
         <div style="color:var(--verdigris-light);font-family:'Amiri',serif;font-size:12px;text-align:center;margin-bottom:4px;">مواقيت الصلاة</div>
         <div id="dataPrayerCountdown" style="color:var(--brass-light);font-family:'Amiri',serif;font-size:13px;text-align:center;margin-bottom:8px;">—</div>
-        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;text-align:center;">
+        <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;text-align:center;overflow-wrap:anywhere;">
           <div id="boxFajr" style="border-radius:5px;padding:3px;transition:box-shadow 0.3s;"><div style="font-family:'Amiri',serif;font-size:11px;color:var(--ink-dim,#8a8570);">الفجر</div><div id="dataFajr" style="color:var(--brass-light);font-size:11.5px;margin-top:2px;">—</div></div>
           <div style="border-radius:5px;padding:3px;"><div style="font-family:'Amiri',serif;font-size:11px;color:var(--ink-dim,#8a8570);">الشروق</div><div id="dataSunrise" style="color:var(--brass-light);font-size:11.5px;margin-top:2px;">—</div></div>
           <div id="boxDhuhr" style="border-radius:5px;padding:3px;transition:box-shadow 0.3s;"><div style="font-family:'Amiri',serif;font-size:11px;color:var(--ink-dim,#8a8570);">الظهر</div><div id="dataDhuhr" style="color:var(--brass-light);font-size:11.5px;margin-top:2px;">—</div></div>
@@ -7524,7 +7524,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 (function(){
   const box=zq('mCalc');if(!box)return;
   const w=document.createElement('div');w.style.cssText='margin-top:12px;display:flex;flex-direction:column;gap:10px;font-size:15px';
-  const sel=(id,label,opts,val)=>'<label style="display:flex;justify-content:space-between;align-items:center;gap:10px">'+label+'<select id="'+id+'" class="al-sel">'+opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===val?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>';
+  const sel=(id,label,opts,val)=>'<label style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px">'+label+'<select id="'+id+'" class="al-sel" style="max-width:100%;min-width:0">'+opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===val?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>';
   w.innerHTML=sel('zAsrSel','مذهب العصر',[['','تلقائي حسب الطريقة'],['shafi','الجمهور (ظل = طول الجسم)'],['hanafi','الحنفي (ظل = ضعف طول الجسم)']],LS.get('zijAsr')||'')+
     sel('zHlSel','الصيف في البلاد الشمالية',[['angle','بنسبة الزاوية (مثل Aladhan)'],['seventh','سُبع الليل'],['middle','نصف الليل']],zijHighLatRule())+
     '<div style="font-size:13px;color:var(--h-dim);line-height:1.7">لا تُستخدم قاعدة الصيف إلا عندما لا يغيب الشفق (مثل شمال أوروبا وكندا في الصيف). إذا كان مسجدك يتبع قاعدة أخرى فاخترها، وستتبعها المطابقة اليومية أيضًا.</div>';
@@ -9279,6 +9279,20 @@ ${c.friAdhan?friAdBlk(k,c):''}${c.friIqama?friBlk(k,c.friIqama):''}
   let lw=0,lh=0;const fit=()=>{if(Math.abs(innerWidth-lw)>40||Math.abs(innerHeight-lh)>120){lw=innerWidth;lh=innerHeight;draw();}};
   fit();addEventListener('resize',fit);
   document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('zHid',document.hidden));
+}catch(e){}})();
+/* 9 Dec (full review): with Large, Larger or Largest text on a small phone, the six-prayer strips of some home layouts («الجملة»,
+   «أ», «ج») ran their names into each other in English («SunriseDhuhr», «Maghri»). In those strips only, the names keep to the
+   width of their cell; everything else still grows with the chosen size. */
+(function(){try{
+  const st=document.createElement('style');
+  st.textContent='html[data-zbig="1"] .prow .pc .pn{font-size:clamp(11px,3.6vw,17px)!important;letter-spacing:-.01em;white-space:nowrap}'+
+    'html[data-zbig="1"] .prow .pc .pt{font-size:clamp(13px,4.6vw,24px)!important;white-space:nowrap}'+
+    'html[data-zbig="1"] #zhd .six .nm{font-size:clamp(12px,3.95vw,19px)!important;letter-spacing:-.01em;white-space:nowrap}'+
+    'html[data-zbig="1"] #zhd .six .n{font-size:clamp(14px,5.1vw,26px)!important;white-space:nowrap}';
+  document.head.appendChild(st);
+  const mark=()=>{try{const k=(window.zijType&&zijType.get().size)||1;document.documentElement.dataset.zbig=k>=1.15?'1':'';}catch(e){}};
+  mark();setTimeout(mark,800);
+  const T=window.zijType;if(T&&T.set&&!T.__zbig){const o=T.set.bind(T);T.set=p=>{o(p);mark();};T.__zbig=1;}
 }catch(e){}})();
 </script>
 </body>
