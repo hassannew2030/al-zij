@@ -2,7 +2,7 @@
 """App Store Connect, with the API key: the notes for the App Review team and the Content Rights answer,
 then a read-only readiness check of version 1.0 (what is filled, what is missing). Nothing is submitted.
 
-Usage: store_review.py <notes file> <report folder>
+Usage: store_review.py <notes file> <report folder>   (also lists the latest builds and their processing state)
 Env:   KEY_ID, ISSUER, KEY_FILE, BUNDLE_ID (default com.alzijapp.app)
 """
 import json, os, sys, time
