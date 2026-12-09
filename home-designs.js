@@ -426,7 +426,7 @@
     var curve = 'M' + pts.join('L');
     // events within the window: rise, highest point, set (refined to the minute)
     var ev = [], hm = function (tt) { var m = ((Math.round(tt) % 1440) + 1440) % 1440, h = Math.floor(m / 60), mi = m % 60, h12 = h % 12 || 12;
-      return dg(h12) + ':' + dg(two(mi)) + (EN() ? (h < 12 ? ' am' : ' pm') : ''); };
+      return dg(h12) + ':' + dg(two(mi)) + (EN() ? (h < 12 ? ' AM' : ' PM') : ''); };
     for (i = 1; i < A.length; i++) {
       var a0 = A[i - 1][1], a1 = A[i][1], t0 = A[i - 1][0];
       if (a0 < 0 && a1 >= 0) ev.push({ k: 'rise', t: t0 + 5 * (-a0) / (a1 - a0) });
