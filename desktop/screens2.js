@@ -86,14 +86,14 @@ Z.screens.qibla = (()=>{
 
 /* ==================== the sky ==================== */
 Z.screens.sky = (()=>{
-  const el=$('scr-sky'); let built=false, tab=LS.get('zijClaudeSkyTab')||'moon', lastKey='', selNight=null;
+  const el=$('scr-sky'); let built=false, tab=LS.get('zijDeskSkyTab')||'moon', lastKey='', selNight=null;
   const TABS=[['moon',T('القمر','Moon')],['sun',T('الشمس','Sun')],['earth',T('الأرض والشمس والقمر','Earth, Sun & Moon')],['events',T('الأحداث','Events')],['full',T('المرصد الكامل','Full observatory')]];
   function build(){
     el.innerHTML=`<div class="row" style="margin-bottom:16px"><div class="seg" role="tablist">${TABS.map(([k,n])=>`<button type="button" role="tab" data-tab="${k}">${n}</button>`).join('')}</div></div><div id="skyBody"></div><div id="skyFull" hidden></div>`;
     el.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
     built=true;
   }
-  function setTab(t){ tab=t; LS.set('zijClaudeSkyTab',t); lastKey=''; el.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
+  function setTab(t){ tab=t; LS.set('zijDeskSkyTab',t); lastKey=''; el.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
     $('skyFull').hidden=t!=='full'; $('skyBody').hidden=t==='full';
     if(t==='full'){ const h=$('skyFull'); if(!h.firstChild) h.innerHTML=`<p class="muted" style="margin:0 0 10px">${T('المرصد التفصيلي كما هو في الزيج: الكسوف والخسوف، وترقّب الهلال، والمد والجزر، والأشعة فوق البنفسجية، والمدارات، وصور القمر الحقيقية، وإضافة الأحداث للتقويم.','The detailed observatory as it is in Al-Zij: eclipses, crescent watch, tides, UV, orbits, real Moon photos, and adding events to your calendar.')}</p>`; legacyFrame(h,'legacy-sky','sky.html'); }
     draw(); }
@@ -241,7 +241,7 @@ Z.screens.more = (()=>{
       $('hM').onclick=()=>{ hijriCal.adjust(-1); settingsChanged(); render(); }; $('hP').onclick=()=>{ hijriCal.adjust(1); settingsChanged(); render(); };
     }
     else if(sec==='view'){
-      const fs=+LS.get('zijClaudeFs')||1, font=LS.get('zijClaudeFont')||'';
+      const fs=+LS.get('zijDeskFs')||1, font=LS.get('zijDeskFont')||'';
       const FONTS=[['',T('بليكس (الأصل)','Plex (default)')],["'ZMarkazi','ZInter',serif",T('مركزي','Markazi')],["'ZNaskh','ZInter',serif",T('نوتو نسخ','Noto Naskh')],["'ZAmiri','ZInter',serif",T('الأميري','Amiri')]];
       B.innerHTML=card(T('العرض والخط','Display & type'),
         field(T('اللغة','Language'),`<div class="seg"><button data-lang="ar" aria-pressed="${!EN()}">العربية</button><button data-lang="en" aria-pressed="${EN()}">English</button></div>`)+
@@ -255,8 +255,8 @@ Z.screens.more = (()=>{
       B.querySelectorAll('[data-dig]').forEach(b=>b.onclick=()=>{ LS.set('zijDigits',b.dataset.dig); settingsChanged(); render(); });
       B.querySelectorAll('[data-h24]').forEach(b=>b.onclick=()=>{ LS.set('zijClk24',b.dataset.h24); settingsChanged(); render(); });
       B.querySelectorAll('[data-d24]').forEach(b=>b.onclick=()=>{ LS.set('zijDial24',b.dataset.d24); settingsChanged(); render(); });
-      B.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{ LS.set('zijClaudeFs',b.dataset.fs); document.documentElement.style.setProperty('--fs',b.dataset.fs); Z.emit('resize'); render(); });
-      $('vFont').onchange=e=>{ if(e.target.value){ LS.set('zijClaudeFont',e.target.value); document.documentElement.style.setProperty('--f-ui',e.target.value); } else { LS.del('zijClaudeFont'); document.documentElement.style.removeProperty('--f-ui'); } };
+      B.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{ LS.set('zijDeskFs',b.dataset.fs); document.documentElement.style.setProperty('--fs',b.dataset.fs); Z.emit('resize'); render(); });
+      $('vFont').onchange=e=>{ if(e.target.value){ LS.set('zijDeskFont',e.target.value); document.documentElement.style.setProperty('--f-ui',e.target.value); } else { LS.del('zijDeskFont'); document.documentElement.style.removeProperty('--f-ui'); } };
       $('vCalm').onchange=e=>{ LS.set('zijCalm',e.target.checked?'1':'0'); document.body.classList.toggle('calm',e.target.checked); };
     }
     else if(sec==='guide'){

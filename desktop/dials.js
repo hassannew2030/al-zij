@@ -319,9 +319,9 @@ const GrandZij = (()=>{
     ['corners','#9ab0d8',['المؤشرات الأربعة','Four complications'],['معادلة الزمن، ونور القمر، ويوم الأسبوع، والتوربيون (المسه ليكبر).','Equation of time, moonlight, weekday, the tourbillon (tap to enlarge).']],
   ];
   let svg=null, host=null, lastKey='', vis={}, zoom={s:1,x:0,y:0}, drag=null;
-  try{ vis=JSON.parse(LS.get('zijClaudeLayers')||'{}'); }catch(e){ vis={}; }
+  try{ vis=JSON.parse(LS.get('zijDeskLayers')||'{}'); }catch(e){ vis={}; }
   const on=k=>vis[k]!==false;
-  const hide=()=>LS.get('zijClaudeTrueSky')==='1';    // «حقيقة السماء»: what is under the horizon is shown faint
+  const hide=()=>LS.get('zijDeskTrueSky')==='1';    // «حقيقة السماء»: what is under the horizon is shown faint
   function mount(h){
     host=h;
     host.innerHTML=`<svg class="svgd" viewBox="0 0 1200 1200" role="img" tabindex="0"><defs>${SVG_DEFS}
@@ -357,7 +357,7 @@ const GrandZij = (()=>{
     else { cx=zoom.x+600/old; cy=zoom.y+600/old; }
     const w=1200/zoom.s; zoom.x=cx-(cx-zoom.x)*old/zoom.s; zoom.y=cy-(cy-zoom.y)*old/zoom.s; if(zoom.s===1){ zoom.x=0; zoom.y=0; } applyZoom(); }
   function zoomReset(){ zoom={s:1,x:0,y:0}; applyZoom(); }
-  function setLayer(k,v){ vis[k]=v; LS.set('zijClaudeLayers',JSON.stringify(vis)); lastKey=''; }
+  function setLayer(k,v){ vis[k]=v; LS.set('zijDeskLayers',JSON.stringify(vis)); lastKey=''; }
   function highlight(k){ if(!svg) return; svg.classList.toggle('ring-dim',!!k); svg.querySelectorAll('.layer').forEach(g=>g.classList.toggle('hot',g.dataset.l===k)); }
 
   function draw(now){

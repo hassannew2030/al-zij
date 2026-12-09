@@ -34,7 +34,7 @@ function heroTexts(D){
 
 /* ==================== the clock ==================== */
 Z.screens.clock = (()=>{
-  const el=$('scr-clock'); let built=false, view=LS.get('zijClaudeView')==='grand'?'grand':'simple', dial=null, lastSec=-1;
+  const el=$('scr-clock'); let built=false, view=LS.get('zijDeskView')==='grand'?'grand':'simple', dial=null, lastSec=-1;
   function build(){
     el.innerHTML=`<div class="clockgrid">
   <div class="nowcol">
@@ -79,15 +79,15 @@ Z.screens.clock = (()=>{
   function buildLegend(){
     const L=$('cLegend');
     L.innerHTML=`<h3>${T('حلقات الزيج الكبرى','The Grand Zij rings')}</h3>`+GrandZij.LAYERS.map(([k,col,n,d])=>`<label data-l="${k}" title="${esc(L2(d))}"><input type="checkbox" data-k="${k}" ${GrandZij.isOn(k)?'checked':''}><span>${esc(L2(n))}</span><i style="background:${col}"></i></label>`).join('')+
-      `<label><input type="checkbox" id="cTrueSky" ${LS.get('zijClaudeTrueSky')==='1'?'checked':''}><span>${T('حقيقة السماء: ما تحت الأفق باهت','True sky: dim what is below the horizon')}</span><i style="background:#3a4570"></i></label>`+
+      `<label><input type="checkbox" id="cTrueSky" ${LS.get('zijDeskTrueSky')==='1'?'checked':''}><span>${T('حقيقة السماء: ما تحت الأفق باهت','True sky: dim what is below the horizon')}</span><i style="background:#3a4570"></i></label>`+
       `<p>${T('مرّر المؤشر على أي حلقة لتعرف ما فيها. كبّر بـ Ctrl + عجلة الفأرة أو الأزرار، واسحب لتتحرك.','Hover any ring to read it. Zoom with Ctrl + wheel or the buttons, then drag to move.')}</p>`;
     L.querySelectorAll('[data-k]').forEach(c=>c.addEventListener('change',()=>{ GrandZij.setLayer(c.dataset.k,c.checked); tick(); }));
-    $('cTrueSky').addEventListener('change',e=>{ LS.set('zijClaudeTrueSky',e.target.checked?'1':'0'); GrandZij.reset(); tick(); });
+    $('cTrueSky').addEventListener('change',e=>{ LS.set('zijDeskTrueSky',e.target.checked?'1':'0'); GrandZij.reset(); tick(); });
     L.querySelectorAll('label[data-l]').forEach(l=>{ l.addEventListener('mouseenter',()=>GrandZij.highlight(l.dataset.l)); l.addEventListener('mouseleave',()=>GrandZij.highlight(null));
       l.addEventListener('focusin',()=>GrandZij.highlight(l.dataset.l)); l.addEventListener('focusout',()=>GrandZij.highlight(null)); });
   }
   function setView(v,first){
-    view=v; LS.set('zijClaudeView',v); dial=v==='grand'?GrandZij:SimpleDial;
+    view=v; LS.set('zijDeskView',v); dial=v==='grand'?GrandZij:SimpleDial;
     const host=$('cDial'); host.classList.toggle('grand',v==='grand'); dial.mount(host); dial.reset(); lastSec=-1;
     paintToggles(); if(!first) tick();
   }

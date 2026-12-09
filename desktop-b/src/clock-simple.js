@@ -1,4 +1,4 @@
-/* ===== fable · the simple clock «الساعة البسيطة» — drawn from zero =====
+/* ===== desktop-b · the simple clock «الساعة البسيطة» — drawn from zero =====
    One instrument, read from the centre outwards:
      the face (minute track, horizon with the Sun at its real height, three hands)
      → the hour numerals (12 or 24, key zijDial24 as in beta)

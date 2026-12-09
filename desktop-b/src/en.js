@@ -1,4 +1,4 @@
-/* fable · English for the words that are new in this design. Beta's dictionary wins wherever it already has the phrase (R6). */
+/* desktop-b · English for the words that are new in this design. Beta's dictionary wins wherever it already has the phrase (R6). */
 window.ZIJ_EN = Object.assign({
 "تخطَّ إلى المحتوى": "Skip to content",
 "بحث": "Search",
