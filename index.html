@@ -9236,5 +9236,36 @@ ${c.friAdhan?friAdBlk(k,c):''}${c.friIqama?friBlk(k,c.friIqama):''}
 })();
 </script>
 <script src="home-designs.js?v=1796382669" defer></script>
+
+<script>
+/* 9 Dec 2026 (Hassan: «الخلفية التي اتفقنا عليها أن يكون فيها نجوم ومحاكاة لخلفية ليلية»; #78: «خلفية نجوم الليل — حركة قصيرة تتكرر،
+   بشرط خفة المعالج وتوقفها عند الإخفاء»): a quiet night sky behind every screen. One canvas drawn once (redrawn only when the screen
+   size changes) with the stars thicker near the top and fading toward the horizon, and a second thin layer of a few brighter stars
+   that twinkle with one CSS opacity loop — no script runs per frame. It stops when the app is hidden and for «reduce motion». */
+(function(){try{
+  const st=document.createElement('style');
+  st.textContent='html{background:var(--h-bg,#0a0c12)!important}html body{background:transparent!important}#zStars,#zStarsT{position:fixed;inset:0;z-index:-1;pointer-events:none}#zStarsT{animation:zTw 5s ease-in-out infinite alternate}'+
+    '@keyframes zTw{0%{opacity:.25}55%{opacity:.9}100%{opacity:.45}}html.zHid #zStarsT{animation-play-state:paused}'+
+    '@media (prefers-reduced-motion:reduce){#zStarsT{animation:none;opacity:.6}}';
+  document.head.appendChild(st);
+  const mk=id=>{const c=document.createElement('canvas');c.id=id;c.setAttribute('aria-hidden','true');document.body.prepend(c);return c;};
+  const A=mk('zStars'),T=mk('zStarsT');
+  let seed=20261209;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
+  function draw(){const w=innerWidth,h=innerHeight,r=Math.min(devicePixelRatio||1,2);
+    [A,T].forEach(c=>{c.width=Math.round(w*r);c.height=Math.round(h*r);c.style.width=w+'px';c.style.height=h+'px';});
+    const a=A.getContext('2d'),t=T.getContext('2d');a.setTransform(r,0,0,r,0,0);t.setTransform(r,0,0,r,0,0);a.clearRect(0,0,w,h);t.clearRect(0,0,w,h);
+    // a faint deep-blue glow high in the sky, then the stars
+    const g=a.createRadialGradient(w*.5,-h*.1,0,w*.5,-h*.1,h*.9);g.addColorStop(0,'rgba(40,58,110,.22)');g.addColorStop(1,'rgba(10,12,18,0)');a.fillStyle=g;a.fillRect(0,0,w,h);
+    seed=20261209;const n=Math.round(w*h/2600);
+    for(let i=0;i<n;i++){const x=rnd()*w,y=Math.pow(rnd(),1.6)*h,z=rnd(),fade=1-y/h*.75,rad=.35+z*z*1.05,al=(.18+z*.55)*fade;
+      a.beginPath();a.arc(x,y,rad,0,7);a.fillStyle=(z>.92?'rgba(255,236,200,':'rgba(220,228,255,')+al.toFixed(3)+')';a.fill();}
+    for(let i=0;i<Math.round(n/9);i++){const x=rnd()*w,y=Math.pow(rnd(),1.4)*h*.85,rad=.8+rnd()*.9,fade=1-y/h*.6;
+      const gr=t.createRadialGradient(x,y,0,x,y,rad*3.2);gr.addColorStop(0,'rgba(255,248,230,'+(.85*fade).toFixed(2)+')');gr.addColorStop(1,'rgba(255,248,230,0)');
+      t.fillStyle=gr;t.beginPath();t.arc(x,y,rad*3.2,0,7);t.fill();}}
+  let lw=0,lh=0;const fit=()=>{if(Math.abs(innerWidth-lw)>40||Math.abs(innerHeight-lh)>120){lw=innerWidth;lh=innerHeight;draw();}};
+  fit();addEventListener('resize',fit);
+  document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('zHid',document.hidden));
+}catch(e){}})();
+</script>
 </body>
 </html>
