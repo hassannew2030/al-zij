@@ -8,3 +8,9 @@ exclude:
   - tools
   - tests
   - design
+  - beta1
+  - beta2
+  - desktop
+  - desktop-b
+  - al-zij-v2.html
+  - data/my/raw
