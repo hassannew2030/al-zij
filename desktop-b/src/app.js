@@ -185,7 +185,7 @@
     if (location.protocol!=='https:') return;
     let last=0;
     async function check(){ if (Date.now()-last<60e3||!navigator.onLine) return; last=Date.now();
-      try{ const r=await fetch('fable/version.json?t='+Date.now(),{cache:'no-store'}); if (!r.ok) return; const v=await r.json(); if (!v.build||v.build===window.FABLE_BUILD) return;
+      try{ const r=await fetch('desktop-b/version.json?t='+Date.now(),{cache:'no-store'}); if (!r.ok) return; const v=await r.json(); if (!v.build||v.build===window.FABLE_BUILD) return;
         let tried={}; try{ tried=JSON.parse(sessionStorage.getItem('fableReloadTry')||'{}'); }catch(e){}
         if (tried.b===v.build&&Date.now()-tried.at<10*60e3) return;
         if (q('dialog[open]')||(body.dataset.scr==='qibla'&&document.visibilityState==='visible')) { last=0; return; }
@@ -195,7 +195,7 @@
     document.addEventListener('visibilitychange',()=>{ if (document.visibilityState==='visible') check(); });
     setInterval(()=>{ if (document.visibilityState==='visible') check(); },5*60e3); setTimeout(check,8000);
     if ('serviceWorker' in navigator&&window.caches){
-      const warm=async()=>{ try{ if (!navigator.serviceWorker.controller) return; for (const u of ['fable/index.html','beta/voice.js','data/uq/index.json']){ if (!(await caches.match(new URL(u,document.baseURI).href))) await fetch(u).catch(()=>{}); } }catch(e){} };
+      const warm=async()=>{ try{ if (!navigator.serviceWorker.controller) return; for (const u of ['desktop-b/index.html','beta/voice.js','data/uq/index.json']){ if (!(await caches.match(new URL(u,document.baseURI).href))) await fetch(u).catch(()=>{}); } }catch(e){} };
       navigator.serviceWorker.ready.then(()=>setTimeout(warm,3000)).catch(()=>{}); navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(warm,1500));
     }
   })();

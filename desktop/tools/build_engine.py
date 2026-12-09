@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Rebuild claude/engine.js and claude/legacy/*.html from beta/index.html.
+"""Rebuild desktop/engine.js and desktop/legacy/*.html from beta/index.html.
 
 Everything copied here is beta's own code and data, byte for byte (the math is never rewritten):
   engine.js     AstroMath · Ephemeris · HijriCalendar · zijUQ (official Umm al-Qura tables) · methods · Observer · StarField
                 TrueSkyEngine · MANSION_NAMES · CALC_NAMES/NOTES · ZIJ_CITIES · ZIJ_COAST · kaabaToday
   legacy/*.html the Qibla and Sky instruments, used only behind «الأداة التفصيلية» buttons
-Run from the repository root:  python3 claude/tools/build_engine.py
+Run from the repository root:  python3 desktop/tools/build_engine.py
 """
 import hashlib, json, re, sys, os
 
@@ -38,14 +38,14 @@ parts = [
     ('Adhan offsets storage', between("const AL_OFFSET_KEY = 'zijAdhanOffsets';", 'function alApplyOffsetFromLog(){')),
 ]
 build = one(r'window\.ZIJ_BUILD="(\d+)"')
-out = ['/* Al-Zij engine — copied verbatim from beta/index.html (build %s) by claude/tools/build_engine.py.\n'
+out = ['/* Al-Zij engine — copied verbatim from beta/index.html (build %s) by desktop/tools/build_engine.py.\n'
        '   Do not edit by hand: change beta, then run the script again. */\n' % build]
 for name, code in parts:
     out.append('\n/* ===== %s · sha256 %s ===== */\n' % (name, hashlib.sha256(code.encode()).hexdigest()[:12]))
     out.append(code)
-open('claude/engine.js', 'w', encoding='utf-8').write(''.join(out))
+open('desktop/engine.js', 'w', encoding='utf-8').write(''.join(out))
 
 for mid, fn in (('modQiblaSrc', 'qibla.html'), ('modSkySrc', 'sky.html')):
     raw = one(r'<script type="application/json" id="%s">(.*?)</script>' % mid)
-    open(os.path.join('claude/legacy', fn), 'w', encoding='utf-8').write(json.loads(raw))
+    open(os.path.join('desktop/legacy', fn), 'w', encoding='utf-8').write(json.loads(raw))
 print('engine.js from beta build', build, '·', sum(len(c) for _, c in parts), 'chars')

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Build fable/index.html.
+"""Build desktop-b/index.html.
 
-Run from the repository root:   python3 fable/tools/build.py
+Run from the repository root:   python3 desktop-b/tools/build.py
 
 The page is assembled from
-  * fable/src/*            — the new design (markup, CSS, both clocks, shell logic), written from zero;
+  * desktop-b/src/*            — the new design (markup, CSS, both clocks, shell logic), written from zero;
   * beta/index.html @ 5d74e8f — the engine and the feature logic, copied as byte-for-byte line blocks.
 Every copied block is wrapped in a BEGIN/END marker that names its source line range.
-fable/tools/verify.py re-reads the built page and proves each block equals the source lines.
+desktop-b/tools/verify.py re-reads the built page and proves each block equals the source lines.
 """
 import re, subprocess, sys, json, time, pathlib
 
@@ -90,6 +90,6 @@ out.append('<script src="beta/voice.js" defer></script>\n')
 out.append(f'<script id="fableJs">\n{read("util.js")}\n{read("clock-simple.js")}\n{read("clock-grand.js")}\n{read("app.js")}\n</script>\n</body>\n</html>\n')
 
 html = ''.join(out)
-(ROOT / 'fable' / 'index.html').write_text(html, encoding='utf-8')
+(ROOT / 'desktop-b' / 'index.html').write_text(html, encoding='utf-8')
 (ROOT / 'fable' / 'version.json').write_text(json.dumps({'build': build}) + '\n', encoding='utf-8')
-print('fable/index.html', len(html.encode('utf-8')), 'bytes, build', build)
+print('desktop-b/index.html', len(html.encode('utf-8')), 'bytes, build', build)
