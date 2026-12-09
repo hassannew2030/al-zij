@@ -193,7 +193,8 @@
       .then(function () { busy = false; paint(); if (again) { again = false; return resync('queued'); } });
   }
 
-  /* ---------- 2 · the alerts card: status line + the permission button (only here) ---------- */
+  /* ---------- 2 · the alerts card: status line + the permission button (only here) ----------
+     9 Dec 2026: the button before Apple's window says «متابعة» / Continue, never «اسمح» / Allow (App Review 5.1.1(iv)) */
   var AR = '٠١٢٣٤٥٦٧٨٩';
   function num(n) { return (LANG() === 'en' || LS.get('zijDigits') === 'en') ? String(n) : String(n).replace(/\d/g, function (d) { return AR[d]; }); }
   function dayWord(n) { return LANG() === 'en' ? (n === 1 ? '1 day' : n + ' days') : (n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : num(n) + (n <= 10 ? ' أيام' : ' يومًا')); }
@@ -205,8 +206,8 @@
         '<button type="button" data-nat="settings">' + T('افتح الإعدادات ← الإشعارات ← الزّيج', 'Open Settings → Notifications → Al-Zij') + '</button>';
     }
     if (perm !== 'granted') {
-      return '<div>' + T('ليصلك الأذان والجوال مقفول أو الزّيج مغلق، اسمح للزّيج بالتنبيه مرة واحدة.', 'To get the adhan with the phone locked or Al-Zij closed, allow Al-Zij to notify you once.') + '</div>' +
-        '<button type="button" data-nat="ask">' + T('🔔 اسمح بتنبيه الأذان', '🔔 Allow adhan alerts') + '</button>';
+      return '<div>' + T('ليصلك الأذان والجوال مقفول أو الزّيج مغلق، يسألك الجوال مرة واحدة عن الإشعارات.', 'To get the adhan with the phone locked or Al-Zij closed, your phone asks you once about notifications.') + '</div>' +
+        '<button type="button" data-nat="ask">' + T('🔔 متابعة', '🔔 Continue') + '</button>';
     }
     var p = lastPlan;
     if (!p || !p.alerts) return '<div>' + T('✅ التنبيه والجوال مقفول مسموح.', '✅ Alerts with the phone locked are allowed.') + '</div>';

@@ -24,6 +24,8 @@ set_key ITSAppUsesNonExemptEncryption bool false
 # (25 Nov: «ولا يُرسل إلى أحد» removed — the district name now comes from Apple Maps, and the Aladhan check still waits for the owner's decision)
 set_key NSLocationWhenInUseUsageDescription string "يستعمل الزّيج موقعك على جوالك لحساب مواقيت الصلاة واتجاه القبلة، ولمعرفة اسم مدينتك وحيّك من خرائط آبل. — Al-Zij uses your location on your phone to compute prayer times and the Qibla direction, and to name your city and district with Apple Maps."
 set_key NSMotionUsageDescription string "بوصلة القبلة تستعمل حساسات الحركة في جوالك. — The Qibla compass uses your phone's motion sensors."
+# «حفظ الصورة» in the share sheet (today's times or the month, shared as an image) adds the picture to Photos, which needs this text (9 Dec 2026)
+set_key NSPhotoLibraryAddUsageDescription string "يحفظ الزّيج صورة المواقيت في صورك حين تختار «حفظ الصورة». — Al-Zij saves the prayer-times image to your Photos when you choose “Save Image”."
 # portrait only, like the web app's manifest
 $PB -c "Delete :UISupportedInterfaceOrientations" "$PLIST" >/dev/null 2>&1 || true
 $PB -c "Add :UISupportedInterfaceOrientations array" "$PLIST"
