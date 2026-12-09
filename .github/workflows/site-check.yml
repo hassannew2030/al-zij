@@ -1,0 +1,48 @@
+name: site-check
+# Builds the site twice with the same builder GitHub Pages uses (main as it is, and main with the
+# proposed _config.yml), compares what each would publish, scans what stays published, and stores
+# the report on the branch pending/site-report. Lives only on pending/site-check.
+on:
+  push:
+    branches: [pending/site-check]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: cur
+      - uses: actions/checkout@v4
+        with:
+          ref: pending/site-exclude
+          path: prop
+      - uses: actions/checkout@v4
+        with:
+          path: tool
+      - name: Build main as it is
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./cur
+          destination: ./site-cur
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build main with the proposed _config.yml
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./prop
+          destination: ./site-prop
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Report
+        run: python3 tool/report.py
+      - name: Store the report on pending/site-report
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd report
+          git init -q
+          git checkout -q -b pending/site-report
+          git add -A
+          git -c user.name=site-check -c user.email=site-check commit -qm "Site check report (run ${{ github.run_id }})"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" HEAD:refs/heads/pending/site-report
