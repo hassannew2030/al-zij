@@ -219,7 +219,7 @@ test('Friday: when the user turns the Friday iqamah on, it uses its own minutes 
   assert.equal(iq.sound, 'zij-bell.wav');
 });
 
-/* ---- Fable review, 10 Nov ---- */
+/* ---- review, 10 Nov ---- */
 test('two alerts at the same minute (iqamah of one prayer = before-adhan of the next) are both kept, before-adhan first', () => {
   const days = [{ y: 2026, m: 11, d: 11, off: 180, times: { fajr: 300, dhuhr: 720, asr: 900, maghrib: 960, isha: 1050 } }];
   const s = settings(s => { s.p.asr.iqama.on = true; s.p.asr.iqama.min = 30; s.p.maghrib.pre.on = true; s.p.maghrib.pre.min = 30; });

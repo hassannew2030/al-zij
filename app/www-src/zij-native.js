@@ -85,7 +85,7 @@
     var tz0 = observer.tzAt ? observer.tzAt(new Date(now)) : observer.tz;
     var l0 = new Date(now + tz0 * 3600000);
     // from YESTERDAY: yesterday's Isha / its iqamah can fall after midnight (high latitudes in summer, late iqamah) and must
-    // still be scheduled when the plan is made at 00:05 (Fable review, 10 Nov); the planner drops everything already past
+    // still be scheduled when the plan is made at 00:05 (review, 10 Nov); the planner drops everything already past
     for (var i = -1; i < (count || 14); i++) {
       var y = l0.getUTCFullYear(), m = l0.getUTCMonth(), d = l0.getUTCDate() + i;
       var guess = Date.UTC(y, m, d, 12) - tz0 * 3600000;                         // local noon that day …
@@ -169,7 +169,7 @@
         var want = perm === 'granted' ? plan.notifications : [];
         var wanted = {}; want.forEach(function (n) { wanted[n.id] = 1; });
         // 1 · schedule FIRST: the same ids replace the old ones in place, so if anything fails the phone keeps the old alerts
-        //     instead of being left with none (Fable review, 10 Nov). 2 · then drop the ids that are no longer in the plan.
+        //     instead of being left with none (review, 10 Nov). 2 · then drop the ids that are no longer in the plan.
         // 3 · check the count iOS really holds; on a mismatch try once more.
         var attempt = function (left) {
           var sched = want.length ? LN.schedule({ notifications: want.map(toNative) }) : Promise.resolve();

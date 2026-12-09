@@ -142,7 +142,7 @@ async function open({ zone, loc, method, lang, at, refused }) {
   });
   check(r.n === 64 && r.adhans >= 40 && r.days >= 8, `all three alerts on: ${r.adhans} adhans over ${r.days} days + ${r.extra} before/iqamah alerts (${r.n} total)`);
   check(/قبل الأذان والإقامة/.test(r.status || ''), 'status line with all three: ' + (r.status || '').trim());
-  // Time Sensitive for every prayer alert, an ordinary level for the reminder (#71, Fable review)
+  // Time Sensitive for every prayer alert, an ordinary level for the reminder (#71, review)
   r = await p.evaluate(() => {
     const L = __nat.scheduled;
     return { ts: L.filter(n => n.extra.kind !== 'reminder').every(n => n.interruptionLevel === 'timeSensitive'),

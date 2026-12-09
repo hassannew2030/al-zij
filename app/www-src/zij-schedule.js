@@ -135,7 +135,7 @@
 
   // about a day before the last saved alert, moved out of the night (21:00–09:00 local → 20:00 the evening before).
   // `avoid` = the alert times: "a day before the last adhan" lands on the same prayer the day before (± a minute), so the
-  // reminder would ring together with an adhan — it is moved 30 min away from any alert (Fable review, 10 Nov).
+  // reminder would ring together with an adhan — it is moved 30 min away from any alert (review, 10 Nov).
   function reminderTime(now, lastAt, offMin, avoid) {
     if (lastAt == null || lastAt - now < 2 * HOUR) return null;     // window too short to matter: the next open reschedules anyway
     var r = lastAt - DAY;

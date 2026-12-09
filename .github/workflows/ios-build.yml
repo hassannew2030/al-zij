@@ -147,7 +147,7 @@ jobs:
   testflight:
     name: Sign and upload to TestFlight
     needs: test
-    # also from a push to ios-app whose commit message contains [testflight] (tags cannot be pushed from Claude's sessions)
+    # also from a push to ios-app whose commit message contains [testflight] (tags cannot be pushed from the build sessions)
     if: ${{ (github.event_name == 'workflow_dispatch' && inputs.testflight) || startsWith(github.ref, 'refs/tags/ios-v') || (github.event_name == 'push' && github.ref == 'refs/heads/ios-app' && contains(github.event.head_commit.message, '[testflight]')) }}
     runs-on: macos-26
     defaults: { run: { working-directory: app } }
