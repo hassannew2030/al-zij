@@ -6686,7 +6686,7 @@ function welcome(){
 if(!welcome())refreshLocation(false);
 // 8 Dec: «what does Al-Zij mean?» opens in the app's language (full address: inside the iPhone app the page is not served from alzijapp.com)
 try{if(window.ZIJ_LANG==='en'){const a=zq('mZijLink');if(a){a.href='https://alzijapp.com/en/zij/';a.setAttribute('data-notr','');a.textContent='📜 What does “Al-Zij” mean?';}}}catch(e){}
-/* 9 Dec (store build ب٤, and Hassan the same day: «لماذا صفحة الخصوصية تحولني على الإنترنت»): in the app, the site's own pages that
+/* 9 Dec (store build ب٤; the privacy page used to leave the app for the browser): in the app, the site's own pages that
    the store build carries — «ما الزيج؟», the privacy page and the support page — open from the app itself (offline too), not in Safari.
    An older build without them keeps the site link (Safari). Judged by the file itself, not r.ok (Capacitor's file answers). */
 try{const LOCAL=/^https:\/\/alzijapp\.com\/((?:en\/)?zij\/(?:[a-z-]+\/)?|privacy\/|support\/)(#.*)?$/;let noLocal=false;
@@ -9252,8 +9252,7 @@ ${c.friAdhan?friAdBlk(k,c):''}${c.friIqama?friBlk(k,c.friIqama):''}
 <script src="home-designs.js?v=1796822700" defer></script>
 
 <script>
-/* 9 Dec 2026 (Hassan: «الخلفية التي اتفقنا عليها أن يكون فيها نجوم ومحاكاة لخلفية ليلية»; #78: «خلفية نجوم الليل — حركة قصيرة تتكرر،
-   بشرط خفة المعالج وتوقفها عند الإخفاء»): a quiet night sky behind every screen. One canvas drawn once (redrawn only when the screen
+/* 9 Dec 2026 (#78, the night-sky background: a short repeating motion, light on the processor, stopped when hidden): a quiet night sky behind every screen. One canvas drawn once (redrawn only when the screen
    size changes) with the stars thicker near the top and fading toward the horizon, and a second thin layer of a few brighter stars
    that twinkle with one CSS opacity loop — no script runs per frame. It stops when the app is hidden and for «reduce motion». */
 (function(){try{
