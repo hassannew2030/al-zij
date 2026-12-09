@@ -3953,7 +3953,9 @@ class Observer {
                    noon, est, polar, method:this.activeMethod(), official: zijUQ.city() }; }
         if (window.zijUQ && window.UQSky && k===1 && !polar && Math.abs(this.tzAt(d)-3)<1e-9){
           const ld = new Date(d.getTime()+3*3600000), yy = ld.getUTCFullYear();
-          if (zijUQ.years().indexOf(yy) < 0){   // outside the bundled official years only; inside them nothing changes
+          {   // 9 Dec (items 2-1 and 2-3): whenever the official table is not at hand — inside 2026–2030 too (a city not loaded yet, a point
+              // farther than 40 km from every official city, the site offline) — the sky equation (99.7 % of official times), not the old engine (95.1 %).
+              // The witness in the report (zijUqCheck hides the table) therefore becomes the equation as well.
             const c = zijUQ.near(this.lat, this.lon), U = UQSky.times(yy, ld.getUTCMonth()+1, ld.getUTCDate(), c ? c.lat : this.lat, c ? c.lon : this.lon, !!(hDate && hDate.month===9));
             const o = key => (_off[key]||0)/60;
             return { fajr: up(U.fajr+o('fajr')), sunrise: U.sunrise, dhuhr: up(U.dhuhr+o('dhuhr')), asr: up(U.asr+o('asr')), maghrib: up(U.maghrib+o('maghrib')), isha: up(U.isha+o('isha')),
