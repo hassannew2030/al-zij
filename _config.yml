@@ -1,6 +1,9 @@
 # The site is everything in this repository except these folders,
 # which stay in the repository and are not published on the site.
+# CNAME is listed because a custom exclude list replaces the builder's own,
+# which keeps CNAME out of the published files.
 exclude:
+  - CNAME
   - docs
   - tools
   - tests
