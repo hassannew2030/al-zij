@@ -49,7 +49,7 @@ COPY.forEach(copy);
 // «ما الزيج؟» pages (store build review ب٤, 9 Dec 2026): a copy inside the app, so they open in the app, offline too.
 // Links between them become relative files (…/index.html), «/» goes back to the app's own page, and the site's other pages
 // (/about/, /mawaqit/ …) keep their alzijapp.com address (they open in Safari, as before).
-const ZIJ_DIRS = ['zij', 'en/zij'];
+const ZIJ_DIRS = ['zij', 'en/zij', 'privacy', 'support'];   // privacy and support too (9 Dec: «لماذا صفحة الخصوصية تحولني على الإنترنت»)
 function zijCopy(rel) {
   const from = path.join(ROOT, rel), to = path.join(OUT, rel);
   if (fs.statSync(from).isDirectory()) { for (const f of fs.readdirSync(from)) zijCopy(path.join(rel, f)); return; }
