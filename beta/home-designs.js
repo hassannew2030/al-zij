@@ -146,6 +146,10 @@
     '#zhd.f .six{display:grid;grid-template-columns:repeat(6,1fr);margin-top:6px;text-align:center;border-top:1px solid var(--k-line);padding-top:10px}',
     '#zhd.f .six .c{padding:4px 0 6px;color:var(--k-ink);border-bottom:3px solid transparent}',
     '#zhd.f .six .c .nm{display:block;white-space:nowrap}',
+    /* 9 Dec: «الموافق» opens the Gregorian line (it was left at the end of the Hijri line), and the date itself never breaks */
+    '#zhd.f .day .nw{white-space:nowrap}',
+    /* 9 Dec: the Sun's place at each prayer above its name — the same icons as the prayer list and the other homes */
+    '#zhd.f .six .c .pri{display:block;width:22px;height:22px;margin:0 auto 3px}',
     '#zhd.f .six .c.past{color:var(--k-past)}',
     '#zhd.f .six .c.foc{color:var(--k-gold);font-weight:700;border-bottom-color:var(--k-brass)}',
     '@media (max-width:380px){#zhd.f .six .c{font-size:17px}#zhd .s3{font-size:68px}#zhd .sc{font-size:26px}}',
@@ -191,7 +195,7 @@
     },
     f: function () {
       return topHtml() +
-        '<div class="day"><div class="s2 b wdl">' + T('اليوم ', '') + '<span class="wd" data-k="wd"></span></div><div class="s1"><span data-k="hj"></span>' + T('، الموافق', ',') + '</div><div class="gr s1" data-k="gr"></div></div>' +
+        '<div class="day"><div class="s2 b wdl">' + T('اليوم ', '') + '<span class="wd" data-k="wd"></span></div><div class="s1"><span data-k="hj"></span></div><div class="gr s1">' + T('الموافق ', '') + '<span class="nw" data-k="gr"></span></div></div>' +
         '<div class="g1"></div>' +
         '<div class="say s1">' + T('الساعة الآن', 'The time now') + '</div>' +
         '<div class="clock"><span class="tw"><span class="tm s3 n" data-k="tm"></span><span class="sc n" data-k="sc"></span></span><span class="per s2" data-k="per"></span></div>' +
@@ -215,8 +219,9 @@
     D.pr = cells.map(function (c, i) {
       var pn = c.querySelector('.pn'), pt = c.querySelector('.pt'), x = hm(pt ? pt.textContent : ''), v = null;
       if (x) { v = (x[0] % 12) * 60 + x[1]; if (i > 0) { var k = 0; while (v < prev && k++ < 3) v += 720; } prev = v; }
+      var ic = c.querySelector('svg.pri');
       return { name: pn ? pn.textContent.trim() : '', time: pt ? norm(pt.textContent.trim()) : '', min: v,
-        foc: c.classList.contains('cur'), minor: c.classList.contains('minor') };
+        foc: c.classList.contains('cur'), minor: c.classList.contains('minor'), ic: ic ? ic.outerHTML : '' };
     });
     D.wd = txt('hWd'); D.hj = txt('hHijri'); D.gr = txt('hGreg'); D.city = txt('hCityName');
     D.lbl = txt('hLbl'); D.cd = txt('hCd'); D.sub = txt('hSub');
@@ -426,7 +431,7 @@
     var curve = 'M' + pts.join('L');
     // events within the window: rise, highest point, set (refined to the minute)
     var ev = [], hm = function (tt) { var m = ((Math.round(tt) % 1440) + 1440) % 1440, h = Math.floor(m / 60), mi = m % 60, h12 = h % 12 || 12;
-      return dg(h12) + ':' + dg(two(mi)) + (EN() ? (h < 12 ? ' am' : ' pm') : ''); };
+      return dg(h12) + ':' + dg(two(mi)) + (EN() ? (h < 12 ? ' AM' : ' PM') : ''); };
     for (i = 1; i < A.length; i++) {
       var a0 = A[i - 1][1], a1 = A[i][1], t0 = A[i - 1][0];
       if (a0 < 0 && a1 >= 0) ev.push({ k: 'rise', t: t0 + 5 * (-a0) / (a1 - a0) });
@@ -538,7 +543,7 @@
           var past = D.now != null && x.min != null && x.min <= D.now && !x.foc; // after Isha only tomorrow's Fajr is ahead
           var cls = (x.foc ? ' foc' : '') + (past ? ' past' : '');
           if (cur === 'd') return '<div class="r' + cls + '"><span>' + esc(x.name) + '</span><span class="ld"></span><span class="n">' + esc(dg(x.time)) + '</span></div>';
-          return '<div class="c' + cls + '"><span class="nm">' + esc(x.name) + '</span><span class="n">' + esc(dg(x.time)) + '</span></div>';
+          return '<div class="c' + cls + '">' + x.ic + '<span class="nm">' + esc(x.name) + '</span><span class="n">' + esc(dg(x.time)) + '</span></div>';
         }).join('');
       }
     }
