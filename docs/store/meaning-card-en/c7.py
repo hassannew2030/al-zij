@@ -1,6 +1,7 @@
 from playwright.sync_api import sync_playwright
+import os
 from compose import CSS
-R='/home/claude/encards/'
+R=os.environ.get('ZIJ_CARDS_OUT','/tmp/zij-cards')+'/'
 items=[('raw-7a-k.png','Clock and Moon'),('raw-7b-list.png','The list'),('raw-7c-horizon.png','Horizon and Sun'),('raw-7d-sentence.png','The sentence')]
 css=CSS.split('.f{')[0]+'''.m{position:absolute;width:160px;height:320px;border-radius:22px;border:1.5px solid #a8834a;overflow:hidden;background:#0a0c12}
 .m img{width:100%;display:block}.l{position:absolute;width:160px;text-align:center;color:#efd9a0;font-size:17px}

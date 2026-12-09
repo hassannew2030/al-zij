@@ -1,6 +1,8 @@
-import sys
+import os, sys
+ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..'))
+OUT=os.environ.get('ZIJ_CARDS_OUT','/tmp/zij-cards')
 from playwright.sync_api import sync_playwright
-CSS='''@font-face{font-family:G;src:url(/home/claude/al-zij/fonts/EBGaramond.woff)}
+CSS='''@font-face{font-family:G;src:url(file://'''+ROOT+'''/fonts/EBGaramond.woff)}
 body{margin:0;width:402px;height:874px;overflow:hidden;background:radial-gradient(120% 70% at 50% 30%,#1a2034,#06080e 70%);font-family:G,serif}
 .f{position:absolute;left:35px;top:35px;width:330px;height:666px;border-radius:40px;border:2px solid #a8834a;box-sizing:border-box;background:#0a0c12;overflow:hidden;box-shadow:0 10px 40px #000a}
 .f img{position:absolute;left:7px;top:7px;width:312px;border-radius:32px 32px 0 0}
@@ -14,4 +16,4 @@ def card(raw,caption,out,crop_top=0):
         pg=b.new_page(viewport={'width':402,'height':874},device_scale_factor=3); pg.goto('file:///tmp/card.html'); pg.wait_for_timeout(500)
         pg.screenshot(path=out); b.close()
 if __name__=='__main__':
-    card('/home/claude/encards/raw-1-clock.png','Prayer times matching the official Umm al-Qura calendar','/home/claude/encards/1-clock.png')
+    card(os.path.join(OUT,'raw-1-clock.png'),'Prayer times matching the official Umm al-Qura calendar',os.path.join(OUT,'1-clock.png'))

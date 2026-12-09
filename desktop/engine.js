@@ -1,4 +1,4 @@
-/* Al-Zij engine — copied verbatim from beta/index.html (build 1794392194) by claude/tools/build_engine.py.
+/* Al-Zij engine — copied verbatim from beta/index.html (build 1794392194) by desktop/tools/build_engine.py.
    Do not edit by hand: change beta, then run the script again. */
 
 /* ===== AstroMath … StarField · sha256 084e443300de ===== */

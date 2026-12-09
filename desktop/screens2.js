@@ -8,7 +8,7 @@ function legacyFrame(host,id,file){
   f.setAttribute('allow','geolocation; accelerometer; gyroscope; magnetometer; screen-wake-lock');
   host.appendChild(f);
   f.addEventListener('load',()=>{ f._ready=true; },{once:true});
-  fetch('claude/legacy/'+file).then(r=>r.text()).then(h=>{ f.srcdoc=h; }).catch(()=>{ host.textContent=T('تعذّر فتح الأداة.','The instrument could not be opened.'); });
+  fetch('desktop/legacy/'+file).then(r=>r.text()).then(h=>{ f.srcdoc=h; }).catch(()=>{ host.textContent=T('تعذّر فتح الأداة.','The instrument could not be opened.'); });
 }
 
 /* ==================== the qibla ==================== */
@@ -319,12 +319,12 @@ Z.screens.more = (()=>{
       B.innerHTML=card(T('عن الزيج','About Al-Zij'),`<dl class="kv"><dt>${T('فكرة وتطوير','Idea and development')}</dt><dd>${T('حسن محمد بشير طميش','Hassan M. B. Tmaish')}</dd><dt>${T('انطلاقًا من','From')}</dt><dd>${T('مدينة جدة','Jeddah')}</dd><dt>${T('البريد','Email')}</dt><dd><a href="mailto:alzijapp@gmail.com" dir="ltr">alzijapp@gmail.com</a></dd></dl>
 <p class="muted" style="font-size:14px;line-height:1.8">${T('مجاني، دون إعلانات، ودون جمع بيانات. المواقيت في السعودية من جداول تقويم أم القرى الرسمية، وخارجها من حساب الزيج الفلكي. معادلات القمر من Meeus (Astronomical Algorithms). الخطوط: IBM Plex Sans Arabic وInter وMarkazi Text (رخصة OFL، ملفاتها في مجلد fonts).','Free, no ads, no data collected. In Saudi Arabia the times come from the official Umm al-Qura tables; elsewhere from Al-Zij’s own astronomy. Moon equations after Meeus (Astronomical Algorithms). Fonts: IBM Plex Sans Arabic, Inter and Markazi Text (OFL; licences in the fonts folder).')}</p>
 <div class="row"><a class="btn" href="privacy/">${T('الخصوصية','Privacy')}</a><a class="btn" href="support/">${T('الدعم','Support')}</a><a class="btn" href="/">${T('الزيج الحالي','Current Al-Zij')}</a></div>
-<p class="muted num" style="font-size:12.5px;margin-top:14px">CLAUDE · ${T('تصميم الحاسوب','desktop design')} · ${T('المحرك من beta','engine from beta')} ${esc((document.querySelector('script[src*="engine.js"]')||{}).src||'')}</p>`);
+<p class="muted num" style="font-size:12.5px;margin-top:14px">${T('تصميم الحاسوب','Desktop design')} · ${T('المحرك من beta','engine from beta')} ${esc((document.querySelector('script[src*="engine.js"]')||{}).src||'')}</p>`);
     }
   }
   function report(){
     const D=dayOf(new Date());
-    return ['Al-Zij · Claude desktop design', 'page: '+location.href, 'time: '+new Date().toString(), 'lang: '+Z.lang+' · digits: '+(latin()?'123':'١٢٣'),
+    return ['Al-Zij · desktop design', 'page: '+location.href, 'time: '+new Date().toString(), 'lang: '+Z.lang+' · digits: '+(latin()?'123':'١٢٣'),
       'place: '+placeName()+' · '+observer.lat.toFixed(4)+','+observer.lon.toFixed(4)+' · tz '+tzh(new Date())+' · locked '+(LS.get('zijLocationLocked')||'-')+' · auto '+(LS.get('zijLocAuto')||'-'),
       'method: '+observer.calcMethod+' → '+observer.activeMethod()+' · asr '+(LS.get('zijAsr')||'-')+' · highlat '+zijHighLatRule()+' · country '+(zijCountry()||'-'),
       'official table: '+(D.p.official?D.p.official.en:'no'),'times: '+KEYS.map(k=>k+' '+fmt(D.p[k])).join(' · '),'offsets: '+JSON.stringify(alLoadOffsets()),

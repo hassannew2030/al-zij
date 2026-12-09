@@ -1,10 +1,10 @@
-# fable/ — تصميم الحاسوب للزيج (نسخة Fable)
+# desktop-b/ — تصميم الحاسوب للزيج (النسخة الثانية)
 
-صفحة واحدة: `fable/index.html`. تُبنى بأمر واحد من جذر المستودع:
+صفحة واحدة: `desktop-b/index.html`. تُبنى بأمر واحد من جذر المستودع:
 
 ```
-python3 fable/tools/build.py     # يبني fable/index.html و fable/version.json
-python3 fable/tools/verify.py    # يثبت أن كل كتلة منسوخة تطابق beta/index.html@5d74e8f بايتًا ببايت
+python3 desktop-b/tools/build.py     # يبني desktop-b/index.html و desktop-b/version.json
+python3 desktop-b/tools/verify.py    # يثبت أن كل كتلة منسوخة تطابق beta/index.html@5d74e8f بايتًا ببايت
 ```
 
 ## الملفات
