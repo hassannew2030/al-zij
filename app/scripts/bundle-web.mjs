@@ -19,12 +19,13 @@ const pkg = JSON.parse(fs.readFileSync(path.join(APP, 'package.json'), 'utf8'));
 
 // what the page needs at run time — read from index.html itself, so a new script on the site can never be left out (review 18 Nov, item 1):
 // every <script src> it loads (variants.js, voice.js, home-designs.js, dial24.js …), plus the folders it fetches:
-// data/uq (Umm al-Qura tables; the year files are for tools), data/my (JAKIM, Malaysia; raw/ is for tools), voice/ (the talking clock)
+// data/uq (Umm al-Qura tables; the year files are for tools), data/my (JAKIM, Malaysia; raw/ is for tools).
+// No voice/ since 9 Dec 2026: the talking clock speaks with the phone's own voice (the recorded clips were removed).
 const PAGE = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const pageScripts = html => [...new Set([...html.matchAll(/<script\b[^>]*\bsrc=["']([^"'?#:]+)(?:\?[^"']*)?["']/gi)].map(m => m[1]))];
 // audio/: the muezzin's adhan (9 Dec 2026) — inside the app so it plays offline from the first launch; the page reads the app copy first
 const ADHAN_FILES = ['audio/adhan-salahuddin.mp3', 'audio/adhan-fajr-salahuddin.mp3', 'audio/adhan-salahuddin-29.mp3', 'audio/adhan-salahuddin-29.wav'];
-const COPY = ['manifest.json', 'version.json', 'fonts', 'icons', 'data/uq/index.json', 'data/uq/c', 'data/my/index.json', 'data/my/z', 'voice',
+const COPY = ['manifest.json', 'version.json', 'fonts', 'icons', 'data/uq/index.json', 'data/uq/c', 'data/my/index.json', 'data/my/z',
   ...ADHAN_FILES, ...pageScripts(PAGE)];
 const SKIP = /(^|\/)(OFL-[^/]*\.txt|\.DS_Store)$/;
 
