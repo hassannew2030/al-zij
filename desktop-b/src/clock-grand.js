@@ -1,4 +1,4 @@
-/* ===== fable · the Grand Zij «الزيج الكبرى — الساعة الفلكية الكاملة» — drawn from zero =====
+/* ===== desktop-b · the Grand Zij «الزيج الكبرى — الساعة الفلكية الكاملة» — drawn from zero =====
    Rings, from the rim to the centre:
      1 world time: 24 cities (one per hour from Makkah) over a turning 24-hour ring
      2 the Hijri months, 3 the Gregorian months — each with its own pointer (light blue / yellow, as the guide says)

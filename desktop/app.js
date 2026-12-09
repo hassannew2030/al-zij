@@ -225,7 +225,7 @@ const SCREENS=['clock','prayer','qibla','sky','more'];
 const TITLES={clock:['الساعة','Clock'],prayer:['الصلاة','Prayer'],qibla:['القبلة','Qibla'],sky:['السماء','Sky'],more:['المزيد','More']};
 function go(s,opt){
   if(!SCREENS.includes(s)) s='clock';
-  const was=document.body.dataset.scr; document.body.dataset.scr=s; LS.set('zijClaudeScreen',s);
+  const was=document.body.dataset.scr; document.body.dataset.scr=s; LS.set('zijDeskScreen',s);
   document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===s?'page':'false'));
   $('scrTitle').textContent=L2(TITLES[s]);
   document.title=L2(TITLES[s])+' · '+T('الزيج','Al-Zij');
@@ -241,8 +241,8 @@ function boot(){
   document.body.insertAdjacentHTML('afterbegin',`<svg id="gdefs" aria-hidden="true" focusable="false"><defs>${SVG_DEFS}</defs></svg>`);
   document.documentElement.lang=EN()?'en':'ar'; document.documentElement.dir=EN()?'ltr':'rtl';
   document.body.classList.toggle('calm',LS.get('zijCalm')==='1');
-  { const fs=+LS.get('zijClaudeFs')||1; document.documentElement.style.setProperty('--fs',fs); }
-  { const f=LS.get('zijClaudeFont'); if(f) document.documentElement.style.setProperty('--f-ui',f); }
+  { const fs=+LS.get('zijDeskFs')||1; document.documentElement.style.setProperty('--fs',fs); }
+  { const f=LS.get('zijDeskFont'); if(f) document.documentElement.style.setProperty('--f-ui',f); }
   // static words of the shell
   document.querySelectorAll('[data-t]').forEach(el=>{ const [a,e]=el.dataset.t.split('|'); el.textContent=EN()?e:a; });
   document.querySelectorAll('[data-tl]').forEach(el=>{ const [a,e]=el.dataset.tl.split('|'); el.setAttribute('aria-label',EN()?e:a); el.title=EN()?e:a; });
@@ -270,7 +270,7 @@ function boot(){
   // ask the device for its place silently only when the permission is already granted (beta asks on the first «ابدأ»)
   try{ navigator.permissions&&navigator.permissions.query({name:'geolocation'}).then(st=>{ if(st.state==='granted') refreshLocation(false); }).catch(()=>{}); }catch(e){}
   Z.emit('boot');
-  let s0=LS.get('zijClaudeScreen')||'clock'; const hs=(location.hash||'').slice(1); if(SCREENS.includes(hs)) s0=hs;
+  let s0=LS.get('zijDeskScreen')||'clock'; const hs=(location.hash||'').slice(1); if(SCREENS.includes(hs)) s0=hs;
   go(s0);
   addEventListener('hashchange',()=>{ const h=(location.hash||'').slice(1); if(SCREENS.includes(h)&&h!==document.body.dataset.scr) go(h); });
   // offline: the same service worker as the main site and beta (scope /, network first, saves every file it fetches)

@@ -1,4 +1,4 @@
-/* ===== fable · the new shell: clocks on the stage, one scheduler, zoom, commands, keyboard, updates =====
+/* ===== desktop-b · the new shell: clocks on the stage, one scheduler, zoom, commands, keyboard, updates =====
    Beta's own shell (copied verbatim above) still owns the router, the location, the prayer list and the settings logic. */
 (function(){
   const $=id=>document.getElementById(id), body=document.body, q=(s,r)=>(r||document).querySelector(s), qa=(s,r)=>[...(r||document).querySelectorAll(s)];
@@ -22,7 +22,7 @@
   let lastPanel=0;
   FB.frame=function(force){
     const now=new Date(), scr=body.dataset.scr, kiosk=body.classList.contains('window-screen-mode');
-    if (force||scr==='more'||now.getTime()-lastPanel>=5000){ lastPanel=now.getTime(); try{ renderer.updateDataPanel(now,hijriCal.fromGregorian(now)); }catch(e){ console.error('fable panel',e); } }
+    if (force||scr==='more'||now.getTime()-lastPanel>=5000){ lastPanel=now.getTime(); try{ renderer.updateDataPanel(now,hijriCal.fromGregorian(now)); }catch(e){ console.error('desktop-b panel',e); } }
     try{ if (body.classList.contains('three-body-mode')) updateThreeBody(now); }catch(e){}
     try{ const alp=$('adhanLogPanel'); if (alp&&alp.style.display==='block') alTick(now); }catch(e){}
     if (document.hidden) return;
@@ -120,7 +120,7 @@
     let none=$('fbCmdNone'); if (!none){ none=document.createElement('li'); none.id='fbCmdNone'; none.textContent='لا يوجد أمر بهذا الاسم'; list.appendChild(none); } none.hidden=shown.length>0;
     sel=0; paintCmd(); }
   function paintCmd(){ qa('li[data-i]',list).forEach(li=>{ const s=shown[sel]===+li.dataset.i; li.setAttribute('aria-selected',s); if (s){ inp.setAttribute('aria-activedescendant',li.id); li.scrollIntoView({block:'nearest'}); } }); }
-  function run(i){ dlg.close(); setTimeout(()=>{ try{ CMD[i][2](); }catch(e){ console.error('fable command',e); } },0); }
+  function run(i){ dlg.close(); setTimeout(()=>{ try{ CMD[i][2](); }catch(e){ console.error('desktop-b command',e); } },0); }
   function openCmd(){ if (dlg.open) return; inp.value=''; dlg.showModal(); filter(); inp.focus(); }
   function openKeys(){ const d=$('fbKeys'); if (!d.open) d.showModal(); }
   on(inp,'input',filter);
@@ -176,8 +176,8 @@
 }
 @media (min-width:1700px){ .pane{column-count:3} }
 :focus-visible{outline:3px solid #9fe3d4!important;outline-offset:2px}`;
-  ['mod-qibla','mod-sky'].forEach(id=>on($(id),'load',e=>{ try{ const d=e.target.contentDocument; if (!d||d.getElementById('fableFrameCss')) return;
-    const st=d.createElement('style'); st.id='fableFrameCss'; st.textContent=FB.frameCss||''; d.head.appendChild(st);
+  ['mod-qibla','mod-sky'].forEach(id=>on($(id),'load',e=>{ try{ const d=e.target.contentDocument; if (!d||d.getElementById('deskbFrameCss')) return;
+    const st=d.createElement('style'); st.id='deskbFrameCss'; st.textContent=FB.frameCss||''; d.head.appendChild(st);
     d.addEventListener('keydown',ev=>{ if ((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'){ ev.preventDefault(); openCmd(); } }); }catch(_){ } }));
 
   /* ---------- 9. updates and offline: this page's own version file, and one warm-up read so the first visit is enough ---------- */
@@ -185,11 +185,11 @@
     if (location.protocol!=='https:') return;
     let last=0;
     async function check(){ if (Date.now()-last<60e3||!navigator.onLine) return; last=Date.now();
-      try{ const r=await fetch('desktop-b/version.json?t='+Date.now(),{cache:'no-store'}); if (!r.ok) return; const v=await r.json(); if (!v.build||v.build===window.FABLE_BUILD) return;
-        let tried={}; try{ tried=JSON.parse(sessionStorage.getItem('fableReloadTry')||'{}'); }catch(e){}
+      try{ const r=await fetch('desktop-b/version.json?t='+Date.now(),{cache:'no-store'}); if (!r.ok) return; const v=await r.json(); if (!v.build||v.build===window.DESKB_BUILD) return;
+        let tried={}; try{ tried=JSON.parse(sessionStorage.getItem('deskbReloadTry')||'{}'); }catch(e){}
         if (tried.b===v.build&&Date.now()-tried.at<10*60e3) return;
         if (q('dialog[open]')||(body.dataset.scr==='qibla'&&document.visibilityState==='visible')) { last=0; return; }
-        try{ sessionStorage.setItem('fableReloadTry',JSON.stringify({b:v.build,at:Date.now()})); }catch(e){}
+        try{ sessionStorage.setItem('deskbReloadTry',JSON.stringify({b:v.build,at:Date.now()})); }catch(e){}
         const t=$('hToast'); if (t) t.textContent='نسخة جديدة من الزيج جاهزة — تُحمَّل الآن';
         setTimeout(()=>location.reload(),900); }catch(e){} }
     document.addEventListener('visibilitychange',()=>{ if (document.visibilityState==='visible') check(); });

@@ -12,7 +12,7 @@ desktop-b/tools/verify.py re-reads the built page and proves each block equals t
 import re, subprocess, sys, json, time, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SRC = ROOT / 'fable' / 'src'
+SRC = ROOT / 'desktop-b' / 'src'
 COMMIT = '5d74e8f'
 beta = subprocess.run(['git', 'show', COMMIT + ':beta/index.html'], cwd=ROOT, capture_output=True, check=True).stdout.decode('utf-8')
 L = beta.split('\n')
@@ -72,8 +72,8 @@ out.append('''<meta name="viewport" content="width=device-width, initial-scale=1
 out.append(V(20, 22, 'font faces + tone placeholder'))
 out.append(V(23, 113, 'typeHeadJs: fonts, size, tone'))
 out.append(V(114, 130, 'prIconsJs: prayer icons'))
-out.append(f'<style id="fableCss">\n{read("style.css")}\n</style>\n</head>\n<body data-scr="clock">\n')
-out.append(f'<script>window.FABLE_BUILD="{build}";\n{read("pre.js")}\n</script>\n')
+out.append(f'<style id="deskbCss">\n{read("style.css")}\n</style>\n</head>\n<body data-scr="clock">\n')
+out.append(f'<script>window.DESKB_BUILD="{build}";\n{read("pre.js")}\n</script>\n')
 out.append(V(139, 1845, 'ZIJ_EN dictionary'))
 out.append(f'<script>\n{read("en.js")}\n</script>\n')
 out.append(V(1846, 1928, 'English swapper'))
@@ -87,9 +87,9 @@ out.append(tag('shellJs') + V(5740, 6607, 'shellJs'))
 out.append(tag('') + V(6608, 6676, 'typeUiJs') + V(6677, 6801, 'monthInfoJs') + V(6802, 6965, 'installGuideJs'))
 out.append(V(7268, 7586, 'calendarJs') + V(7587, 7660, 'shareCitiesJs') + V(7661, 7847, 'alertsJs') + V(7848, 7872, 'digit style'))
 out.append('<script src="beta/voice.js" defer></script>\n')
-out.append(f'<script id="fableJs">\n{read("util.js")}\n{read("clock-simple.js")}\n{read("clock-grand.js")}\n{read("app.js")}\n</script>\n</body>\n</html>\n')
+out.append(f'<script id="deskbJs">\n{read("util.js")}\n{read("clock-simple.js")}\n{read("clock-grand.js")}\n{read("app.js")}\n</script>\n</body>\n</html>\n')
 
 html = ''.join(out)
 (ROOT / 'desktop-b' / 'index.html').write_text(html, encoding='utf-8')
-(ROOT / 'fable' / 'version.json').write_text(json.dumps({'build': build}) + '\n', encoding='utf-8')
+(ROOT / 'desktop-b' / 'version.json').write_text(json.dumps({'build': build}) + '\n', encoding='utf-8')
 print('desktop-b/index.html', len(html.encode('utf-8')), 'bytes, build', build)
