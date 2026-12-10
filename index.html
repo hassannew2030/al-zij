@@ -17,6 +17,29 @@ window.zijCalIco=function(){return '<svg class="zcal-ico" viewBox="0 0 24 24" wi
     D.querySelectorAll('.zcal-ico text').forEach(t=>{const now=t.textContent.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);if(d&&now!==d)t.textContent=d;});});}catch(e){}};
   setInterval(run,20000);addEventListener('load',()=>{setTimeout(run,1500);setTimeout(run,6000);});})();
 </script>
+<script>/* 10 Dec 2026 — «حركة الإعدادات»: every change to a stored setting, kept on this device only (never sent), with who made it
+   (a tap of the user in the 2 seconds before, or the code by itself), the build and the time; «🛟 عندي مشكلة» shows it. It records,
+   it changes nothing. Written so that a wrong time is traced to its cause instead of guessed. */
+(function(){try{
+  var KEY='zijTrail',MAX=300,tap=0,S=Storage.prototype,set0=S.setItem,rm0=S.removeItem,get0=S.getItem;
+  ['pointerdown','keydown','change','input'].forEach(function(e){addEventListener(e,function(){tap=Date.now();},true);});
+  var W=/^zij(Alerts|AdhanOffsets|CalcMethod|Asr|HighLat|LocAuto|LocationLocked|LockByUser|LastLocation|Place2|MyPlace|Country|Region|MyZone|Lang|Digits|Type|HomeDesign|ViewMode|Dial24|CompassSound|VoiceClock|Tone|QiblaMode|BetaVariant|Hijri\w*)$/;
+  function flat(v,p,o){if(v&&typeof v==='object'){for(var k in v)flat(v[k],p?p+'.'+k:k,o);}else o[p]=v;return o;}
+  function parse(s){if(s==null)return undefined;try{return JSON.parse(s);}catch(e){return s;}}
+  function diff(a,b){var A=flat(parse(a),'',{}),B=flat(parse(b),'',{}),o=[],k;
+    for(k in B)if(String(A[k])!==String(B[k]))o.push([k,A[k],B[k]]);for(k in A)if(!(k in B))o.push([k,A[k],null]);return o;}
+  function note(ls,key,old,nu){
+    if(ls!==window.localStorage||!W.test(key)||old===nu)return;
+    var who=Date.now()-tap<2000?'u':'c',d=diff(old,nu).filter(function(c){return c[0]!=='v';});
+    if(old==null&&key==='zijAlerts')d=d.filter(function(c){return /iqama\.(min|auto)$/.test(c[0]);});   // a first save: the iqamah gaps are what matter
+    d=d.map(function(c){return [c[0],c[1]==null?c[1]:String(c[1]).slice(0,40),c[2]==null?c[2]:String(c[2]).slice(0,40)];});if(!d.length)return;
+    if(key==='zijLastLocation'&&who==='c'&&old!=null){try{var a=JSON.parse(old),b=JSON.parse(nu);if(Math.abs(a.lat-b.lat)<0.02&&Math.abs(a.lon-b.lon)<0.02)return;}catch(e){}}
+    var t=[];try{t=JSON.parse(get0.call(ls,KEY)||'[]');}catch(e){}
+    t.push([Date.now(),who,String(window.ZIJ_BUILD||''),key,old==null?1:0,d.slice(0,10)]);
+    if(t.length>MAX)t=t.slice(-MAX);try{set0.call(ls,KEY,JSON.stringify(t));}catch(e){}}
+  S.setItem=function(k,v){var old=null;try{old=get0.call(this,k);}catch(e){}set0.call(this,k,v);try{note(this,k,old,String(v));}catch(e){}};
+  S.removeItem=function(k){var old=null;try{old=get0.call(this,k);}catch(e){}rm0.call(this,k);try{if(old!=null)note(this,k,old,null);}catch(e){}};
+}catch(e){}})();</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="الزيج">
@@ -7231,6 +7254,22 @@ function zijReport(topic,words,chk){
         fri=A.p.dhuhr&&A.p.dhuhr.friIqama&&A.p.dhuhr.friIqama.on,fa=A.p.dhuhr&&A.p.dhuhr.friAdhan,SNM={muezzin:'المؤذن',brass:'النحاس',bell:'الجرس',soft:'الهادئة',beep:'البيب',silent:'بلا صوت'};
       return 'التنبيهات: '+(A.on===false?'مطفأة كلها':'تعمل')+' · الإقامة بعد الأذان (دقائق): '+(iq.length?iq.join('، '):'مطفأة')+(fri?' · إقامة الجمعة: '+n(A.p.dhuhr.friIqama.min)+' ('+(SNM[A.p.dhuhr.friIqama.snd]||'؟')+')':'')+(fa?' · أذان الجمعة: '+(SNM[fa.snd]||'؟'):'')+
         (pre.length?' · قبل الأذان (دقائق): '+pre.join('، '):'');}catch(e){return 'التنبيهات: ؟';}})(),
+    '',
+    '— ما يخالف الافتراضي الآن —',
+    ...(()=>{const o=[];try{const A=window.zijAlerts&&zijAlerts.get(),PN={fajr:'الفجر',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
+      if(A&&A.p)o.push('الإقامة بعد الأذان (دقائق، مطفأة أو مفعّلة): '+Object.keys(PN).map(k=>PN[k]+' '+n(A.p[k].iqama.min)+(A.p[k].iqama.auto===false?' (اختيارك)':'')).join('، '));
+      let off={};try{off=JSON.parse(L('zijAdhanOffsets')||'{}');}catch(e){}const ofs=Object.keys(off).filter(k=>+off[k]);if(ofs.length)o.push('تعديل وقت الأذان: '+ofs.map(k=>(PN[k]||k)+' '+n(off[k])).join('، '));
+      [['zijCalcMethod','طريقة الحساب'],['zijAsr','العصر'],['zijHighLat','البلاد الشمالية']].forEach(([k,a])=>{const v=L(k);if(v)o.push(a+': '+v);});
+      o.push('الموقع: '+(L('zijLocAuto')==='0'||L('zijLockByUser')==='1'?'مثبّت':'تلقائي'));}catch(e){o.push('؟');}return o;})(),
+    '',
+    '— حركة الإعدادات (الأحدث أولًا؛ «أنت» = بعد لمسة منك، «الكود» = بلا لمسة) —',
+    ...(()=>{let T=[];try{T=JSON.parse(L('zijTrail')||'[]');}catch(e){}if(!T.length)return ['لا شيء بعد (السجل يبدأ من البناء الذي أضافه)'];
+      const KN={zijAlerts:'التنبيهات',zijAdhanOffsets:'تعديل الأذان',zijCalcMethod:'طريقة الحساب',zijAsr:'العصر',zijHighLat:'البلاد الشمالية',zijLang:'اللغة',zijDigits:'الأرقام',zijHomeDesign:'شكل الرئيسية',zijViewMode:'العرض',zijLastLocation:'الموقع',zijPlace2:'المدينة',zijMyPlace:'مكاني',zijLocAuto:'تحديد الموقع تلقائيًا',zijLocationLocked:'تثبيت الموقع',zijLockByUser:'تثبيت الموقع بيدك',zijCountry:'البلد',zijRegion:'المنطقة',zijUQcity:'مدينة أم القرى'},
+        PW={fajr:'الفجر',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء',p:'',iqama:'الإقامة',pre:'قبل الأذان',adhan:'الأذان',friIqama:'إقامة الجمعة',friAdhan:'أذان الجمعة',min:'المدة',on:'تشغيل',snd:'الصوت',auto:'الافتراضي'},
+        pw=p=>String(p).split('.').map(x=>PW[x]!==undefined?PW[x]:x).filter(Boolean).join(' · '),v=x=>x==null?'—':x==='true'||x===true?'نعم':x==='false'||x===false?'لا':n(x),
+        d=t=>{const D=new Date(t);return n(D.getDate())+'/'+n(D.getMonth()+1)+' '+n(String(D.getHours()).padStart(2,'0'))+':'+n(String(D.getMinutes()).padStart(2,'0'));};
+      return T.slice(-40).reverse().map(e=>d(e[0])+' · '+(e[1]==='u'?'أنت':'الكود')+' · بناء '+(e[2]?n(String(e[2]).slice(-4)):'؟')+' · '+(KN[e[3]]||e[3])+(e[4]?' (أول حفظ)':'')+': '+
+        e[5].map(c=>(c[0]?pw(c[0])+' ':'')+v(c[1])+' ← '+v(c[2])).join('؛ '));})(),
     '',
     '— آخر ما حدث —',
     ...box.map(e=>t(e[0])+' '+e[1]+(histo(e)?': '+histo(e):''))
