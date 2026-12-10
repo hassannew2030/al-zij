@@ -6164,7 +6164,7 @@ function tick(){
     $('hSub').textContent=fri&&!friIq?atSub():EN?'Iqamah at '+fmt(p[list[curI][0]]+IQ_END):'الإقامة الساعة '+fmt(p[list[curI][0]]+IQ_END);}
   else{hero.classList.remove('now');
     // 22 Nov: the times are adhan times — «أذان العصر بعد», not «العصر بعد» (and not «صلاة»: the congregation is after the iqamah)
-    let lbl=(list[nextI][0]==='sunrise'||window.ZIJ_LANG==='en'?nextName:'أذان '+nextName)+' بعد',sub='الأذان '+fmt(nextMin);
+    let lbl=(list[nextI][0]==='sunrise'||window.ZIJ_LANG==='en'?nextName:'أذان صلاة '+nextName)+' بعد'   /* 10 Dec 2026: «أذان صلاة العشاء بعد» — the owner's wording, for every prayer */,sub='الأذان '+fmt(nextMin);
     if(ramadan&&list[nextI][0]==='maghrib'){lbl='الإفطار بعد';sub='المغرب '+fmt(nextMin);}
     if(ramadan&&list[nextI][0]==='fajr'){lbl='الإمساك بعد';sub='الفجر '+fmt(nextMin);}
     if(list[nextI][0]==='sunrise'){sub='الشروق '+fmt(nextMin)+'، آخر وقت الفجر';}
