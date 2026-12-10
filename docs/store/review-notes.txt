@@ -3,9 +3,9 @@ Al-Zij is a free prayer-times app: prayer times matching the official Umm al-Qur
 No account, no sign-in, no ads, no in-app purchases, no data collected. Everything is calculated on the phone and works offline.
 
 How to review:
-1. First launch: choose Arabic or English, then allow location (or pick a city by name) and allow notifications.
+1. First launch: choose Arabic or English and read the short introduction (it can be skipped). The next screen explains why the app uses location; "Continue" shows Apple's location prompt. Without location, the user picks a city. Notifications are not requested at launch.
 2. Clock tab: the current time, today's prayer times and the time left to the next prayer.
-3. Prayer tab > Alerts: each prayer has three alerts (before the adhan, the adhan, the iqamah). Use "Test" to hear the adhan.
+3. Prayer tab > Alerts: "Continue" in the alerts card shows Apple's notification prompt. Each prayer has three alerts (before the adhan, the adhan, the iqamah). To hear the adhan: "Customise each prayer’s alerts" > a prayer > "Adhan" > "Test" (a 29-second sample).
 4. Qibla tab: the compass uses the motion sensors, so it needs a real device.
 5. More tab: settings, location, privacy and support.
 
@@ -15,7 +15,7 @@ Notifications: local notifications scheduled on the phone for the coming days. N
 
 Network: the app contacts only our own website, alzijapp.com: to fetch the newest version of its page and the time (to check the phone's clock). The adhan recordings are inside the app. No personal data is sent.
 
-Background audio: when the user taps an adhan notification (or presses "Test"), the full adhan they started keeps playing with the screen locked, with a stop button on the lock screen. The audio session is active only while that adhan plays and is released when it ends or is stopped.
+Background audio: when the user taps an adhan notification, the app opens and plays the full adhan (about 3 minutes). It keeps playing with the screen locked or while another app is in front, with a stop button on the lock screen. The audio session is active only while that adhan plays and is released when it ends or is stopped. "Test" plays a 29-second sample.
 
 Adhan voice: recorded by the muezzin Salahuddin Saleh Ahmed and used with his written permission.
 
