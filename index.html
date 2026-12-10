@@ -6143,9 +6143,14 @@ function tick(){
   // the iqamah gap for the current prayer (the user's setting, Ramadan included); after it has passed, the hero shows the next prayer
   let iqNow=0;if(curI>=0){try{iqNow=+window.zijAlerts.get().p[list[curI][0]].iqama.min||0;}catch(e){}}
   const atSub=()=>EN?fmt(p[list[curI][0]]):'الساعة '+fmt(p[list[curI][0]])+((c=>c&&!/موقع|°|—|اضغط/.test(c)?' حسب توقيت '+c:'')(((window.zijCityName&&zijCityName())||'').split(/[·•(]/)[0].trim()));
-  if(curIsPrayer&&sinceMin<1){hero.classList.add('now');hero.classList.remove('subrep');$('hLbl').textContent='';$('hCd').textContent=EN?(fri?'Time for Jumu\'ah prayer':'Time for the '+((window.ZIJ_EN||{})[list[curI][1]]||list[curI][1])+' adhan'):'حان الآن '+(fri?'وقت صلاة الجمعة':'وقت أذان '+list[curI][1]);$('hSub').textContent=atSub();}
-  else if(curIsPrayer&&sinceMin<WIN&&fri&&!(friIq&&sinceMin<friIq)){hero.classList.add('now');hero.classList.remove('subrep');$('hLbl').textContent='';$('hCd').textContent=EN?'Friday sermon':'خطبة الجمعة';$('hSub').textContent=atSub();}
-  else if(curIsPrayer&&sinceMin<WIN&&(fri||!(iqNow>0&&sinceMin>=iqNow))){hero.classList.remove('now');hero.classList.remove('subrep');
+  /* 10 Dec 2026 — ONE timeline for every screen (the table: docs/الخط-الزمني-للصلاة.md). From the adhan: its minute → the iqamah
+     countdown (Friday: the sermon, or Friday's own iqamah if turned on) → «تُقام الصلاة» for 10 minutes → the next prayer. The home card
+     (and the six home designs that read it), the gold box and the prayer list all follow these phases; no 25-minute cut any more. */
+  const PRAY_MIN=10,IQ_END=fri?(friIq||WIN):iqNow;
+  const phase=!curIsPrayer?'next':sinceMin<1?'adhan':(!fri&&IQ_END<=0)?(sinceMin<WIN?'since':'next'):sinceMin<IQ_END?(fri&&!friIq?'sermon':'iq'):sinceMin<IQ_END+PRAY_MIN?'pray':'next';
+  if(phase==='adhan'){hero.classList.add('now');hero.classList.remove('subrep');$('hLbl').textContent='';$('hCd').textContent=EN?(fri?'Time for the Jumu\'ah adhan':'Time for the '+((window.ZIJ_EN||{})[list[curI][1]]||list[curI][1])+' adhan'):'حان الآن '+(fri?'وقت أذان الجمعة':'وقت أذان '+list[curI][1]);$('hSub').textContent=atSub();}
+  else if(phase==='sermon'){hero.classList.add('now');hero.classList.remove('subrep');$('hLbl').textContent='';$('hCd').textContent=EN?'Friday sermon':'خطبة الجمعة';$('hSub').textContent=atSub();}
+  else if(phase==='iq'||phase==='since'){hero.classList.remove('now');hero.classList.remove('subrep');
     if(fri){const l=Math.max(0,(friIq-sinceMin)*60);$('hLbl').textContent=EN?'Iqamah in':'باقي على الإقامة';$('hCd').textContent=ar(two(Math.floor(l/60))+':'+two(Math.floor(l%60)));}
     else{/* 8 Dec: between the adhan and the iqamah, what matters is the time left to the iqamah (the user's iqamah gap, Ramadan
          included: Fajr 25, Dhuhr 20, Asr 20, Maghrib 10, Isha 20 by default); after the iqamah, the next prayer as before */
@@ -6153,6 +6158,10 @@ function tick(){
       if(iq>0){const l=Math.max(0,(iq-sinceMin)*60);$('hLbl').textContent=EN?'Iqamah of '+nm+' in':'باقي على إقامة '+list[curI][1];$('hCd').textContent=ar(two(Math.floor(l/60))+':'+two(Math.floor(l%60)));}
       else{const e=Math.max(0,sinceMin*60);$('hLbl').textContent=EN?'Since the '+nm+' adhan':'مضى على أذان '+list[curI][1];$('hCd').textContent=ar(two(Math.floor(e/60))+':'+two(Math.floor(e%60)));}}
     $('hSub').textContent=(!fri&&iqNow>0)?(EN?'Iqamah at '+fmt(p[list[curI][0]]+iqNow):'الإقامة الساعة '+fmt(p[list[curI][0]]+iqNow)):atSub();}
+  else if(phase==='pray'){hero.classList.add('now');hero.classList.remove('subrep');$('hLbl').textContent='';
+    const nmE=(window.ZIJ_EN||{})[list[curI][1]]||list[curI][1];
+    $('hCd').textContent=EN?(fri?'Jumu\'ah prayer now':nmE+' prayer now'):'تُقام '+(fri?'صلاة الجمعة':'صلاة '+list[curI][1])+' الآن';
+    $('hSub').textContent=fri&&!friIq?atSub():EN?'Iqamah at '+fmt(p[list[curI][0]]+IQ_END):'الإقامة الساعة '+fmt(p[list[curI][0]]+IQ_END);}
   else{hero.classList.remove('now');
     // 22 Nov: the times are adhan times — «أذان العصر بعد», not «العصر بعد» (and not «صلاة»: the congregation is after the iqamah)
     let lbl=(list[nextI][0]==='sunrise'||window.ZIJ_LANG==='en'?nextName:'أذان '+nextName)+' بعد',sub='الأذان '+fmt(nextMin);
@@ -6166,7 +6175,7 @@ function tick(){
     hero.classList.toggle('subrep',list[nextI][0]!=='sunrise');}
   // prayer row
   // the gold box sits on what is coming next; only in the first minutes after an adhan it stays on that prayer
-  const focusI=(curIsPrayer&&sinceMin<WIN)?curI:nextI;
+  const focusI=phase!=='next'?curI:nextI;   // the gold box stays on the prayer until its prayer time is over (the same phases)
   $('hRow').innerHTML=list.map((x,i)=>`<div class="pc${x[0]==='sunrise'?' minor':''}${i===focusI?' cur':''}${i===nextI&&i!==focusI?' next':''}">${zijPrIcon(x[0])}<div class="pn">${x[1]}</div><div class="pt">${fmt(i===nextI?nextMin:p[x[0]]).replace(/ [صم]$/,'')}</div></div>`).join('');
   // context note: one line, only when there is something worth saying today
   const ph=Ephemeris.moonPhase(now),notes=[];
@@ -6511,7 +6520,7 @@ function renderPrayer(){
      no tag and no highlight; only the next prayer's row stays marked, with its countdown. Friday: the same, from the sermon. */
   const lineDone=fridayDhuhr?sinceC>=Math.max(25,friIqL)+PRAY_MIN:(afterIq>=PRAY_MIN||(iqC<=0&&sinceC>=25));
   const lineTag=afterIq<0||lineDone?'':'<span class="tag el">تُقام الصلاة الآن</span>';
-  const curTag=lineDone?'':!fridayDhuhr&&lineTag?lineTag:(sinceC>=0&&sinceC<25)?(fridayDhuhr?(friIqL&&sinceC<friIqL?'<span class="tag el">باقي على الإقامة <b style="font-family:\'EB Garamond\',serif;direction:ltr;unicode-bidi:isolate">'+ar(two(Math.floor((friIqL-sinceC)))+':'+two(Math.floor((friIqL-sinceC)*60%60)))+'</b></span>':'<span class="tag el">خطبة الجمعة</span>'):'<span class="tag el">مضى على الأذان <b style="font-family:\'EB Garamond\',serif;direction:ltr;unicode-bidi:isolate">'+sTxt+'</b></span>'):'<span class="tag">الآن</span>';
+  const curTag=lineDone?'':!fridayDhuhr&&lineTag?lineTag:(sinceC>=0&&sinceC<(fridayDhuhr?Math.max(25,friIqL):25))?(fridayDhuhr?(friIqL&&sinceC<friIqL?'<span class="tag el">باقي على الإقامة <b style="font-family:\'EB Garamond\',serif;direction:ltr;unicode-bidi:isolate">'+ar(two(Math.floor((friIqL-sinceC)))+':'+two(Math.floor((friIqL-sinceC)*60%60)))+'</b></span>':(sinceC<1?'<span class="tag el">حان الآن</span>':'<span class="tag el">خطبة الجمعة</span>')):'<span class="tag el">مضى على الأذان <b style="font-family:\'EB Garamond\',serif;direction:ltr;unicode-bidi:isolate">'+sTxt+'</b></span>'):'<span class="tag el">تُقام الصلاة الآن</span>';
   const rowsP=L.map((x,i)=>`<li class="${x[0]==='sunrise'?'minor':''}${i===cur&&!lineDone?' cur':''}${i===nx?' next':''}"><span class="n">${zijPrIcon(x[0])}${x[1]}${i===cur&&iqTag&&i!==nx?iqTag:i===cur&&x[0]!=='sunrise'&&i!==nx?curTag:''}${i===nx?'<span class="tag cd">'+nxWord+' <b style="font-family:\'EB Garamond\',serif;direction:ltr;unicode-bidi:isolate">'+cdTxt+'</b></span>':''}</span><span class="t">${fmt(i===nx?nmin:p[x[0]])}</span></li>`);
   rowsP.splice(2,0,`<li class="minor extra"><span class="n">${zijPrIcon('duha')}الضحى <small>يبدأ</small></span><span class="t">${fmt(duha)}</span></li>`);
   rowsP.push(`<li class="minor extra"><span class="n">${zijPrIcon('night')}ثلث الليل الأخير ${window.ZIJ_LANG==='en'?'<small data-notr>(Qiyam al-Layl)</small>':'<small>قيام الليل</small>'}</span><span class="t">${fmt(third)}</span></li>`);
