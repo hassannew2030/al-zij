@@ -1,0 +1,21 @@
+{
+ "started": "2026-12-10 12:17:58 UTC",
+ "steps": [
+  "app: 6839166164 الزيج — Al-Zij",
+  "version 1.0 PREPARE_FOR_SUBMISSION",
+  "ar (ar-SA):",
+  "  set c7a5dcfa-a19c-4325-9921-8d206cd6a61b holds 8",
+  "  uploaded 2-التنبيهات.png 931455 bytes fcc00019-7a56-84d4-8011-3e22ff6eac1a",
+  "  new card COMPLETE ",
+  "  old card 2 deleted 6bc00019-7a56-84d4-8011-80bdcefc5a09",
+  "  order in the store: as intended (8, the new card in place 2)",
+  "en (en-US):",
+  "  set 165febb9-cae7-4f85-b75e-e192789456c6 holds 8",
+  "  uploaded 2-alerts.png 1000272 bytes 8e400019-7a56-84d4-803f-5113226b5af1",
+  "  new card COMPLETE ",
+  "  old card 2 deleted d2000019-7a56-84d4-8001-78dc1ce81ba9",
+  "  order in the store: as intended (8, the new card in place 2)"
+ ],
+ "status": "ok",
+ "finished": "2026-12-10 12:18:17 UTC"
+}
