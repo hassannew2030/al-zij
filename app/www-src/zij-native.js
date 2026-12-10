@@ -95,11 +95,17 @@
       try { p = observer.realPrayerTimes(D, hijriCal.fromGregorian(D)); } catch (e) { continue; }
       var ld = new Date(D.getTime() + tz * 3600000);
       out.push({ y: ld.getUTCFullYear(), m: ld.getUTCMonth() + 1, d: ld.getUTCDate(), off: Math.round(tz * 60),
-                 times: { fajr: p.fajr, dhuhr: p.dhuhr, asr: p.asr, maghrib: p.maghrib, isha: p.isha }, official: !!p.official });
+                 times: { fajr: p.fajr, dhuhr: p.dhuhr, asr: p.asr, maghrib: p.maghrib, isha: p.isha }, official: !!p.official,
+                 iq: iqOfDay(D) });
     }
     return out;
   }
 
+  // that day's own iqamah minutes (Ramadan: Fajr and Isha 15 in Saudi Arabia) — not today's, applied to every day (review 10 Dec)
+  function iqOfDay(D) {
+    try { if (!window.zijAlerts || !zijAlerts.iqAt) return null;
+      var o = {}; ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(function (k) { o[k] = zijAlerts.iqAt(k, D); }); return o; } catch (e) { return null; }
+  }
   function buildPlan(now) {
     var S = settings();
     return window.ZijSchedule.plan({ days: days(now, daysNeeded(S)), settings: S, now: now, lang: LANG(), digits: LS.get('zijDigits') === 'en' ? 'en' : 'ar' });

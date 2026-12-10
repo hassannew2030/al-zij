@@ -49,7 +49,7 @@ test('Jeddah (official table): adhan alerts land on the official minute, Saudi t
   const first5 = r.notifications.filter(n => n.kind === 'adhan').slice(0, 5);
   assert.deepEqual(first5.map(n => n.prayer), PR);
   assert.deepEqual(first5.map(n => hhmm(n.at, 180)), [row[0], row[2], row[3], row[4], row[5]]);
-  assert.equal(first5[0].body, '🕌 حان الآن وقت أذان الفجر');
+  assert.equal(first5[0].body, '🕌 حان الآن وقت أذان صلاة الفجر');
   assert.equal(first5[0].title, 'الزّيج');
   assert.equal(first5[0].sound, 'zij-brass.wav');
 });
@@ -68,7 +68,7 @@ test('a full Saudi day with all three alerts: before, adhan, iqamah at the right
   }
   const isha = today.find(n => n.prayer === 'isha' && n.kind === 'pre');
   assert.equal(isha.sound, undefined, 'silent = message only, no sound file');
-  assert.equal(today.find(n => n.prayer === 'fajr' && n.kind === 'pre').body, 'بعد ٣٠ دقيقة أذان الفجر');
+  assert.equal(today.find(n => n.prayer === 'fajr' && n.kind === 'pre').body, 'أذان صلاة الفجر بعد ٣٠ دقيقة');
   assert.equal(today.find(n => n.prayer === 'maghrib' && n.kind === 'iqama').body, '🕌 حان الآن وقت إقامة صلاة المغرب');
 });
 
@@ -194,7 +194,7 @@ test('English wording and Friday → Jumu\'ah, matching the web app', () => {
   assert.deepEqual(d.map(n => n.body), ['Jumu\'ah adhan in 1 hour', '🕌 It is now time for the Jumu\'ah adhan', '🕌 It is now time for the iqamah']);
   assert.equal(d[0].title, 'Al-Zij');
   const ar = Z.plan({ days, settings: s, now: Date.UTC(2026, 9, 29, 21), lang: 'ar' }).notifications.filter(n => n.prayer === 'dhuhr');
-  assert.deepEqual(ar.map(n => n.body), ['بعد ساعة أذان الجمعة', '🕌 حان الآن وقت أذان الجمعة', '🕌 حان الآن وقت إقامة الصلاة']);
+  assert.deepEqual(ar.map(n => n.body), ['أذان صلاة الجمعة بعد ساعة', '🕌 حان الآن وقت أذان صلاة الجمعة', '🕌 حان الآن وقت إقامة الصلاة']);
 });
 
 /* ---- Friday iqamah (10 Nov): off unless chosen, its own minutes ---- */
@@ -280,7 +280,7 @@ test('Arabic with Latin digits (zijDigits = en)', () => {
   const days = uqDays(74, 2026, 10, 25, 1);
   const s = settings(s => { s.p.asr.pre.on = true; s.p.asr.pre.min = 15; });
   const r = Z.plan({ days, settings: s, now: Date.UTC(2026, 9, 24, 21), lang: 'ar', digits: 'en' });
-  assert.equal(r.notifications.find(n => n.prayer === 'asr' && n.kind === 'pre').body, 'بعد 15 دقيقة أذان العصر');
+  assert.equal(r.notifications.find(n => n.prayer === 'asr' && n.kind === 'pre').body, 'أذان صلاة العصر بعد 15 دقيقة');
 });
 
 test('fractional minutes from the astronomical engine round like the screen (minToHHMM)', () => {
@@ -330,4 +330,19 @@ test('limit is clamped to the iOS ceiling even if asked for more', () => {
   const days = uqDays(74, 2026, 10, 25, 30);
   const r = Z.plan({ days, settings: settings(allOn), now: Date.UTC(2026, 9, 24, 21), limit: 500 });
   assert.equal(r.notifications.length, 64);
+});
+
+// review 10 Dec: each day's own iqamah gap (Ramadan begins or ends inside the planned days) — not one number for every day
+test('iqamah uses each day\'s own gap when the page gives it (Ramadan 15, then 25)', () => {
+  const days = uqDays(74, 2027, 2, 6, 3);
+  days[0].iq = { fajr: 25, dhuhr: 20, asr: 20, maghrib: 10, isha: 20 };
+  days[1].iq = { fajr: 15, dhuhr: 20, asr: 20, maghrib: 10, isha: 15 };
+  const s = settings(x => { x.p.fajr.iqama.on = true; x.p.isha.iqama.on = true; });
+  const now = Date.UTC(2027, 1, 5, 21);
+  const r = Z.plan({ days, settings: s, now, lang: 'ar', limit: 64 });
+  const gap = (k, i) => { const d = days[i], a = r.notifications.filter(x => x.prayer === k && x.date === `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`);
+    const ad = a.find(x => x.kind === 'adhan'), iq = a.find(x => x.kind === 'iqama'); return (iq.at - ad.at) / MIN; };
+  assert.equal(gap('fajr', 0), 25); assert.equal(gap('isha', 0), 20);
+  assert.equal(gap('fajr', 1), 15); assert.equal(gap('isha', 1), 15);
+  assert.equal(gap('fajr', 2), 25);   // no iq given that day: the settings' own number
 });
