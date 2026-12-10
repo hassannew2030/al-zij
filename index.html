@@ -2147,7 +2147,9 @@ window.ZIJ_CN={day:['يوم واحد','يومان','يومين','أيام','يو
 "اتجاه القبلة مكتوب بالدرجات": "The Qibla direction is written in degrees",
 "افتح القبلة والمس الشاشة": "open the Qibla and touch the screen",
 "سيفتح تقويم الجوال والحدث ومنبّهه جاهزان": "Your calendar will open with the event and its reminder ready",
-"ونُسخت تفاصيل الحدث أيضًا": "The event details were also copied"
+"ونُسخت تفاصيل الحدث أيضًا": "The event details were also copied",
+"مدد الإقامة رجعت إلى الافتراضي": "Iqamah gaps set back to the default",
+"كانت منسوخة من صلاة واحدة": "they had been copied from one prayer"
 };</script>
 <script>/* ===== English for the whole Zij. Arabic stays the source; in English mode every Arabic phrase on screen is swapped
    for its English twin from ZIJ_EN (numbers, times and symbols are kept), and the page turns left-to-right. ===== */
@@ -8875,6 +8877,14 @@ html.zij-app .zSh .acts{grid-template-columns:1fr}   /* no printing in the app (
      an adhan the user had made silent stays silent, and any choice made after this is kept. Friday's own adhan is not touched. */
   try{if(LS.get('zijMzDefault')!=='1'){let ch=0;P.forEach(([k])=>{const a=S.p[k]&&S.p[k].adhan;if(a&&a.snd!=='silent'&&a.snd!=='muezzin'){a.snd='muezzin';ch++;}});
     LS.set('zijMzDefault','1');if(ch){LS.set(KEY,JSON.stringify(S));setTimeout(()=>{try{window.zijLog&&zijLog('التنبيهات','الأذان بصوت المؤذن للصلوات الخمس');}catch(e){}},0);}}}catch(e){}
+  /* 10 Dec 2026: until 3 Dec (#137) «طبّق على كل الصلوات» copied one prayer's iqamah gap to all five (Fajr's 25 made Maghrib's
+     iqamah 25 minutes after the adhan, Dhuhr's 25…), and #138 then read those copies as the user's own choice. Once, on every device:
+     five equal gaps of 25, 20 or 10 minutes are taken as that old copy, and each prayer goes back to its default gap. */
+  try{if(LS.get('zijIqFix1')!=='1'){const g=P.map(([k])=>+S.p[k].iqama.min);
+    if(P.some(([k])=>S.p[k].iqama.auto===false)&&g.every(v=>v===g[0])&&[25,20,10].includes(g[0])){
+      P.forEach(([k])=>{S.p[k].iqama.auto=true;S.p[k].iqama.min=IQ[k];});LS.set(KEY,JSON.stringify(S));
+      setTimeout(()=>{try{window.zijLog&&zijLog('التنبيهات','مدد الإقامة رجعت إلى الافتراضي: كانت منسوخة من صلاة واحدة');}catch(e){}},0);}
+    LS.set('zijIqFix1','1');}}catch(e){}
   const save=()=>{LS.set(KEY,JSON.stringify(S));try{window.zijLog&&zijLog('التنبيهات','حُفظت');}catch(e){}try{ensureBeeps();}catch(e){}try{ensureAdhanFile();}catch(e){}};
   const mins=n=>EN?(n===60?'1 hour':n+' min'):(n===60?'ساعة':D(n)+' '+(n<=10?'دقائق':'دقيقة'));
   const pname=k=>{const fri=isFriday();const r=P.find(x=>x[0]===k);if(k==='dhuhr'&&fri)return T('الجمعة','Jumu\'ah');return EN?r[2]:r[1];};
