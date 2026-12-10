@@ -24,7 +24,7 @@ function timesHTML(D,big){
 }
 function heroTexts(D){
   const {p,nm}=D, k=KEYS[D.next];
-  if(D.justNow){ const ck=KEYS[D.cur]; return {now:true,lbl:'',cd:(ck==='dhuhr'&&D.friday)?T('حان الآن وقت صلاة الجمعة',"It is time for Jumu'ah"):T('حان الآن أذان ','It is now time for ')+pname(ck,D.friday),sub:T('الساعة ','at ')+fmt(p[ck])}; }
+  if(D.justNow){ const ck=KEYS[D.cur]; return {now:true,lbl:'',cd:(ck==='dhuhr'&&D.friday)?T('حان الآن وقت صلاة الجمعة',"It is time for Jumu'ah"):T('حان الآن وقت أذان صلاة ','It is now time for ')+pname(ck,D.friday),sub:T('الساعة ','at ')+fmt(p[ck])}; }
   let lbl=pname(k,D.friday)+' '+T('بعد','in'), sub=T('الأذان ','Adhan ')+fmt(D.nextMin);
   if(D.ramadan&&k==='maghrib'){ lbl=T('الإفطار بعد','Iftar in'); sub=T('المغرب ','Maghrib ')+fmt(D.nextMin); }
   if(D.ramadan&&k==='fajr'){ lbl=T('الإمساك بعد','Imsak in'); sub=T('الفجر ','Fajr ')+fmt(D.nextMin); }
@@ -174,8 +174,8 @@ const Alerts = (()=>{
     if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(T('الزّيج','Al-Zij'),o):new Notification(T('الزّيج','Al-Zij'),o)).catch(()=>{});
     else new Notification(T('الزّيج','Al-Zij'),o); }catch(e){} }
   function textOf(kind,k,cfg,fri){ const n=pname(k,fri);
-    if(kind==='pre') return EN()?n+' adhan in '+mins(cfg.min):'بعد '+mins(cfg.min)+' أذان '+n;
-    if(kind==='adhan') return EN()?'🕌 It is now time for the '+n+' adhan':'🕌 حان الآن موعد أذان '+n;
+    if(kind==='pre') return EN()?n+' adhan in '+mins(cfg.min):'أذان صلاة '+n+' بعد '+mins(cfg.min);
+    if(kind==='adhan') return EN()?'🕌 It is now time for the '+n+' adhan':'🕌 حان الآن وقت أذان صلاة '+n;
     if(k==='dhuhr'&&fri) return EN()?'🕌 It is now time for the iqamah':'🕌 حان الآن وقت إقامة الصلاة';   // Friday: for someone away from the mosque — not ours to name
     return EN()?'🕌 It is now time for the '+n+' iqamah':'🕌 حان الآن وقت إقامة صلاة '+n; }
   function fire(kind,k,cfg,fri){ const text=textOf(kind,k,cfg,fri); lastSnd=cfg.snd; const heard=play(cfg.snd); banner(text,kind==='adhan'?60:20,heard||cfg.snd==='silent'); notify(text); }
