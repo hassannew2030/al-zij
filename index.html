@@ -1148,7 +1148,7 @@ window.ZIJ_CN={day:['يوم واحد','يومان','يومين','أيام','يو
 "حالة الطقس الآن": "Current weather",
 "حان الآن": "It's now time",
 "حان الآن موعد أذان": "It's now time for the Adhan of",
-"حان الآن وقت أذان": "It's now time for the Adhan of", "حان الآن وقت أذان صلاة": "It's now time for the Adhan of", "أذان صلاة": "Adhan of", "مضى على أذان صلاة": "Since the Adhan of",
+"حان الآن وقت أذان": "It's now time for the Adhan of", "خطبة الجمعة": "Friday sermon", "حان الآن وقت أذان صلاة": "It's now time for the Adhan of", "أذان صلاة": "Adhan of", "مضى على أذان صلاة": "Since the Adhan of",
 "حان الآن وقت إقامة صلاة": "It's now time for the Iqamah of",
 "حاول مرة أخرى": "Try again",
 "حتى لو أعطى الـGPS قراءة مختلفة": "even if GPS gives a different reading",
@@ -6176,6 +6176,7 @@ function tick(){
   // prayer row
   // the gold box sits on what is coming next; only in the first minutes after an adhan it stays on that prayer
   const focusI=phase!=='next'?curI:nextI;   // the gold box stays on the prayer until its prayer time is over (the same phases)
+  window.zijFocusKey=list[focusI]?list[focusI][0]:null;   // review 10 Dec: the clock dial highlights this same prayer
   $('hRow').innerHTML=list.map((x,i)=>`<div class="pc${x[0]==='sunrise'?' minor':''}${i===focusI?' cur':''}${i===nextI&&i!==focusI?' next':''}">${zijPrIcon(x[0])}<div class="pn">${x[1]}</div><div class="pt">${fmt(i===nextI?nextMin:p[x[0]]).replace(/ [صم]$/,'')}</div></div>`).join('');
   // context note: one line, only when there is something worth saying today
   const ph=Ephemeris.moonPhase(now),notes=[];
@@ -6518,10 +6519,10 @@ function renderPrayer(){
   const afterIq=iqC>0&&sinceC>=iqC?sinceC-iqC:-1;
   /* 9 Dec (later): once the prayer is over (10 minutes after the iqamah — about half an hour after the adhan) the row closes:
      no tag and no highlight; only the next prayer's row stays marked, with its countdown. Friday: the same, from the sermon. */
-  const lineDone=fridayDhuhr?sinceC>=Math.max(25,friIqL)+PRAY_MIN:(afterIq>=PRAY_MIN||(iqC<=0&&sinceC>=25));
+  const lineDone=fridayDhuhr?sinceC>=(friIqL||25)+PRAY_MIN:   /* review 10 Dec: the same end as the home card (friIq||25) */(afterIq>=PRAY_MIN||(iqC<=0&&sinceC>=25));
   const lineTag=afterIq<0||lineDone?'':'<span class="tag el">تُقام الصلاة الآن</span>';
-  const curTag=lineDone?'':!fridayDhuhr&&lineTag?lineTag:(sinceC>=0&&sinceC<(fridayDhuhr?Math.max(25,friIqL):25))?(fridayDhuhr?(friIqL&&sinceC<friIqL?'<span class="tag el">باقي على الإقامة <b style="font-family:\'EB Garamond\',serif;direction:ltr;unicode-bidi:isolate">'+ar(two(Math.floor((friIqL-sinceC)))+':'+two(Math.floor((friIqL-sinceC)*60%60)))+'</b></span>':(sinceC<1?'<span class="tag el">حان الآن</span>':'<span class="tag el">خطبة الجمعة</span>')):'<span class="tag el">مضى على الأذان <b style="font-family:\'EB Garamond\',serif;direction:ltr;unicode-bidi:isolate">'+sTxt+'</b></span>'):'<span class="tag el">تُقام الصلاة الآن</span>';
-  const rowsP=L.map((x,i)=>`<li class="${x[0]==='sunrise'?'minor':''}${i===cur&&!lineDone?' cur':''}${i===nx?' next':''}"><span class="n">${zijPrIcon(x[0])}${x[1]}${i===cur&&iqTag&&i!==nx?iqTag:i===cur&&x[0]!=='sunrise'&&i!==nx?curTag:''}${i===nx?'<span class="tag cd">'+nxWord+' <b style="font-family:\'EB Garamond\',serif;direction:ltr;unicode-bidi:isolate">'+cdTxt+'</b></span>':''}</span><span class="t">${fmt(i===nx?nmin:p[x[0]])}</span></li>`);
+  const curTag=lineDone?'':!fridayDhuhr&&lineTag?lineTag:(sinceC>=0&&sinceC<(fridayDhuhr?(friIqL||25):25))?(fridayDhuhr?(sinceC<1?'<span class="tag el">حان الآن</span>':friIqL&&sinceC<friIqL?'<span class="tag el">باقي على الإقامة <b style="font-family:\'EB Garamond\',serif;direction:ltr;unicode-bidi:isolate">'+ar(two(Math.floor((friIqL-sinceC)))+':'+two(Math.floor((friIqL-sinceC)*60%60)))+'</b></span>':'<span class="tag el">خطبة الجمعة</span>'):'<span class="tag el">مضى على الأذان <b style="font-family:\'EB Garamond\',serif;direction:ltr;unicode-bidi:isolate">'+sTxt+'</b></span>'):'<span class="tag el">تُقام الصلاة الآن</span>';
+  const rowsP=L.map((x,i)=>`<li class="${x[0]==='sunrise'?'minor':''}${i===cur&&!lineDone&&x[0]!=='sunrise'?' cur':''}${i===nx?' next':''}"><span class="n">${zijPrIcon(x[0])}${x[1]}${i===cur&&iqTag&&i!==nx?iqTag:i===cur&&x[0]!=='sunrise'&&i!==nx?curTag:''}${i===nx?'<span class="tag cd">'+nxWord+' <b style="font-family:\'EB Garamond\',serif;direction:ltr;unicode-bidi:isolate">'+cdTxt+'</b></span>':''}</span><span class="t">${fmt(i===nx?nmin:p[x[0]])}</span></li>`);
   rowsP.splice(2,0,`<li class="minor extra"><span class="n">${zijPrIcon('duha')}الضحى <small>يبدأ</small></span><span class="t">${fmt(duha)}</span></li>`);
   rowsP.push(`<li class="minor extra"><span class="n">${zijPrIcon('night')}ثلث الليل الأخير ${window.ZIJ_LANG==='en'?'<small data-notr>(Qiyam al-Layl)</small>':'<small>قيام الليل</small>'}</span><span class="t">${fmt(third)}</span></li>`);
   $('pList').innerHTML=rowsP.join('');
@@ -8258,9 +8259,9 @@ ${clipDefs}<clipPath id="zdMoonClip"><circle r="13"/></clipPath></defs><g id="zd
     const NF=document.body.classList.contains('zv-k')?31:25;
     if(d24){
       // next prayer (sunrise counts as an event, like the hero card)
-      let nx=-1;T.forEach((t,i)=>{if(nx<0&&t>nm)nx=i;});   // after Isha nothing of today is ahead — the hero card counts to Fajr
+      let nx=window.zijFocusKey?KEYS.indexOf(window.zijFocusKey):-1;if(nx<0)T.forEach((t,i)=>{if(nx<0&&t>nm)nx=i;});   // the card's prayer (review 10 Dec)
       T.forEach((t,i)=>{const tmr=aftM&&i<2,tl=(tmr?(en?'tmrw ':'غدًا '):'')+f12(t);
-        L.push({a:ga(t),t,key:KEYS[i],name:nmOf(i,0),time:tl,fs:33,ft:33,next:i===nx,past:t<nm,kind:'p'});});
+        L.push({a:ga(t),t,key:KEYS[i],name:nmOf(i,0),time:tl,fs:33,ft:33,next:i===nx,past:i!==nx&&t<nm,kind:'p'});});
       L.push({a:ga(midN),t:midN,key:'mid',name:MIDN,time:f12(midN),fs:NF,ft:NF,kind:'n',past:midN<nm});
       L.push({a:ga(third),t:third,key:'third',name:THIRD,time:f12(third),fs:NF,ft:NF,kind:'n',past:third<nm});
     }else{
@@ -8283,12 +8284,13 @@ ${clipDefs}<clipPath id="zdMoonClip"><circle r="13"/></clipPath></defs><g id="zd
       if(nm<midP){ev=[['isha',py.isha-1440]];marks=[['mid',midP]];}
       else if(nm<SR1){ev=[['fajr',p.fajr],['sunrise',p.sunrise]];marks=[['mid',midP],['third',thP]];}
       else if(nm<p.isha){ev=[['dhuhr',p.dhuhr],['asr',p.asr],['maghrib',p.maghrib],['isha',p.isha]];marks=nm>=p.maghrib?[['mid',midT]]:[];}
-      else if(nm<midT){ev=[['isha',p.isha]];marks=[['mid',midT]];}
+      else if(nm<midT){ev=[['isha',p.isha],['fajr',pt.fajr+1440]];marks=[['mid',midT]];}   // review 10 Dec: after Isha the card counts to Fajr, so Fajr is on the dial
       else{ev=[['fajr',pt.fajr+1440],['sunrise',pt.sunrise+1440]];marks=[['mid',midT],['third',thT]];}
       const EVh=ev.map(([k,t])=>({i:KI(k),k,t}));
-      let nx12=-1;EVh.forEach((e,j)=>{if(nx12<0&&e.t>nm-10)nx12=j;});
+      const fk=window.zijFocusKey;let nx12=fk?EVh.findIndex(e=>e.k===fk&&e.t>nm-720):-1;   // review 10 Dec: the prayer the card shows, not «10 minutes after the adhan»
+      if(nx12<0)EVh.forEach((e,j)=>{if(nx12<0&&e.t>nm-10)nx12=j;});
       EVh.forEach((e,j)=>{const tl=f12(e.t);
-        L.push({a:ga(e.t),t:e.t,key:e.k,name:nmOf(e.i,Math.floor(e.t/1440)),time:tl,fs:33,ft:33,next:j===nx12,past:e.t<nm-10,kind:'p'});});
+        L.push({a:ga(e.t),t:e.t,key:e.k,name:nmOf(e.i,Math.floor(e.t/1440)),time:tl,fs:33,ft:33,next:j===nx12,past:j!==nx12&&e.t<nm-10,kind:'p'});});
       // inside the last third: «الثلث الأخير — حتى ٥:٢٠» over the lit ring, in place of its mark
       const inThird=nm>=mN+(fN-mN)*2/3&&nm<fN;
       marks.forEach(([key,t])=>{if(key==='third'&&inThird)return;
@@ -8402,7 +8404,7 @@ ${clipDefs}<clipPath id="zdMoonClip"><circle r="13"/></clipPath></defs><g id="zd
        dial then kept the first (calculated) minutes: «المغرب ٥:٤٢» on the ring against «٥:٤٣» on the card. Every second the six
        times are read again; a change redraws the dial. */
     if(now-sigT>1000){sigT=+now;try{const q=observer.realPrayerTimes(now,hijriCal.fromGregorian(now));sig=['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(k=>q[k]).join(',');}catch(e){}}
-    const key=Math.floor(now.getTime()/60000)+'|'+(window.ZIJ_LANG||'')+'|'+(typeof observer!=='undefined'&&observer.lat)+'|'+D24()+'|'+sig;
+    const key=Math.floor(now.getTime()/60000)+'|'+(window.ZIJ_LANG||'')+'|'+(typeof observer!=='undefined'&&observer.lat)+'|'+D24()+'|'+sig+'|'+window.zijFocusKey;
     if(key!==lastKey||(sig&&sig!==drawnSig)){lastKey=key;drawStatic(now);}drawHands(now);}
   /* beta test switch «١٢ ساعة / ٢٤ ساعة» under the dial — the 12-hour dial stays one tap away (#29); the choice is kept on this phone */
   {const sw=document.createElement('div');sw.id='zd24Sw';sw.setAttribute('data-notr','');sw.setAttribute('data-nodigit','');
@@ -9251,6 +9253,8 @@ ${c.friAdhan?friAdBlk(k,c):''}${c.friIqama?friBlk(k,c.friIqama):''}
   window.zijAlerts={
     // #138: the iqamah minutes as they are today (the Ministry's gap, Ramadan included, unless the user chose one) — the app schedules from these
     get:()=>{const g=JSON.parse(JSON.stringify(S));P.forEach(([k])=>{if(g.p[k])g.p[k].iqama.min=iqMin(S.p[k].iqama,k);});return g;},
+    // review 10 Dec: the iqamah minutes of ANY day (the app schedules a week ahead; Ramadan may start or end inside it)
+    iqAt:(k,d)=>iqMin(S.p[k]&&S.p[k].iqama,k,d),
     toggle(){S.on=!S.on;save();render();return S.on;},
     // #14: the welcome's «ابدأ» turns the adhan alert on (and unlocks sound, since it is a tap)
     enableFromWelcome(){S.on=true;save();ac();render();},
