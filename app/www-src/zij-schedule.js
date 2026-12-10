@@ -36,8 +36,8 @@
       title: T('الزّيج', 'Al-Zij'),
       body: function (kind, k, cfg, friday) {
         var n = pname(k, friday);
-        if (kind === 'pre') return EN ? n + ' adhan in ' + mins(cfg.min) : 'بعد ' + mins(cfg.min) + ' أذان ' + n;
-        if (kind === 'adhan') return EN ? '🕌 It is now time for the ' + n + ' adhan' : '🕌 حان الآن وقت أذان ' + n   /* 25 Nov (#100 ④): «وقت», as on the screen */;
+        if (kind === 'pre') return EN ? n + ' adhan in ' + mins(cfg.min) : 'أذان صلاة ' + n + ' بعد ' + mins(cfg.min);
+        if (kind === 'adhan') return EN ? '🕌 It is now time for the ' + n + ' adhan' : '🕌 حان الآن وقت أذان صلاة ' + n   /* «وقت أذان صلاة …», as on the screen */;
         // Friday's optional iqamah is for someone praying away from the mosque — whether it is Jumu'ah or Dhuhr is not ours to name
         if (k === 'dhuhr' && friday) return EN ? '🕌 It is now time for the iqamah' : '🕌 حان الآن وقت إقامة الصلاة';
         return EN ? '🕌 It is now time for the ' + n + ' iqamah' : '🕌 حان الآن وقت إقامة صلاة ' + n;
@@ -85,6 +85,8 @@
           var base = localToEpoch(day.y, day.m, day.d, shown, day.off);
           // Friday: Dhuhr's iqamah has its own setting, off unless the user chose it (praying away from the mosque)
           var iq = k === 'dhuhr' && friday ? (c.friIqama || null) : c.iqama;
+          // that day's own gap when the page gives it (Ramadan starts or ends inside the planned days)
+          if (iq && !(k === 'dhuhr' && friday) && day.iq && isFinite(day.iq[k])) iq = { on: iq.on, min: day.iq[k], snd: iq.snd, auto: iq.auto };
           // this prayer's main alert: the adhan, or (adhan off) the before-adhan alert, else the iqamah
           var main = c.adhan && c.adhan.on ? 'adhan' : c.pre && c.pre.on ? 'pre' : iq && iq.on ? 'iqama' : null;
           [['pre', c.pre, -1], ['adhan', c.adhan, 0], ['iqama', iq, 1]].forEach(function (A) {
