@@ -1,0 +1,45 @@
+# Replace store screenshot 2 (the alerts card) on the Arabic and the English page, with the API key
+# (the same secrets as the TestFlight job), so no Apple Account sign-in is needed. Runs only from a push to this
+# branch; the report is committed back to the branch as docs/store/card2/upload-report/.
+name: Store card 2 (App Store Connect API)
+on:
+  push:
+    branches: [pending/store-card2]
+    paths: ['tools/store_card2.py', '.github/workflows/store-card2.yml', 'docs/store/card2/**']
+permissions: { contents: write }
+concurrency: { group: store-card2, cancel-in-progress: false }
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    env:
+      KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+      ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secrets present?
+        run: for v in KEY_ID ISSUER; do [ -n "${!v}" ] || { echo "::error::secret for $v is missing"; exit 1; }; done
+      - name: API key file
+        env: { P8: '${{ secrets.APPSTORE_KEY_P8 }}' }
+        run: |
+          mkdir -p ~/private_keys
+          python3 - "$HOME/private_keys/key.p8" <<'PY'
+          import os, re, sys, textwrap
+          t = os.environ.get('P8', '')
+          t = re.sub(r'(?i)(BEGIN|END)\s*(EC\s*)?PRIVATE\s*KEY', ' ', t)
+          body = re.sub(r'[^A-Za-z0-9+/=]', '', t)
+          open(sys.argv[1], 'w').write('-----BEGIN PRIVATE KEY-----\n' + '\n'.join(textwrap.wrap(body, 64)) + '\n-----END PRIVATE KEY-----\n')
+          PY
+          openssl pkey -in ~/private_keys/key.p8 -noout && echo "API key file OK"
+      - run: pip install --quiet "pyjwt[crypto]" requests
+      - name: Replace card 2
+        env: { KEY_FILE: /home/runner/private_keys/key.p8 }
+        run: python3 tools/store_card2.py "docs/store/card2/2-التنبيهات.png" docs/store/card2/2-alerts.png docs/store/card2/upload-report
+      - name: Commit the report to this branch
+        if: always()
+        run: |
+          [ -d docs/store/card2/upload-report ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/store/card2/upload-report
+          git commit -m "store card 2: upload report (run ${{ github.run_id }})" || exit 0
+          git push origin HEAD:pending/store-card2
