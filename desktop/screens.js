@@ -291,8 +291,8 @@ Z.screens.prayer = (()=>{
       :(D.p.est&&(D.p.est.fajr||D.p.est.isha))?T('الفجر أو العشاء مقدّر اليوم: الشفق عندك لا يغيب.','Fajr or Isha is estimated today: twilight does not end here.'):'';
     $('pMethod').innerHTML=`${T('الطريقة: ','Method: ')}${esc(EN()?M.replace(/_/g,' '):(CALC_NAMES[M]||M))}${observer.calcMethod==='AUTO'?T(' (تلقائي حسب البلد)',' (automatic by country)'):''}`+
       (off?` · <b style="color:var(--teal)">${T('من جدول تقويم أم القرى الرسمي — ','from the official Umm al-Qura table — ')}${esc(EN()?off.en:off.ar)}</b>`:'')+
-      ` · <a href="#more" id="pToMore">${T('غيّرها','change')}</a>`+(est?`<br><span style="color:var(--amber)">⚠️ ${est}</span>`:'');
-    $('pToMore').onclick=e=>{ e.preventDefault(); go('more',{sec:'calc'}); };
+      (est?`<br><span style="color:var(--amber)">⚠️ ${est}</span>`:'');
+    if($('pToMore')) $('pToMore').onclick=e=>{ e.preventDefault(); go('more',{sec:'calc'}); };
     const pt=D.pt, td=new Date(now.getTime()+864e5), tl=localParts(td);
     $('pTomD').textContent=L2(WD[tl.wd])+' · '+hijriText(D.ht);
     $('pTom').innerHTML=KEYS.map(k=>`<div><span>${pname(k,tl.wd===5)}</span><b class="num">${fmt(pt[k])}</b></div>`).join('');

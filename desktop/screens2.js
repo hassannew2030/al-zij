@@ -194,7 +194,7 @@ ${mk(21.4225,39.8262,'<rect x="-6" y="-6" width="12" height="12" fill="#111" str
 /* ==================== more: settings, help, checks, about ==================== */
 Z.screens.more = (()=>{
   const el=$('scr-more'); let built=false, sec='place';
-  const SECS=[['g',T('إعداداتي','My settings')],['place',T('الموقع','Location')],['calc',T('طريقة الحساب','Calculation')],['hijri',T('التاريخ الهجري','Hijri date')],['view',T('العرض والخط','Display & type')],
+  const SECS=[['g',T('إعداداتي','My settings')],['place',T('الموقع','Location')],['hijri',T('التاريخ الهجري','Hijri date')],['view',T('العرض والخط','Display & type')],
     ['g',T('مساعدة','Help')],['guide',T('دليل الساعتين','Guide to the clocks')],['install',T('ثبّت الزيج','Install Al-Zij')],['share',T('شارك الزيج','Share Al-Zij')],['help',T('عندي مشكلة','I have a problem')],
     ['g',T('للمتخصصين','For specialists')],['check',T('التحقق من الأرقام','Check the numbers')],['data',T('كل الأرقام','All the numbers')],['g',T('عن الزيج','About')],['about',T('عن الزيج','About Al-Zij')]];
   function build(){ el.innerHTML=`<div class="mgrid"><nav class="card mnav" aria-label="${T('أقسام المزيد','Sections')}">${SECS.map(([k,n])=>k==='g'?`<div class="grp">${n}</div>`:`<button type="button" data-sec="${k}">${n}</button>`).join('')}</nav><div class="mbody" id="mBody"></div></div>`;
