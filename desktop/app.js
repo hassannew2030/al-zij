@@ -89,7 +89,7 @@ function dayOf(at){
   // current and next (homeJs): sunrise counts as an event; before Fajr we are still in Isha time
   let cur=-1; KEYS.forEach((k,i)=>{ if(nm>=p[k]) cur=i; }); const afterMidnight=cur===-1; if(afterMidnight) cur=5;
   let next=KEYS.findIndex(k=>p[k]>nm), nextMin; if(next===-1){ next=0; nextMin=pt.fajr+1440; } else nextMin=p[KEYS[next]];
-  const since=!afterMidnight?nm-p[KEYS[cur]]:999, curIsPrayer=KEYS[cur]!=='sunrise', justNow=curIsPrayer&&since<10;
+  const since=!afterMidnight?nm-p[KEYS[cur]]:999, curIsPrayer=KEYS[cur]!=='sunrise', justNow=curIsPrayer&&since<1;   // 11 Dec: «حان الآن» is the adhan's minute only, as on the main site
   // the night in progress (or tonight): Maghrib → Fajr; Isha ends at its middle; the last third starts at 2/3 (prayer tab, #51)
   let mN=p.maghrib,fN=pt.fajr+1440,iN=p.isha; if(nm<p.fajr){ mN=py.maghrib-1440; fN=p.fajr; iN=py.isha-1440; }
   const midN=(mN+fN)/2, third=mN+(fN-mN)*2/3;
@@ -264,7 +264,7 @@ function boot(){
   Z.on('tick',now=>{
     const D=dayOf(new Date());
     $('placeTxt').textContent=placeName();
-    const nx=$('nextPill'); nx.querySelector('span').textContent=D.justNow?T('حان الآن','Now'):pname(KEYS[D.next],D.friday)+' '+T('بعد','in');
+    const nx=$('nextPill'); nx.querySelector('span').textContent=D.justNow?T('حان الآن','Now'):(KEYS[D.next]==='sunrise'||EN()?pname(KEYS[D.next],D.friday):'أذان صلاة '+pname(KEYS[D.next],D.friday))+' '+T('بعد','in');
     nx.querySelector('b').textContent=D.justNow?pname(KEYS[D.cur],D.friday):cdText((D.nextMin-D.nm)*60);
   });
   // ask the device for its place silently only when the permission is already granted (beta asks on the first «ابدأ»)
