@@ -28,7 +28,7 @@ parts = [
     ('AstroMath … StarField', between('class AstroMath {', SEP + 'ClockRenderer')),
     ('TrueSkyEngine', between('class TrueSkyEngine {', SEP + 'CompassController')),
     ('MANSION_NAMES', one(r'^(const MANSION_NAMES = \[.*?\];)$', re.M) + '\n'),
-    ('CALC_NAMES / CALC_NOTES', between('const CALC_NAMES = {', 'function initCalcMethodUI(){')),
+    ('CALC_NAMES / CALC_NOTES', between('const CALC_NAMES = {', '// ===== مكبّر التوربيون')),
     ('ZIJ_CITIES', one(r'(const ZIJ_CITIES=\[.*?\]\];)') + '\n'),
     ('kaabaToday (home screen)', between("const _kaaba={day:'',v:null};", '// tourbillon: tap the complication itself')),
     ('ZIJ_COAST', one(r'<script>(window\.ZIJ_COAST=\[.*?\];)</script>') + '\n'),

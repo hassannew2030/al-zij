@@ -223,15 +223,11 @@ Z.screens.more = (()=>{
       $('lSet').onclick=()=>{ const la=parseFloat($('lLat').value), lo=parseFloat($('lLon').value); if(!(Math.abs(la)<=90&&Math.abs(lo)<=180)){ toast(T('إحداثيات غير صحيحة','Invalid coordinates')); return; } setManualPlace(la,lo); render(); };
     }
     else if(sec==='calc'){
-      const m=observer.calcMethod||'AUTO', asr=LS.get('zijAsr')||'', hl=zijHighLatRule(), M=observer.activeMethod();
-      const note=(typeof CALC_NOTES!=='undefined'&&CALC_NOTES[M])||(typeof CALC_NOTES_X!=='undefined'&&CALC_NOTES_X[M])||'';
-      B.innerHTML=card(T('طريقة الحساب','Calculation'),field(T('الطريقة','Method'),`<select id="cM">${opt('AUTO',m,(EN()?'Automatic by country':CALC_NAMES.AUTO)+(m==='AUTO'?' → '+(EN()?M.replace(/_/g,' '):CALC_NAMES[M]):''))}${Object.keys(ZIJ_METHODS).map(k=>opt(k,m,EN()?k.replace(/_/g,' '):(CALC_NAMES[k]||k))).join('')}</select>`,EN()?'':note)+
-        field(T('العصر','Asr'),`<select id="cA">${opt('',asr,T('حسب الطريقة','by the method'))}${opt('shafi',asr,T('الجمهور (ظل = طول الجسم)','Majority (shadow = length)'))}${opt('hanafi',asr,T('الحنفي (ظل = ضعفه)','Hanafi (shadow = twice)'))}</select>`)+
+      const hl=zijHighLatRule();
+      B.innerHTML=card(T('طريقة الحساب','Calculation'),
         field(T('خطوط العرض العالية','High latitudes'),`<select id="cH">${opt('angle',hl,T('نسبة من الليل بالزاوية (الأصل)','share of the night by angle (default)'))}${opt('seventh',hl,T('سُبع الليل','one seventh of the night'))}${opt('middle',hl,T('منتصف الليل','middle of the night'))}</select>`,T('حين لا يغيب الشفق صيفًا','when twilight never ends in summer'))+
         field(T('البلد','Country'),`<span class="num">${esc(zijCountry()||'—')}</span>`,T('يحدد الطريقة التلقائية','sets the automatic method'))+
         field(T('إزاحة المسجد','Mosque offsets'),(()=>{ const o=alLoadOffsets(),k=Object.keys(o); return (k.length?k.map(x=>pname(x)+' '+dg((o[x]>=0?'+':'')+o[x])+T('ث','s')).join(' · '):T('لا يوجد','none'))+` <button class="btn ghost" id="cOff">${T('من سجل الأذان','from the adhan log')}</button>`; })()));
-      $('cM').onchange=e=>{ observer.calcMethod=e.target.value; LS.set('zijCalcMethod',e.target.value); settingsChanged(); render(); };
-      $('cA').onchange=e=>{ if(e.target.value) LS.set('zijAsr',e.target.value); else LS.del('zijAsr'); settingsChanged(); render(); };
       $('cH').onchange=e=>{ LS.set('zijHighLat',e.target.value); settingsChanged(); render(); };
       $('cOff').onclick=()=>go('prayer');
     }
