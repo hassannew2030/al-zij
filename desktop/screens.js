@@ -151,7 +151,6 @@ Z.screens.clock = (()=>{
   return {show(){ if(!built) build(); }};
 })();
 
-const IQ_DEF={fajr:25,dhuhr:20,asr:20,maghrib:10,isha:20};
 /* ==================== the alerts (beta's settings, key zijAlerts; the same three alerts + Friday's iqamah) ==================== */
 const Alerts = (()=>{
   const KEY='zijAlerts', FIRED='zijAlertsFired';
@@ -159,7 +158,7 @@ const Alerts = (()=>{
   const SOUNDS={muezzin:['الأذان بصوت صلاح الدين صالح أحمد','Adhan — Salahuddin Saleh Ahmed'],brass:['نغمة النحاس','Brass chime'],bell:['جرس','Bell'],soft:['نغمة هادئة','Soft tone'],beep:['بيب الساعة الرقمية','Digital watch beep'],silent:['بدون صوت (رسالة فقط)','No sound (message only)']};
   /* 11 Dec 2026 — the main site's own rules (index.html #alertsJs), so this page reads and writes zijAlerts exactly as the site does:
      the default gaps follow the Saudi rule (Ramadan: Fajr and Isha 15) while iqama.auto is on; Friday's adhan has its own sound (silent);
-     no field is dropped on saving; «apply to all» never copies an iqamah gap (#137). */
+     no field is dropped on saving. */
   const SA=()=>{ try{ return typeof zijCountry==='function'&&zijCountry()==='SA'; }catch(e){ return false; } };
   const RAM=d=>{ try{ return hijriCal.fromGregorian(d||new Date()).month===9; }catch(e){ return false; } };
   const iqMin=(c,k,d)=>c&&c.auto!==false?(SA()&&RAM(d)&&(k==='fajr'||k==='isha')?15:IQ[k]):(+((c||{}).min)||0);
@@ -360,18 +359,13 @@ ${c.friAdhan?`<div class="blk"><div class="bh"><span>${T('يوم الجمعة: �
 ${f?`<div class="blk"><div class="bh"><span>④ ${T('إقامة يوم الجمعة','The iqamah on Friday')}<small>${T('مطفأة في الأصل: الإمام يقيم الصلاة في المسجد','Off by default: the imam calls the iqamah in the mosque')}</small></span>${sw(k+'.friIqama.on',f.on,T('إقامة يوم الجمعة','The iqamah on Friday'))}</div>
 <div class="rw${f.on?'':' dim'}"><label>${T('بعده بـ','After by')}</label>${sel(k+'.friIqama.min',Alerts.IQ_MIN,f.min,Alerts.mins)}</div>
 <div class="rw${f.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${snd(k+'.friIqama.snd',f.snd,['bell','soft','brass','silent'])}<button type="button" class="btn ghost" data-try="${f.snd}">🔊 ${T('جرّب','Test')}</button></div>
-<p class="muted" style="font-size:12.5px;margin:6px 0 0">${T('فعّلها إن كنت تصلي خارج المسجد. وقت الأذان لا يتغير.','Turn it on if you pray away from a mosque. The adhan time does not change.')}</p></div>`:''}
-<button type="button" class="btn ghost" data-all="${k}">${T('طبّق إعدادات '+name+' على كل الصلوات','Apply '+name+'’s settings to all prayers')}</button></details>`; }).join('')+`</div>`;
+<p class="muted" style="font-size:12.5px;margin:6px 0 0">${T('فعّلها إن كنت تصلي خارج المسجد. وقت الأذان لا يتغير.','Turn it on if you pray away from a mosque. The adhan time does not change.')}</p></div>`:''}</details>`; }).join('')+`</div>`;
     box.querySelector('[data-k="master"]').addEventListener('change',e=>{ Alerts.set(S=>{ S.on=e.target.checked; }); Alerts.ac(); if(e.target.checked) Alerts.play('bell'); renderAlerts(); });
     const nb=$('aNotif'); if(nb) nb.onclick=()=>{ try{ Notification.requestPermission().then(renderAlerts); }catch(e){} };
     box.querySelectorAll('details[data-p]').forEach(d=>d.addEventListener('toggle',()=>{ if(d.open) openK=d.dataset.p; else if(openK===d.dataset.p) openK=null; }));
     box.querySelectorAll('[data-k]:not([data-k="master"])').forEach(x=>x.addEventListener('change',()=>{ const [k,kind,f]=x.dataset.k.split('.');
       Alerts.set(S=>{ S.p[k][kind][f]=x.type==='checkbox'?x.checked:(f==='min'?+x.value:x.value); if(kind==='iqama'&&f==='min') S.p[k].iqama.auto=false; }); openK=k; if(x.type==='checkbox'&&x.checked) Alerts.ac(); if(f==='snd') Alerts.play(x.value,5,'preview'); renderAlerts(); }));
     box.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{ Alerts.ac(); Alerts.play(b.dataset.try,5,'preview'); });
-    box.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{ Alerts.set(S=>{ const src=S.p[b.dataset.all];
-      Alerts.P5.forEach(k=>{ if(k===b.dataset.all) return; const keepIq=S.p[k].iqama.min, keepAuto=S.p[k].iqama.auto, keepFri=S.p[k].friIqama, keepFriA=S.p[k].friAdhan; S.p[k]=JSON.parse(JSON.stringify(src)); S.p[k].iqama.min=keepIq||IQ_DEF[k]; S.p[k].iqama.auto=keepAuto;   // #137: each prayer keeps its own iqamah gap
-        delete S.p[k].friIqama; if(keepFri) S.p[k].friIqama=keepFri; delete S.p[k].friAdhan; if(keepFriA) S.p[k].friAdhan=keepFriA; }); });
-      renderAlerts(); toast(T('طُبّقت على كل الصلوات، وبقيت لكل صلاة مدة إقامتها','Applied to all prayers; each keeps its own iqamah gap')); });
   }
   /* --- talking clock --- */
   function renderVoice(){

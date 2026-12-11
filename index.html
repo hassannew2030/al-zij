@@ -9144,8 +9144,7 @@ ${P.map(([k])=>{const c=S.p[k];return `<details data-p="${k}"${openK===k?' open'
 <div class="blk"><div class="bh"><span>③ ${T('الإقامة','The iqamah')}<small>${c.friIqama?T('بعد الأذان بمدة تختارها، في غير الجمعة','A set time after the adhan, except on Friday'):T('بعد الأذان بمدة تختارها','A set time after the adhan')}</small></span>${sw(k+'.iqama.on',c.iqama.on)}</div>
 <div class="row${c.iqama.on?'':' dim'}"><label>${T('بعده بـ','After by')}</label><select data-k="${k}.iqama.min"><option value="auto"${c.iqama.auto!==false?' selected':''}>${AUTO_LBL()} (${mins(MIN_OF(k))})</option>${IQ_MIN.map(v=>`<option value="${v}"${c.iqama.auto===false&&+c.iqama.min===v?' selected':''}>${mins(v)}</option>`).join('')}</select></div>
 <div class="row${c.iqama.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${sndSel(k+'.iqama.snd',c.iqama.snd,['bell','soft','brass','beep','silent'])}<button type="button" class="try" data-try="${c.iqama.snd}" data-rep="${repOf(c.iqama)}">🔊 ${T('جرّب','Test')}</button></div>${repRow(k+'.iqama',c.iqama,c.iqama.on)}</div>
-${c.friAdhan?friAdBlk(k,c):''}${c.friIqama?friBlk(k,c.friIqama):''}
-<button type="button" class="all" data-all="${k}">${T('طبّق إعدادات '+(k==='dhuhr'?'الظهر':pname(k))+' على كل الصلوات','Apply '+(k==='dhuhr'?'Dhuhr':pname(k))+'\'s settings to all prayers')}</button></details>`;}).join('')}</div></details></div>`;
+${c.friAdhan?friAdBlk(k,c):''}${c.friIqama?friBlk(k,c.friIqama):''}</details>`;}).join('')}</div></details></div>`;
     box.querySelector('#zAlMaster').onclick=()=>{S.on=!S.on;ac();save();if(S.on)play('bell');render();};
     const nb=box.querySelector('#zAlNotif');if(nb)nb.onclick=()=>{try{Notification.requestPermission().then(render);}catch(e){}};
     box.querySelectorAll('details[data-p]').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)openK=d.dataset.p;else if(openK===d.dataset.p)openK=null;}));
@@ -9157,12 +9156,6 @@ ${c.friAdhan?friAdBlk(k,c):''}${c.friIqama?friBlk(k,c.friIqama):''}
     box.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{ac();play(b.dataset.try,+b.dataset.rep||3,true);});
     {const r=box.querySelector('#zAlIqReset');if(r)r.onclick=()=>{P.forEach(([k])=>{S.p[k].iqama.auto=true;S.p[k].iqama.min=IQ[k];});save();render();   // #138: on/off and sounds stay as they are
       const r2=document.getElementById('zAlIqReset');if(r2)r2.textContent=T('✅ مدد الإقامة على الافتراضي','✅ The iqamah gaps are back to the default');};}
-    box.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const src=S.p[b.dataset.all];
-      // Friday's iqamah belongs to Dhuhr alone: it is never copied to other prayers, and Dhuhr keeps its own when another prayer is copied onto it
-      // #137: each prayer keeps its own iqamah gap (Maghrib 10, Fajr 25…) — copying one gap to all made Maghrib's iqamah ring after 20 minutes
-      P.forEach(([k])=>{if(k===b.dataset.all)return;const keepIq=S.p[k].iqama.min,keepAuto=S.p[k].iqama.auto,keepFri=S.p[k].friIqama,keepFriA=S.p[k].friAdhan;S.p[k]=JSON.parse(JSON.stringify(src));S.p[k].iqama.min=keepIq||IQ[k];S.p[k].iqama.auto=keepAuto;
-        delete S.p[k].friIqama;if(keepFri)S.p[k].friIqama=keepFri;delete S.p[k].friAdhan;if(keepFriA)S.p[k].friAdhan=keepFriA;});
-      save();render();b.textContent=T('✅ طُبّقت على كل الصلوات، وبقيت لكل صلاة مدة إقامتها','✅ Applied to all prayers; each keeps its own iqamah gap');});
   }
 
   /* 4 Dec (#140): the iPhone app's scheduler is bundled inside the app (it changes only with a store build) and knows neither
