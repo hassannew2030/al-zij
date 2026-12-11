@@ -9132,7 +9132,7 @@ html.zij-app .zSh .acts{grid-template-columns:1fr}   /* no printing in the app (
       const iq=k==='dhuhr'&&L.wd===5?c.friIqama:c.iqama; // Friday: Dhuhr's iqamah comes from its own setting, off unless the user chose it
       const iqm=k==='dhuhr'&&L.wd===5?(iq?+iq.min||0:0):iqMin(c.iqama,k,L.now);   // #138
       // #140: on a Friday the before-adhan reminder and the adhan take Friday's own sound (silent unless chosen)
-      const fa=k==='dhuhr'&&L.wd===5&&c.friAdhan?{snd:c.friAdhan.snd,rep:c.friAdhan.rep}:null,ad=fa?{...c.adhan,...fa}:c.adhan,pr=fa?{...c.pre,...fa}:c.pre;
+      const fa=k==='dhuhr'&&L.wd===5&&c.friAdhan?{snd:c.friAdhan.snd,rep:c.friAdhan.rep}:null,ad=fa?{...c.adhan,...fa}:c.adhan,pr=fa&&fa.snd==='silent'?{...c.pre,snd:'silent'}:c.pre;   // 11 Dec: the reminder keeps its own sound on Friday (never the adhan); silent only with a silent Friday adhan
       [['pre',t-c.pre.min,pr],['adhan',t,ad],['iqama',t+iqm,iq]].forEach(([kind,at,cfg])=>{
         if(!cfg||!cfg.on)return;const id=k+'.'+kind;
         if(L.nm>=at&&L.nm<at+1&&fired[id]!==L.key){fired[id]=L.key;LS.set(FIRED,JSON.stringify(fired));fire(kind,k,cfg);}
@@ -9181,7 +9181,7 @@ html.zij-app .zSh .acts{grid-template-columns:1fr}   /* no printing in the app (
     if(c.friIqama)a.push(`<span class="chip${c.friIqama.on?' on':''}">${T('إقامة الجمعة','Friday iqamah')} ${c.friIqama.on?mins(c.friIqama.min)+(c.friIqama.snd==='silent'?' 🔇':''):'—'}</span>`);return a.join('');}
   // ④ under Dhuhr: Friday's iqamah, with its own switch and minutes (10 Nov) — off by default
   // ⑤ under Dhuhr: Friday's adhan sound (#140, 4 Dec) — silent by default: at Jumu'ah the worshipper is in the mosque as the imam comes in
-  const friAdBlk=(k,c)=>`<div class="blk" data-fri-adhan><div class="bh"><span>④ ${T('يوم الجمعة: قبل الأذان والأذان','Friday: before the adhan and the adhan')}<small>${T('بلا صوت في الأصل: تكون في المسجد والإمام يدخل','Silent by default: you are in the mosque as the imam comes in')}</small></span></div>
+  const friAdBlk=(k,c)=>`<div class="blk" data-fri-adhan><div class="bh"><span>④ ${T('يوم الجمعة: الأذان','Friday: the adhan')}<small>${T('بلا صوت في الأصل: تكون في المسجد والإمام يدخل','Silent by default: you are in the mosque as the imam comes in')}</small></span></div>
 <div class="row${c.adhan.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${sndSel(k+'.friAdhan.snd',c.friAdhan.snd,['silent','muezzin','brass','bell','soft','beep'])}<button type="button" class="try" data-try="${c.friAdhan.snd}" data-rep="${repOf(c.friAdhan)}">🔊 ${T('جرّب','Test')}</button></div>${repRow(k+'.friAdhan',c.friAdhan,true)}
 <div class="note" style="margin:6px 0 0">${T('اختر لهما صوتًا إن كنت تصلي الظهر في بيتك. يظهر التنبيه على الشاشة في الحالتين، ووقت الأذان لا يتغير.','Choose a sound if you pray Dhuhr at home. The alerts show on the screen either way; the adhan time does not change.')}</div></div>`;
   const friBlk=(k,f)=>`<div class="blk" data-fri><div class="bh"><span>⑤ ${T('إقامة يوم الجمعة','The iqamah on Friday')}<small>${T('مطفأة في الأصل: الإمام يقيم الصلاة في المسجد','Off by default: the imam calls the iqamah in the mosque')}</small></span>${sw(k+'.friIqama.on',f.on)}</div>
@@ -9208,7 +9208,7 @@ ${canNotif?`<button type="button" class="try" id="zAlNotif" style="margin-bottom
 ${P.map(([k])=>{const c=S.p[k];return `<details data-p="${k}"${openK===k?' open':''}><summary><b>${pname(k)}</b><span class="chips">${chips(c,k)}</span></summary>
 <div class="blk"><div class="bh"><span>① ${T('قبل الأذان','Before the adhan')}<small>${T('تذكير يسبق الأذان','A reminder ahead of the adhan')}</small></span>${sw(k+'.pre.on',c.pre.on)}</div>
 <div class="row${c.pre.on?'':' dim'}"><label>${T('قبله بـ','Ahead by')}</label>${sel(k+'.pre.min',PRE_MIN,c.pre.min,mins)}</div>
-<div class="row${c.pre.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${sndSel(k+'.pre.snd',c.pre.snd,['soft','bell','brass','beep','silent'])}<button type="button" class="try" data-try="${c.pre.snd}" data-rep="${repOf(c.pre)}">🔊 ${T('جرّب','Test')}</button></div>${repRow(k+'.pre',c.pre,c.pre.on)}${c.friAdhan?`<div class="note" style="margin:4px 0 0">${T('يوم الجمعة صوته في ④ أدناه.','On Friday its sound is in ④ below.')}</div>`:''}</div>
+<div class="row${c.pre.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${sndSel(k+'.pre.snd',c.pre.snd,['soft','bell','brass','beep','silent'])}<button type="button" class="try" data-try="${c.pre.snd}" data-rep="${repOf(c.pre)}">🔊 ${T('جرّب','Test')}</button></div>${repRow(k+'.pre',c.pre,c.pre.on)}${c.friAdhan?`<div class="note" style="margin:4px 0 0">${T('يوم الجمعة: يبقى صوته، ويصمت إن كان أذان الجمعة ④ بلا صوت.','On Friday: it keeps its sound, and is silent if the Friday adhan ④ is silent.')}</div>`:''}</div>
 <div class="blk"><div class="bh"><span>② ${T('الأذان','The adhan')}<small>${T('عند دخول الوقت','When the time begins')}</small></span>${sw(k+'.adhan.on',c.adhan.on)}</div>
 <div class="row${c.adhan.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${sndSel(k+'.adhan.snd',c.adhan.snd,['muezzin','brass','bell','soft','beep','silent'])}<button type="button" class="try" data-try="${c.adhan.snd}" data-rep="${repOf(c.adhan)}">🔊 ${T('جرّب','Test')}</button></div>${repRow(k+'.adhan',c.adhan,c.adhan.on)}${c.friAdhan?`<div class="note" style="margin:4px 0 0">${T('يوم الجمعة صوته في ④ أدناه.','On Friday its sound is in ④ below.')}</div>`:''}
 </div>
@@ -9216,7 +9216,7 @@ ${P.map(([k])=>{const c=S.p[k];return `<details data-p="${k}"${openK===k?' open'
 <div class="row${c.iqama.on?'':' dim'}"><label>${T('بعده بـ','After by')}</label><select data-k="${k}.iqama.min"><option value="auto"${c.iqama.auto!==false?' selected':''}>${AUTO_LBL()} (${mins(MIN_OF(k))})</option>${IQ_MIN.map(v=>`<option value="${v}"${c.iqama.auto===false&&+c.iqama.min===v?' selected':''}>${mins(v)}</option>`).join('')}</select></div>
 <div class="row${c.iqama.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${sndSel(k+'.iqama.snd',c.iqama.snd,['bell','soft','brass','beep','silent'])}<button type="button" class="try" data-try="${c.iqama.snd}" data-rep="${repOf(c.iqama)}">🔊 ${T('جرّب','Test')}</button></div>${repRow(k+'.iqama',c.iqama,c.iqama.on)}</div>
 ${c.friAdhan?friAdBlk(k,c):''}${c.friIqama?friBlk(k,c.friIqama):''}
-<button type="button" class="all" data-all="${k}">${T('طبّق إعدادات '+pname(k)+' على كل الصلوات','Apply '+pname(k)+'\'s settings to all prayers')}</button></details>`;}).join('')}</div></details></div>`;
+<button type="button" class="all" data-all="${k}">${T('طبّق إعدادات '+(k==='dhuhr'?'الظهر':pname(k))+' على كل الصلوات','Apply '+(k==='dhuhr'?'Dhuhr':pname(k))+'\'s settings to all prayers')}</button></details>`;}).join('')}</div></details></div>`;
     box.querySelector('#zAlMaster').onclick=()=>{S.on=!S.on;ac();save();if(S.on)play('bell');render();};
     const nb=box.querySelector('#zAlNotif');if(nb)nb.onclick=()=>{try{Notification.requestPermission().then(render);}catch(e){}};
     box.querySelectorAll('details[data-p]').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)openK=d.dataset.p;else if(openK===d.dataset.p)openK=null;}));
@@ -9249,7 +9249,8 @@ ${c.friAdhan?friAdBlk(k,c):''}${c.friIqama?friBlk(k,c.friIqama):''}
             if(!n||!SS[n.prayer]||!/^(pre|adhan|iqama)$/.test(n.kind||''))return;const c=SS[n.prayer];
             let fri=false;if(/^\d{4}-\d\d-\d\d$/.test(n.date||'')){const q=n.date.split('-').map(Number);fri=new Date(Date.UTC(q[0],q[1]-1,q[2])).getUTCDay()===5;}
             let cfg=n.kind==='iqama'?(fri&&n.prayer==='dhuhr'&&c.friIqama?c.friIqama:c.iqama):c[n.kind];
-            if(fri&&n.prayer==='dhuhr'&&c.friAdhan&&n.kind!=='iqama')cfg={...cfg,snd:c.friAdhan.snd,rep:c.friAdhan.rep};
+            if(fri&&n.prayer==='dhuhr'&&c.friAdhan&&n.kind==='adhan')cfg={...cfg,snd:c.friAdhan.snd,rep:c.friAdhan.rep};
+            if(fri&&n.prayer==='dhuhr'&&c.friAdhan&&n.kind==='pre'&&c.friAdhan.snd==='silent')cfg={...cfg,snd:'silent'};   // 11 Dec: the reminder never takes the adhan's sound
             try{n.extra=Object.assign({},n.extra||{},{zijPrayer:n.prayer,zijKind:n.kind});}catch(e){}
             if(!cfg)return;const f=cfg.snd==='beep'?beepFile(repOf(cfg)):cfg.snd==='muezzin'?(LS.get('zijAdhanFile')===ADHAN.v?ADHAN.file:F.brass):F[cfg.snd];if(f)n.sound=f;else delete n.sound;});}catch(e){}   // muezzin: the brass chime until his file is written
         return r;};
