@@ -54,7 +54,9 @@ const MOCK = () => {
   rec.geo = [];
   const ZijGeocoder = { forward: async o => { rec.fwd = (rec.fwd || []).concat(o.q); return { results: /قرية/.test(o.q) ? [{ name: 'قرية الاختبار', city: 'قرية الاختبار', admin: 'منطقة الباحة', country: 'السعودية', countryCode: 'SA', lat: 20.1, lon: 41.3, tz: 'Asia/Riyadh' }] : [] }; },
     openSettings: async () => { rec.settings = 1; },
-    reverse: async o => { rec.geo.push(o); return { city: 'جدة', hood: 'الروضة', subAdmin: 'جدة', admin: 'منطقة مكة المكرمة', country: 'السعودية', countryCode: 'SA' }; } };
+    // like Apple's map service, the country follows the place: Toronto (west of Greenwich) is Canada, the rest of the test is Jeddah
+    reverse: async o => { rec.geo.push(o); if (o.lon < -30) return { city: 'Toronto', hood: '', subAdmin: 'Toronto', admin: 'Ontario', country: 'Canada', countryCode: 'CA' };
+      return { city: 'جدة', hood: 'الروضة', subAdmin: 'جدة', admin: 'منطقة مكة المكرمة', country: 'السعودية', countryCode: 'SA' }; } };
   window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { LocalNotifications, Filesystem, WebView, ZijGeocoder, App: { addListener: () => {} } } };
 };
 
