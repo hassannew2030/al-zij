@@ -1,7 +1,7 @@
-/* Al-Zij engine — copied verbatim from beta/index.html (build 1794392194) by desktop/tools/build_engine.py.
+/* Al-Zij engine — copied verbatim from beta/index.html (build 1796985091) by desktop/tools/build_engine.py.
    Do not edit by hand: change beta, then run the script again. */
 
-/* ===== AstroMath … StarField · sha256 084e443300de ===== */
+/* ===== AstroMath … StarField · sha256 0ade0fef5b62 ===== */
 class AstroMath {
   static DEGR = Math.PI/180;
   static RADD = 180/Math.PI;
@@ -167,7 +167,7 @@ class Ephemeris {
   }
   // الاعتدال/الانقلاب الجاي (عبور خط طول الشمس مضاعفات 90°)
   static nextSeasonEvent(d){
-    const names = ['اعتدال الربيع (مارس)','انقلاب الصيف (يونيو)','اعتدال الخريف (سبتمبر)','انقلاب الشتاء (ديسمبر)'];
+    const names = ['الاعتدال الربيعي (مارس)','الانقلاب الصيفي (يونيو)','الاعتدال الخريفي (سبتمبر)','الانقلاب الشتوي (ديسمبر)'];
     const idx = (Math.floor(Ephemeris.sun(d).lon/90)+1)%4, target = idx*90;
     const f = t => { let x = AstroMath.normDeg(Ephemeris.sun(t).lon - target); return x > 180 ? x - 360 : x; };
     let t0 = d.getTime(), f0 = f(new Date(t0)); const step = 6*3600000;
@@ -213,8 +213,16 @@ class HijriCalendar {
     if (totalDays === null) return '—';
     const months = Math.floor(totalDays/29.5);
     const days = Math.round(totalDays - months*29.5);
-    if (months <= 0) return totalDays+' يوم';
-    return months+' شهر و'+days+' يوم ('+totalDays+' يوم إجمالاً)';
+    // Arabic counting through zijCount (22 Nov, language review): «شهران و١٩ يومًا (٧٨ يومًا إجمالًا)», not «٢ شهر و١٩ يوم»
+    if (window.ZIJ_LANG === 'en') { const u=(n,w)=>n+' '+w+(n===1?'':'s');
+      if (totalDays === 0) return 'Today'; if (months <= 0) return u(totalDays,'day');
+      return u(months,'month')+(days?' and '+u(days,'day'):'')+' ('+u(totalDays,'day')+' in total)'; }
+    const C=window.zijCount, N=window.ZIJ_CN;
+    if (totalDays === 0) return 'اليوم';
+    if (totalDays === 1) return 'غدًا';
+    if (months <= 0) return C(totalDays, N.day, 'nom');
+    const mo = C(months, N.month, 'nom').replace('شهر واحد','شهر');
+    return mo+(days ? ' و'+C(days, N.day, 'nom').replace('يوم واحد','يوم') : '')+' ('+C(totalDays, N.day, 'nom')+' إجمالًا)';
   }
   // التاريخ الهجري بتقويم أم القرى الرسمي (من Intl في المتصفح) — لو المتصفح ما دعمش، نرجع للخوارزمية الحسابية القديمة
   _initIntl(){
@@ -267,21 +275,37 @@ class HijriCalendar {
 // Inside Saudi Arabia the prayer times come straight from the official table of the nearest official city (within 40 km), the same minutes the
 // Umm al-Qura calendar prints; elsewhere, or for a year not in the tables, the astronomical calculation is used. Files are small (one per city) and kept for offline use.
 window.zijUQ = (function(){
-  const KEY='zijUQcity', MAXKM=40; let idx=null, cur=null, busy=false, lastKey='', want=null;
+  const KEY='zijUQcity', MAXKM=40; let idx=null, cur=null, busy=false, lastKey='', want=null, since=0, fail='';
+  // 4 Dec: a file that never answers must not hold the loader for ever (a report at 7:14 pm said «computed» where 6:57 pm said «from the table»)
+  const get=u=>Promise.race([fetch(u).then(r=>r.json()),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout 8 s')),8000))]);
   try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.y&&s.id) cur=s; }catch(e){}
   const rad=Math.PI/180, km=(a,b,c,d)=>{ const x=Math.sin((c-a)*rad/2)**2+Math.cos(a*rad)*Math.cos(c*rad)*Math.sin((d-b)*rad/2)**2; return 12742*Math.asin(Math.sqrt(x)); };
   async function ensure(lat,lon){
-    const k=lat.toFixed(2)+','+lon.toFixed(2); if(busy||k===lastKey) return; busy=true; lastKey=k;
+    const k=lat.toFixed(2)+','+lon.toFixed(2); if(busy||k===lastKey) return; busy=true; lastKey=k; since=Date.now();
     try{
-      if(!idx) idx=await (await fetch('data/uq/index.json')).json();
+      if(!idx) idx=await get('data/uq/index.json');
       let best=null,bd=1e9; for(const c of idx.cities){ const d=km(lat,lon,c[1],c[2]); if(d<bd){bd=d;best=c;} }
       want = (best && bd<=MAXKM) ? best[0] : 0;
       if(want && !(cur&&cur.id===want)){
-        const j=await (await fetch('data/uq/c/'+best[0]+'.json')).json();
+        const j=await get('data/uq/c/'+best[0]+'.json');
         if(j&&j.y){ cur=j; try{ localStorage.setItem(KEY,JSON.stringify(j)); }catch(e){} }
       }
-    }catch(e){ lastKey=''; }
+      fail='';
+    }catch(e){ lastKey=''; const f=String(e&&e.message||e).slice(0,60); if(f!==fail){ fail=f; try{ window.zijLog&&zijLog('جدول أم القرى','لم يصل: '+f); }catch(x){} } }
     busy=false;
+  }
+  // 4 Dec: why the official table is not in use right now, in words for the report (null = it is in use)
+  function why(lat,lon,d,tz){
+    const nm=id=>{ const c=idx&&idx.cities.find(x=>x[0]===id); return c?c[3]:String(id); };
+    if(Math.abs(tz-3)>1e-9) return 'المنطقة الزمنية ليست غرينتش +3';
+    if(busy&&Date.now()-since>3000) return 'ينتظر ملف الجدول منذ '+Math.round((Date.now()-since)/1000)+' ث';
+    if(fail) return 'ملف الجدول لم يصل ('+fail+')';
+    if(want===0) return 'لا مدينة رسمية في حدود '+MAXKM+' كم';
+    if(!cur) return 'لا جدول محفوظ بعد';
+    if(want!==null&&want!==cur.id) return 'أقرب مدينة صارت '+nm(want)+' وجدولها لم يصل (المحفوظ: '+(cur.ar||nm(cur.id))+')';
+    if(km(lat,lon,cur.lat,cur.lon)>MAXKM) return 'الجدول المحفوظ ('+(cur.ar||'')+') أبعد من '+MAXKM+' كم';
+    const ld=new Date(d.getTime()+tz*3600000); if(!cur.y[ld.getUTCFullYear()]) return 'سنة '+ld.getUTCFullYear()+' ليست في الجدول';
+    return null;
   }
   // official minutes [fajr, sunrise, dhuhr, asr, maghrib, isha] for the local date of d, or null
   function lookup(lat,lon,d,tz){
@@ -291,8 +315,112 @@ window.zijUQ = (function(){
     const o=Math.round((Date.UTC(y,ld.getUTCMonth(),ld.getUTCDate())-Date.UTC(y,0,1))/864e5)*18; if(o<0||o+18>s.length) return null;
     const a=[]; for(let i=0;i<6;i++) a.push(parseInt(s.substr(o+i*3,3),16)); return a;
   }
-  return { ensure, lookup, city:()=>cur, ready:()=>!busy && want!==null && (!want || (cur&&cur.id===want)) };
+  // the official city (≤ 40 km) whose coordinates the formula should use, or null
+  function near(lat,lon){ ensure(lat,lon); return (cur && km(lat,lon,cur.lat,cur.lon)<=MAXKM && (want===null || want===cur.id)) ? cur : null; }
+  return { ensure, lookup, near, why, years:()=>(idx&&idx.years)||[2026,2027,2028,2029,2030], city:()=>cur, ready:()=>!busy && want!==null && (!want || (cur&&cur.id===want)) };
 })();
+// ===== Malaysia: the official JAKIM tables (data/my, from e-solat.gov.my — 13 Nov 2026) =====
+// JAKIM publishes one table per zone (60 zones). The zone is: the user's own pick (المواقيت ← منطقة JAKIM), else the nearest zone reference
+// point inside the user's state (ISO code from the place lookup), else the nearest overall. The minutes are the official file's, untouched.
+window.zijMY = (function(){
+  const KEY='zijMyZoneData', SPECIAL=['JHR01','KDH07','PHG01','PHG05','PHG06','PRK04','PRK07','SBH06','SWK09']; // islands, peaks, special zones: by hand only
+  let idx=null, cur=null, busy=false, lastKey='', want=null;
+  try{ const z=JSON.parse(localStorage.getItem(KEY)||'null'); if(z&&z.y&&z.id) cur=z; }catch(e){}
+  const LS=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};
+  const d2=(a,b,c,d)=>(a-c)**2+((b-d)*Math.cos(a*Math.PI/180))**2;
+  /* JAKIM names each zone by its districts and towns («Kuching, Bau, Lundu, Sematan»), so the place's own names (district, town, city —
+     asked once in Malay from OpenStreetMap and kept) find the zone; the nearest reference point inside the state is only the fallback.
+     13 Nov test: the nearest point alone put Kuching in SWK07 (Fajr 4 min early) and Shah Alam in SGR03 — the names put them right. */
+  const norm=t=>String(t||'').toLowerCase().replace(/\bs\.\s*alam\b/g,'shah alam').replace(/\bsg\.\s*/g,'sungai ').replace(/\bkg\.?\s+/g,'kampung ').replace(/[().]/g,' ').replace(/\s+/g,' ').trim();
+  function byName(C,names){ const hit=[]; for(const z of C){ const parts=norm(z[4]).split(/,|\bdan\b/).map(x=>x.replace(/\b(daerah|bahagian|mukim|jajahan|kecil|seluruh negeri|negeri)\b/g,'').trim()).filter(x=>x.length>2);
+      for(const n of names){ if(parts.some(p=>p===n||(' '+n+' ').includes(' '+p+' ')||(' '+p+' ').includes(' '+n+' '))){ hit.push(z); break; } } } return hit; }
+  function pick(lat,lon){
+    const own=LS('zijMyZone'); if(own&&idx.zones.some(z=>z[0]===own)) return own;
+    const reg=LS('zijRegion'); let A=idx.zones;
+    const inReg=reg?A.filter(z=>z[3].split(' ').includes(reg)):[]; if(inReg.length) A=inReg;
+    let names=[]; try{ const pn=JSON.parse(LS('zijMyPlace')||'null'); if(pn&&Math.abs(pn.lat-lat)<0.02&&Math.abs(pn.lon-lon)<0.02) names=pn.n.map(norm).filter(Boolean); }catch(e){}
+    // a zone that names the place wins, special zones included (Cameron Highlands → PHG06, waktusolat check 13 Nov); by distance only ordinary zones
+    const H=names.length?byName(A,names):[]; let C=H.length?H:A.filter(z=>!SPECIAL.includes(z[0])); if(!C.length) C=A;
+    let best=null,bd=1e9; for(const z of C){const d=d2(lat,lon,z[1],z[2]); if(d<bd){bd=d;best=z;}} return best&&best[0];
+  }
+  // the place's names in Malay, once per spot (~2 km), only in Malaysia and only when online
+  let askedKey='';
+  async function names(lat,lon){
+    const k=lat.toFixed(2)+','+lon.toFixed(2); if(askedKey===k||!navigator.onLine) return false; askedKey=k;
+    try{ const pn=JSON.parse(LS('zijMyPlace')||'null'); if(pn&&Math.abs(pn.lat-lat)<0.02&&Math.abs(pn.lon-lon)<0.02) return false; }catch(e){}
+    try{ const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lon+'&zoom=12&addressdetails=1&accept-language=ms'); if(!r.ok) return false;
+      const a=(await r.json()).address||{};
+      if(a['ISO3166-2-lvl4']) try{ localStorage.setItem('zijRegion',a['ISO3166-2-lvl4'].toUpperCase()); }catch(e){}
+      const n=['city','town','village','suburb','municipality','city_district','district','county','state_district'].map(x=>a[x]).filter(Boolean);
+      try{ localStorage.setItem('zijMyPlace',JSON.stringify({lat,lon,n})); }catch(e){} return true; }catch(e){ return false; }
+  }
+  async function ensure(lat,lon){
+    const k=lat.toFixed(2)+','+lon.toFixed(2)+'|'+LS('zijMyZone')+'|'+LS('zijRegion')+'|'+LS('zijMyPlace').length; if(busy||k===lastKey) return; busy=true; lastKey=k;
+    try{
+      if(!idx) idx=await (await fetch('data/my/index.json')).json();
+      if(!LS('zijMyZone')) await names(lat,lon);
+      want=pick(lat,lon);
+      if(want && !(cur&&cur.id===want)){ const j=await (await fetch('data/my/z/'+want+'.json')).json(); if(j&&j.y){ cur=j; try{ localStorage.setItem(KEY,JSON.stringify(j)); }catch(e){} } }
+    }catch(e){ lastKey=''; }
+    busy=false;
+  }
+  // official minutes [fajr, sunrise, dhuhr, asr, maghrib, isha] for the local (UTC+8) date of d, or null
+  function lookup(lat,lon,d){
+    ensure(lat,lon);
+    if(!cur || (want!==null && want!==cur.id)) return null;
+    const ld=new Date(d.getTime()+8*3600000), y=ld.getUTCFullYear(), s=cur.y[y]; if(!s) return null;
+    const o=Math.round((Date.UTC(y,ld.getUTCMonth(),ld.getUTCDate())-Date.UTC(y,0,1))/864e5)*18; if(o<0||o+18>s.length) return null;
+    const a=[]; for(let i=0;i<6;i++) a.push(parseInt(s.substr(o+i*3,3),16)); return a;
+  }
+  return { ensure, lookup, zone:()=>cur, zones:()=>(idx&&idx.zones)||[], loadIndex:async()=>{ if(!idx) idx=await (await fetch('data/my/index.json')).json(); return idx.zones; } };
+})();
+// ===== Umm al-Qura times for years the bundled tables don't cover (#55, verified 12 Nov 2026) =====
+// Same formula as tools/uq_formula (VSOP87 sun) + the official service's 'lag day' rule found in the research. Against the official tables:
+// Jeddah 2000/2010/2012/2023/2026–2031/2044/2045 = 99.3–99.9% of all six times; all 173 cities 2026–2030 = 99.6–99.8% (worst city 99.0%).
+// Umm al-Qura times from astronomy alone (#55): VSOP87 sun (Meeus abridged, FK5, IAU-1980 nutation, aberration),
+// Fajr 18.5°, Asr shadow 1, decl. at local 24:00 + EoT at 12:00, official rounding, and the official service's
+// IEEE-754 "lag day" (the research rule, verified on 12 official years). Isha = Maghrib + 90 (120 in Ramadan).
+var UQSky=(function(){
+var K={"L0":[[175347046,0,0],[3341656,4.6692568,6283.07585],[34894,4.6261,12566.1517],[3497,2.7441,5753.3849],[3418,2.8289,3.5231],[3136,3.6277,77713.7715],[2676,4.4181,7860.4194],[2343,6.1352,3930.2097],[1324,0.7425,11506.7698],[1273,2.0371,529.691],[1199,1.1096,1577.3435],[990,5.233,5884.927],[902,2.045,26.298],[857,3.508,398.149],[780,1.179,5223.694],[753,2.533,5507.553],[505,4.583,18849.228],[492,4.205,775.523],[357,2.92,0.067],[317,5.849,11790.629],[284,1.899,796.298],[271,0.315,10977.079],[243,0.345,5486.778],[206,4.806,2544.314],[205,1.869,5573.143],[202,2.458,6069.777],[156,0.833,213.299],[132,3.411,2942.463],[126,1.083,20.775],[115,0.645,0.98],[103,0.636,4694.003],[102,0.976,15720.839],[102,4.267,7.114],[99,6.21,2146.17],[98,0.68,155.42],[86,5.98,161000.69],[85,1.3,6275.96],[85,3.67,71430.7],[80,1.81,17260.15],[79,3.04,12036.46],[75,1.76,5088.63],[74,3.5,3154.69],[74,4.68,801.82],[70,0.83,9437.76],[62,3.98,8827.39],[61,1.82,7084.9],[57,2.78,6286.6],[56,4.39,14143.5],[56,3.47,6279.55],[52,0.19,12139.55],[52,1.33,1748.02],[51,0.28,5856.48],[49,0.49,1194.45],[41,5.37,8429.24],[41,2.4,19651.05],[39,6.17,10447.39],[37,6.04,10213.29],[37,2.57,1059.38],[36,1.71,2352.87],[36,1.78,6812.77],[33,0.59,17789.85],[30,0.44,83996.85],[30,2.74,1349.87],[25,3.16,4690.48]],"L1":[[628331966747,0,0],[206059,2.678235,6283.07585],[4303,2.6351,12566.1517],[425,1.59,3.523],[119,5.796,26.298],[109,2.966,1577.344],[93,2.59,18849.23],[72,1.14,529.69],[68,1.87,398.15],[67,4.41,5507.55],[59,2.89,5223.69],[56,2.17,155.42],[45,0.4,796.3],[36,0.47,775.52],[29,2.65,7.11],[21,5.34,0.98],[19,1.85,5486.78],[19,4.97,213.3],[17,2.99,6275.96],[16,0.03,2544.31],[16,1.43,2146.17],[15,1.21,10977.08],[12,2.83,1748.02],[12,3.26,5088.63],[12,5.27,1194.45],[12,2.08,4694.0],[11,0.77,553.57],[10,1.3,6286.6],[10,4.24,1349.87],[9,2.7,242.73],[9,5.64,951.72],[8,5.3,2352.87],[6,2.65,9437.76],[6,4.67,4690.48]],"L2":[[52919,0,0],[8720,1.0721,6283.0758],[309,0.867,12566.152],[27,0.05,3.52],[16,5.19,26.3],[16,3.68,155.42],[10,0.76,18849.23],[9,2.06,77713.77],[7,0.83,775.52],[5,4.66,1577.34],[4,1.03,7.11],[4,3.44,5573.14],[3,5.14,796.3],[3,6.05,5507.55],[3,1.19,242.73],[3,6.12,529.69],[3,0.31,398.15],[3,2.28,553.57],[2,4.38,5223.69],[2,3.75,0.98]],"L3":[[289,5.844,6283.076],[35,0,0],[17,5.49,12566.15],[3,5.2,155.42],[1,4.72,3.52],[1,5.3,18849.23],[1,5.97,242.73]],"L4":[[114,3.142,0],[8,4.13,6283.08],[1,3.84,12566.15]],"L5":[[1,3.14,0]],"B0":[[280,3.199,84334.662],[102,5.422,5507.553],[80,3.88,5223.69],[44,3.7,2352.87],[32,4.0,1577.34]],"B1":[[9,3.9,5507.55],[6,1.73,5223.69]],"R0":[[100013989,0,0],[1670700,3.0984635,6283.07585],[13956,3.05525,12566.1517],[3084,5.1985,77713.7715],[1628,1.1739,5753.3849],[1576,2.8469,7860.4194],[925,5.453,11506.77],[542,4.564,3930.21],[472,3.661,5884.927],[346,0.964,5507.553],[329,5.9,5223.694],[307,0.299,5573.143],[243,4.273,11790.629],[212,5.847,1577.344],[186,5.022,10977.079],[175,3.012,18849.228],[110,5.055,5486.778],[98,0.89,6069.78],[86,5.69,15720.84],[86,1.27,161000.69],[65,0.27,17260.15],[63,0.92,529.69],[57,2.01,83996.85],[56,5.24,71430.7],[49,3.25,2544.31],[47,2.58,775.52],[45,5.54,9437.76],[43,6.01,6275.96],[39,5.36,4694.0],[38,2.39,8827.39],[37,0.83,19651.05],[37,4.9,12139.55],[36,1.67,12036.46],[35,1.84,2942.46],[33,0.24,7084.9],[32,0.18,5088.63],[32,1.78,398.15],[28,1.21,6286.6],[28,1.9,6279.55],[26,4.59,10447.39]],"R1":[[103019,1.10749,6283.07585],[1721,1.0644,12566.1517],[702,3.142,0],[32,1.02,18849.23],[31,2.84,5507.55],[25,1.32,5223.69],[18,1.42,1577.34],[10,5.91,10977.08],[9,1.42,6275.96],[9,0.27,5486.78]],"R2":[[4359,5.7846,6283.0758],[124,5.579,12566.152],[12,3.14,0],[9,3.63,77713.77],[6,1.87,5573.14],[3,5.47,18849.23]],"R3":[[145,4.273,6283.076],[7,3.92,12566.15]],"R4":[[4,2.56,6283.08]],"NUT":[[0,0,0,0,1,-171996,-174.2,92025,8.9],[-2,0,0,2,2,-13187,-1.6,5736,-3.1],[0,0,0,2,2,-2274,-0.2,977,-0.5],[0,0,0,0,2,2062,0.2,-895,0.5],[0,1,0,0,0,1426,-3.4,54,-0.1],[0,0,1,0,0,712,0.1,-7,0],[-2,1,0,2,2,-517,1.2,224,-0.6],[0,0,0,2,1,-386,-0.4,200,0],[0,0,1,2,2,-301,0,129,-0.1],[-2,-1,0,2,2,217,-0.5,-95,0.3],[-2,0,1,0,0,-158,0,0,0],[-2,0,0,2,1,129,0.1,-70,0],[0,0,-1,2,2,123,0,-53,0],[2,0,0,0,0,63,0,0,0],[0,0,1,0,1,63,0.1,-33,0],[2,0,-1,2,2,-59,0,26,0],[0,0,-1,0,1,-58,-0.1,32,0],[0,0,1,2,1,-51,0,27,0],[-2,0,2,0,0,48,0,0,0],[0,0,-2,2,1,46,0,-24,0],[2,0,0,2,2,-38,0,16,0],[0,0,2,2,2,-31,0,13,0],[0,0,2,0,0,29,0,0,0],[-2,0,1,2,2,29,0,-12,0],[0,0,0,2,0,26,0,0,0],[-2,0,0,2,0,-22,0,0,0],[0,0,-1,2,1,21,0,-10,0],[0,2,0,0,0,17,-0.1,0,0],[2,0,-1,0,1,16,0,-8,0],[-2,2,0,2,2,-16,0.1,7,0],[0,1,0,0,1,-15,0,9,0],[-2,0,1,0,1,-13,0,7,0],[0,-1,0,0,1,-12,0,6,0],[0,0,2,-2,0,11,0,0,0],[2,0,-1,2,1,-10,0,5,0],[2,0,1,2,2,-8,0,3,0],[0,1,0,2,2,7,0,-3,0],[-2,1,1,0,0,-7,0,0,0],[0,-1,0,2,2,-7,0,3,0],[2,0,0,2,1,-7,0,3,0],[2,0,1,0,0,6,0,0,0],[-2,0,2,2,2,6,0,-3,0],[-2,0,1,2,1,6,0,-3,0],[2,0,-2,0,1,-6,0,3,0],[2,0,0,0,1,-6,0,3,0],[0,-1,1,0,0,5,0,0,0],[-2,-1,0,2,1,-5,0,3,0],[-2,0,0,0,1,-5,0,3,0],[0,0,2,2,1,-5,0,3,0]]}, R=Math.PI/180, TZ=3, DT=69.0;
+function ser(t,tau){var s=0;for(var i=0;i<t.length;i++)s+=t[i][0]*Math.cos(t[i][1]+t[i][2]*tau);return s;}
+function poly(S,tau){var s=0,p=1;for(var i=0;i<S.length;i++){s+=ser(S[i],tau)*p;p*=tau;}return s/1e8;}
+function mod(a,b){return ((a%b)+b)%b;}
+function nut(T){var D=297.85036+445267.111480*T-0.0019142*T*T+T*T*T/189474,M=357.52772+35999.050340*T-0.0001603*T*T-T*T*T/300000,
+ Mp=134.96298+477198.867398*T+0.0086972*T*T+T*T*T/56250,F=93.27191+483202.017538*T-0.0036825*T*T+T*T*T/327270,
+ Om=125.04452-1934.136261*T+0.0020708*T*T+T*T*T/450000,dp=0,de=0;
+ for(var i=0;i<K.NUT.length;i++){var a=K.NUT[i],g=(a[0]*D+a[1]*M+a[2]*Mp+a[3]*F+a[4]*Om)*R;dp+=(a[5]+a[6]*T)*Math.sin(g);de+=(a[7]+a[8]*T)*Math.cos(g);}
+ return [dp*1e-4/3600,de*1e-4/3600];}
+function sun(jd){ // jd UT -> [dec rad, EoT min]
+ var jde=jd+DT/86400,tau=(jde-2451545.0)/365250,T=tau*10;
+ var L=mod(poly([K.L0,K.L1,K.L2,K.L3,K.L4,K.L5],tau)/R,360),B=poly([K.B0,K.B1],tau)/R,Rr=poly([K.R0,K.R1,K.R2,K.R3,K.R4],tau);
+ var th=mod(L+180,360),be=-B,lp=(th-1.397*T-0.00031*T*T)*R;
+ th=th-0.09033/3600;be=be+0.03916/3600*(Math.cos(lp)-Math.sin(lp));
+ var n=nut(T),lam=th+n[0]+(-20.4898/3600/Rr),U=T/100;
+ var eps=23+26/60+(21.448-4680.93*U-1.55*U*U+1999.25*Math.pow(U,3)-51.38*Math.pow(U,4)-249.67*Math.pow(U,5)-39.05*Math.pow(U,6)+7.12*Math.pow(U,7)+27.87*Math.pow(U,8)+5.79*Math.pow(U,9)+2.45*Math.pow(U,10))/3600+n[1];
+ var l=lam*R,b=be*R,e=eps*R;
+ var alpha=mod(Math.atan2(Math.sin(l)*Math.cos(e)-Math.tan(b)*Math.sin(e),Math.cos(l))/R,360);
+ var dec=Math.asin(Math.sin(b)*Math.cos(e)+Math.cos(b)*Math.sin(e)*Math.sin(l));
+ var L0m=mod(280.4664567+360007.6982779*tau+0.03032028*tau*tau+Math.pow(tau,3)/49931-Math.pow(tau,4)/15300-Math.pow(tau,5)/2000000,360);
+ var E=L0m-0.0057183-alpha+n[0]*Math.cos(e);E=mod(E+180,360)-180;return [dec,4*E];}
+function days(y,m,d){return Math.round((Date.UTC(y,m-1,d)-Date.UTC(2000,0,1))/864e5);}
+// the official service rebuilds the day from T=(JD-2451545)/36525 with truncation: some days come out one day early
+function lag(y,m,d){var x=days(y,m,d)-0.625;return (x/36525)*36525<x;}
+function jd(y,m,d,lm){var a=Math.floor((14-m)/12),Y=y+4800-a,M=m+12*a-3;
+ return d+Math.floor((153*M+2)/5)+365*Y+Math.floor(Y/4)-Math.floor(Y/100)+Math.floor(Y/400)-32045-0.5+(lm/60-TZ)/24;}
+function ha(alt,lat,dec){var c=(Math.sin(alt*R)-Math.sin(lat*R)*Math.sin(dec))/(Math.cos(lat*R)*Math.cos(dec));return c>=-1&&c<=1?Math.acos(c)/R*4:NaN;}
+function raw(y,m,d,lat,lon){
+ if(lag(y,m,d)){var p=new Date(Date.UTC(y,m-1,d-1));y=p.getUTCFullYear();m=p.getUTCMonth()+1;d=p.getUTCDate();}
+ var base=720+60*TZ-4*lon;
+ function at(alt,sg){var t=720+sg*360;for(var i=0;i<4;i++){var s=sun(jd(y,m,d,t));t=base-s[1]+(sg?sg*ha(alt,lat,s[0]):0);}return t;}
+ var decM=sun(jd(y,m,d,1440))[0],eotN=sun(jd(y,m,d,720))[1];
+ var asrAlt=Math.atan(1/(1+Math.tan(Math.abs(lat*R-decM))))/R;
+ return {fajr:base-eotN-ha(-18.5,lat,decM),sunrise:at(-0.8333,-1),dhuhr:at(0,0),asr:base-eotN+ha(asrAlt,lat,decM),maghrib:at(-0.8333,1)};}
+var OFF={fajr:1,sunrise:2,dhuhr:1,asr:1,maghrib:1};
+// minutes after local (UTC+3) midnight, rounded as the official tables are
+function times(y,m,d,lat,lon,ramadan){var r=raw(y,m,d,lat,lon),o={};
+ for(var k in r){var t=r[k]+OFF[k]/60;o[k]=k==='sunrise'?Math.floor(t+1e-9):Math.ceil(t-1e-9);}
+ o.isha=o.maghrib+(ramadan?120:90);return o;}
+return {times:times,raw:raw,lag:lag,sun:sun};})();
 const ZIJ_METHODS = {
   UMM_AL_QURA:{fajr:18.5, ishaMin:90, ramadanIsha:120, aladhan:4, uq:true}, // uq: show minutes the way the official Umm al-Qura calendar prints them (see realPrayerTimes)
   EGYPT:{fajr:19.5, isha:17.5, aladhan:5}, MWL:{fajr:18, isha:17, aladhan:3}, ISNA:{fajr:15, isha:15, aladhan:2},
@@ -304,11 +432,13 @@ const ZIJ_METHODS = {
   // Jordan, Ministry of Awqaf: 18°/18°, Maghrib five minutes after sunset, sunrise shown five minutes early (official table, Oct 2026)
   JORDAN:{fajr:18, isha:18, adj:{sunrise:-5, maghrib:5}, aladhan:23},
   // France, UOIF: 12°/12°
-  FRANCE:{fajr:12, isha:12, aladhan:12}
+  FRANCE:{fajr:12, isha:12, aladhan:12},
+  // Malaysia, JAKIM: the official table of the zone (zijMY); without one, 18°/18° and JAKIM's minutes of ihtiyat (fitted on its tables, 12–13 Nov 2026)
+  JAKIM:{fajr:18, isha:18, adj:{fajr:2, sunrise:-1, dhuhr:3, asr:2, maghrib:2, isha:2}, aladhan:17, my:true}
 };
 const ZIJ_COUNTRY_METHOD = { SA:'UMM_AL_QURA', EG:'EGYPT', SD:'EGYPT', LY:'EGYPT', SY:'EGYPT', IQ:'EGYPT', LB:'EGYPT', PS:'EGYPT', JO:'JORDAN', TR:'TURKEY', FR:'FRANCE',
   AE:'DUBAI', KW:'KUWAIT', QA:'QATAR', PK:'KARACHI', IN:'KARACHI', BD:'KARACHI', AF:'KARACHI', US:'ISNA', CA:'ISNA', RU:'RUSSIA',
-  SG:'SINGAPORE', MY:'SINGAPORE', ID:'SINGAPORE', BN:'SINGAPORE', MA:'MOROCCO', TN:'TUNISIA' };
+  SG:'SINGAPORE', MY:'JAKIM', ID:'SINGAPORE', BN:'SINGAPORE', MA:'MOROCCO', TN:'TUNISIA' };
 // with no network the phone's time zone tells the country
 const ZIJ_TZ_COUNTRY = { 'Asia/Riyadh':'SA','Africa/Cairo':'EG','Africa/Khartoum':'SD','Africa/Tripoli':'LY','Asia/Damascus':'SY','Asia/Baghdad':'IQ','Asia/Beirut':'LB',
   'Asia/Gaza':'PS','Asia/Hebron':'PS','Asia/Amman':'JO','Europe/Istanbul':'TR','Asia/Istanbul':'TR','Europe/Paris':'FR','Asia/Dubai':'AE','Asia/Kuwait':'KW','Asia/Qatar':'QA','Asia/Karachi':'PK','Asia/Kolkata':'IN','Asia/Calcutta':'IN',
@@ -327,6 +457,22 @@ function zijZoneOffset(zone, d){
 }
 function zijHighLatRule(){ try{ const r=localStorage.getItem('zijHighLat'); if (r==='seventh'||r==='middle') return r; }catch(e){} return 'angle'; }
 function zijAutoMethod(){ return ZIJ_COUNTRY_METHOD[zijCountry()] || 'MWL'; }
+// Malaysia: «منطقة JAKIM» — the zone in use and a list to pick another (kept on this phone; «تلقائي» goes back to the automatic choice)
+function zijMyZoneUI(box){
+  if(!window.zijMY)return; const en=window.ZIJ_LANG==='en';
+  zijMY.loadIndex().then(Z=>{ let own='';try{own=localStorage.getItem('zijMyZone')||'';}catch(e){}
+    const z=zijMY.zone();
+    box.innerHTML=(en?'JAKIM zone: ':'منطقة JAKIM: ')+'<select id="pMyZoneSel" style="max-width:100%;background:#11141d;color:inherit;border:1px solid #7c5f30;border-radius:8px;padding:3px 6px;font:inherit">'+
+      '<option value="">'+(en?'Automatic':'تلقائي')+(z&&!own?' — '+z.id:'')+'</option>'+Z.map(q=>'<option value="'+q[0]+'"'+(q[0]===own?' selected':'')+'>'+q[0]+' — '+q[4]+'</option>').join('')+'</select>';
+    const sel=box.querySelector('select'); sel.onchange=()=>{ try{ if(sel.value)localStorage.setItem('zijMyZone',sel.value); else localStorage.removeItem('zijMyZone'); }catch(e){}
+      const t=Date.now(); (function w(){ zijMY.ensure(observer.lat,observer.lon); const c=zijMY.zone(); if((sel.value&&c&&c.id===sel.value)||(!sel.value)||Date.now()-t>4000){ try{ observer.calculatePositions&&0; }catch(e){} location.reload(); } else setTimeout(w,150); })(); };
+  }).catch(()=>{});
+}
+// Malaysia: Al-Zij's automatic method (20°/18°, no margins) is NOT the official JAKIM calendar — warn until the JAKIM tables are built in
+const ZIJ_MY_NOTE_AR='⚠️ لا يوجد جدول JAKIM الرسمي لمنطقتك في الزيج الآن، فالمواقيت محسوبة تقريبًا (قد تختلف دقيقة أو دقيقتين). اعتمد تقويم JAKIM.', ZIJ_MY_NOTE_EN="⚠️ The official JAKIM table for your zone is not in Al-Zij right now, so the times are calculated (they may differ by a minute or two). Follow JAKIM.";
+function zijMyNote(){ return window.ZIJ_LANG==='en'?ZIJ_MY_NOTE_EN:ZIJ_MY_NOTE_AR; }
+function zijMyApprox(){ try{ if(zijCountry()!=='MY'||typeof observer==='undefined'||!['AUTO','JAKIM'].includes(observer.calcMethod))return false;
+  const n=new Date(),p=observer.realPrayerTimes(n,hijriCal.fromGregorian(n));return !(p&&p.official&&p.official.my); }catch(e){ return false; } }
 
 class Observer {
   constructor(){
@@ -366,14 +512,21 @@ class Observer {
     if (key === this.lastGeocodedKey) return;
     this.lastGeocodedKey = key;
     const prevLabel = el.textContent;
-    el.textContent = 'جارٍ التحديد...';
+    // #23: a city already named on this phone (~1 km key) is shown from memory, with no request
+    let names = {}; try { names = JSON.parse(localStorage.getItem('zijCityNames') || '{}') || {}; } catch (e) {}
+    if (names[key]) { el.textContent = names[key];   // #97 ④: a name used again moves to the end, so the least used goes first
+      try { const v = names[key]; delete names[key]; names[key] = v; localStorage.setItem('zijCityNames', JSON.stringify(names)); } catch (e) {}
+      return; }
+    el.textContent = 'جارٍ التحديد…';
     fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lon+'&localityLanguage=ar')
       .then(r => r.json())
       .then(d => {
         const name = d.city || d.locality || d.principalSubdivision || 'غير معروف';
         el.textContent = name;
+        if (name !== 'غير معروف') try { names[key] = name; const ks = Object.keys(names); if (ks.length > 40) delete names[ks[0]];
+          localStorage.setItem('zijCityNames', JSON.stringify(names)); } catch (e) {}
       })
-      .catch(() => { el.textContent = (prevLabel && prevLabel !== '—' && prevLabel !== 'جارٍ التحديد...') ? prevLabel : lat.toFixed(2)+'°, '+lon.toFixed(2)+'°'; });
+      .catch(() => { el.textContent = (prevLabel && prevLabel !== '—' && prevLabel !== 'جارٍ التحديد…') ? prevLabel : lat.toFixed(2)+'°, '+lon.toFixed(2)+'°'; });
   }
   updateKaabaDistanceBox(){
     const txt = Math.round(this.kaabaDistanceKm(this.lat, this.lon)).toLocaleString('ar-EG')+' كم';
@@ -384,6 +537,7 @@ class Observer {
   }
   // الطقس والارتفاع — من Open-Meteo (مجانية، بدون مفتاح API)، بتتحدث بس لما الموقع يتغير فعليًا
   updateWeatherAndElevation(lat, lon){
+    if (window.ZIJ_NATIVE_CFG) return;   // #98 (أ), 25 Nov: no weather, air quality or elevation in the iPhone app — nothing is asked for
     const key = lat.toFixed(2)+','+lon.toFixed(2);
     if (key === this.lastWeatherKey) return;
     this.lastWeatherKey = key;
@@ -398,7 +552,7 @@ class Observer {
     const condEl = document.getElementById('dataWeatherCondition');
     const visEl = document.getElementById('dataVisibility');
     const aqiEl = document.getElementById('dataAQI');
-    [tempEl,feelsEl,humEl,elevEl,windEl,uvEl,cloudEl,pressEl,condEl,visEl,aqiEl].forEach(el=>{ if(el) el.textContent = 'جارٍ الجلب...'; });
+    [tempEl,feelsEl,humEl,elevEl,windEl,uvEl,cloudEl,pressEl,condEl,visEl,aqiEl].forEach(el=>{ if(el) el.textContent = 'جارٍ الجلب…'; });
     fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,cloud_cover,surface_pressure,weather_code&hourly=uv_index,visibility&timezone=auto')
       .then(r => r.json())
       .then(d => {
@@ -431,7 +585,7 @@ class Observer {
       .then(d => {
         const aqi = d.current.us_aqi;
         let label = 'جيدة';
-        if (aqi>150) label='خطرة'; else if (aqi>100) label='غير صحية لفئات حساسة'; else if (aqi>50) label='متوسطة';
+        if (aqi>150) label='خطرة'; else if (aqi>100) label='غير صحية للفئات الحساسة'; else if (aqi>50) label='متوسطة';
         if (aqiEl) aqiEl.textContent = aqi+' ('+label+')';
       })
       .catch(() => { if (aqiEl) aqiEl.textContent = 'تعذر الجلب'; });
@@ -439,7 +593,7 @@ class Observer {
   // ترجمة رمز الطقس القياسي WMO لنص عربي واضح + رمز — نفس المعيار العالمي المستخدم في كل تطبيقات الطقس
   weatherCodeToText(code){
     const map = {
-      0: '☀️ صافي', 1: '🌤️ صافي غالبًا', 2: '⛅ غائم جزئيًا', 3: '☁️ غائم كليًا',
+      0: '☀️ صافٍ', 1: '🌤️ صافٍ غالبًا', 2: '⛅ غائم جزئيًا', 3: '☁️ غائم كليًا',
       45: '🌫️ ضباب', 48: '🌫️ ضباب متجمد',
       51: '🌦️ رذاذ خفيف', 53: '🌦️ رذاذ', 55: '🌦️ رذاذ كثيف',
       61: '🌧️ مطر خفيف', 63: '🌧️ مطر', 65: '🌧️ مطر غزير',
@@ -568,6 +722,21 @@ class Observer {
       const withOff = (m,key)=> m + (A[key]||0) + (_off[key]||0)/60;   // times are in minutes; method minutes as is, mosque offsets are stored in seconds
       // Official Umm al-Qura calendar (checked against its printed table for 13 Saudi cities, 11 Oct 2026):
       // every prayer is rounded UP to the next minute, sunrise DOWN (so Fajr never looks longer than it is). Isha = Maghrib + 90/120 exactly.
+      if (M.my && window.zijMY && k===1 && !polar && Math.abs(this.tzAt(d)-8)<1e-9){
+        const T = zijMY.lookup(this.lat, this.lon, d);
+        if (T){ const o = key => (_off[key]||0)/60, up = x => Math.ceil(x - 1e-6), z = zijMY.zone();
+          return { fajr: up(T[0]+o('fajr')), sunrise: T[1], dhuhr: up(T[2]+o('dhuhr')), asr: up(T[3]+o('asr')), maghrib: up(T[4]+o('maghrib')), isha: up(T[5]+o('isha')),
+                   noon, est, polar, method:this.activeMethod(), official: { my:true, id:z.id, ar:'JAKIM — '+z.id+' '+z.name, en:'JAKIM — '+z.id+' '+z.name } }; }
+      }
+      // Egypt: the Egyptian General Survey Authority's own rules and city points (eg.js — Egypt's file, #41). Inside Egypt with the Egyptian method only.
+      if (window.zijEG && k===1 && !polar && this.activeMethod()==='EGYPT'){
+        const E = zijEG.at(this.lat, this.lon);
+        if (E){ const la = this.lat, lo = this.lon, o = key => (_off[key]||0)/60, r = x => Math.round(x);
+          try{ this.lat = E.lat; this.lon = E.lon; const T = zijEG.times(this, d, M);
+            return { fajr: r(T.fajr+o('fajr')), sunrise: r(T.sunrise), dhuhr: r(T.dhuhr+o('dhuhr')), asr: r(T.asr+o('asr')), maghrib: r(T.maghrib+o('maghrib')), isha: r(T.isha+o('isha')),
+                     noon: T.dhuhr, est, polar, method:this.activeMethod(), esa: E };
+          } finally { this.lat = la; this.lon = lo; } }
+      }
       if (M.uq){
         const up = x => Math.ceil(x - 1e-6), dn = x => Math.floor(x + 1e-6), mg = up(withOff(ss,'maghrib'));
         // the official table itself when we have it (Saudi time, standard Asr); mosque offsets still apply on top
@@ -575,6 +744,17 @@ class Observer {
         if (T){ const o = key => (_off[key]||0)/60;
           return { fajr: up(T[0]+o('fajr')), sunrise: T[1], dhuhr: up(T[2]+o('dhuhr')), asr: up(T[3]+o('asr')), maghrib: up(T[4]+o('maghrib')), isha: up(T[5]+o('isha')),
                    noon, est, polar, method:this.activeMethod(), official: zijUQ.city() }; }
+        if (window.zijUQ && window.UQSky && k===1 && !polar && Math.abs(this.tzAt(d)-3)<1e-9){
+          const ld = new Date(d.getTime()+3*3600000), yy = ld.getUTCFullYear();
+          {   // 9 Dec (items 2-1 and 2-3): whenever the official table is not at hand — inside 2026–2030 too (a city not loaded yet, a point
+              // farther than 40 km from every official city, the site offline) — the sky equation (99.7 % of official times), not the old engine (95.1 %).
+              // The witness in the report (zijUqCheck hides the table) therefore becomes the equation as well.
+            const c = zijUQ.near(this.lat, this.lon), U = UQSky.times(yy, ld.getUTCMonth()+1, ld.getUTCDate(), c ? c.lat : this.lat, c ? c.lon : this.lon, !!(hDate && hDate.month===9));
+            const o = key => (_off[key]||0)/60;
+            return { fajr: up(U.fajr+o('fajr')), sunrise: U.sunrise, dhuhr: up(U.dhuhr+o('dhuhr')), asr: up(U.asr+o('asr')), maghrib: up(U.maghrib+o('maghrib')), isha: up(U.isha+o('isha')),
+                     noon, est, polar, method:this.activeMethod(), uqFormula: c || {ar:'موقعك', en:'your location'} };
+          }
+        }
         // Fajr the way the official table computes it (fitted to 61 official times: 47 days in Jeddah Oct 2026 - Mar 2027 and 14 cities on 11 Oct 2026, all exact):
         // the sun's declination taken at 23:00 local of the same date and the equation of time at 10:00, sun 18.5° below the horizon, rounded up, no extra precaution.
         // Falls back to the plain event when the formula has no answer. (A +4 s Maghrib tried on 61 official times was dropped: the full official 2027 year made Maghrib worse, 351 → 321 of 365 in Jeddah.)
@@ -721,12 +901,12 @@ class TrueSkyEngine {
 /* ===== MANSION_NAMES · sha256 386aa551bc3f ===== */
 const MANSION_NAMES = ["الشرطين","البطين","الثريا","الدبران","الهقعة","الهنعة","الذراع","النثرة","الطرف","الجبهة","الزبرة","الصرفة","العواء","السماك","الغفر","الزبانا","الإكليل","القلب","الشولة","النعائم","البلدة","سعد الذابح","سعد بلع","سعد السعود","سعد الأخبية","الفرغ المقدم","الفرغ المؤخر","الرشاء"];
 
-/* ===== CALC_NAMES / CALC_NOTES · sha256 fe4a4c617c27 ===== */
-const CALC_NAMES = { AUTO:'تلقائي حسب البلد', UMM_AL_QURA:'أم القرى', EGYPT:'الهيئة المصرية', MWL:'رابطة العالم الإسلامي', ISNA:'أمريكا الشمالية', KARACHI:'كراتشي', DUBAI:'دبي', KUWAIT:'الكويت', QATAR:'قطر', RUSSIA:'روسيا', SINGAPORE:'سنغافورة وماليزيا وإندونيسيا', MOROCCO:'المغرب', TUNISIA:'تونس', TURKEY:'تركيا (ديانت)', JORDAN:'الأردن', FRANCE:'فرنسا (اتحاد المنظمات الإسلامية)' };
+/* ===== CALC_NAMES / CALC_NOTES · sha256 06badbecc087 ===== */
+const CALC_NAMES = { AUTO:'تلقائي حسب البلد', UMM_AL_QURA:'أم القرى', EGYPT:'الهيئة المصرية', MWL:'رابطة العالم الإسلامي', ISNA:'أمريكا الشمالية', KARACHI:'كراتشي', DUBAI:'دبي', KUWAIT:'الكويت', QATAR:'قطر', RUSSIA:'روسيا', SINGAPORE:'سنغافورة وماليزيا وإندونيسيا', JAKIM:'ماليزيا (JAKIM)', MOROCCO:'المملكة المغربية', TUNISIA:'تونس', TURKEY:'تركيا (ديانت)', JORDAN:'الأردن', FRANCE:'فرنسا (اتحاد المنظمات الإسلامية)' };
 const CALC_NOTES_X = {
   KARACHI:'كراتشي: الفجر 18° والعشاء 18°، والعصر بالمذهب الحنفي (ظل = ضعف الجسم).', DUBAI:'دبي: الفجر 18.2° والعشاء 18.2°.', KUWAIT:'الكويت: الفجر 18° والعشاء 17.5°.',
-  QATAR:'قطر: الفجر 18°، والعشاء بعد المغرب بـ90 دقيقة.', RUSSIA:'الإدارة الدينية لمسلمي روسيا: الفجر 16° والعشاء 15°.', SINGAPORE:'سنغافورة وماليزيا وإندونيسيا: الفجر 20° والعشاء 18°.',
-  MOROCCO:'المغرب: الفجر 19° والعشاء 17°.', TUNISIA:'تونس: الفجر 18° والعشاء 18°.',
+  QATAR:'قطر: الفجر 18°، والعشاء بعد المغرب بـ90 دقيقة.', RUSSIA:'الإدارة الدينية لمسلمي روسيا: الفجر 16° والعشاء 15°.', SINGAPORE:'سنغافورة وماليزيا وإندونيسيا: الفجر 20° والعشاء 18°.', JAKIM:'ماليزيا، JAKIM: من جدول JAKIM الرسمي لمنطقتك (٦٠ منطقة، ٢٠٢٦–٢٠٢٧). إن لم يوجد جدول: الفجر 18° والعشاء 18° مع دقائق الاحتياط.',
+  MOROCCO:'المملكة المغربية: الفجر 19° والعشاء 17°.', TUNISIA:'تونس: الفجر 18° والعشاء 18°.',
   TURKEY:'ديانت (تركيا): الفجر 18° والعشاء 17°، مع دقائق التمكين الرسمية: الشروق −7، الظهر +5، العصر +4، المغرب +7.',
   JORDAN:'طريقة الأردن: الفجر 18° والعشاء 18°، والمغرب بعد الغروب بـ5 دقائق.',
   FRANCE:'اتحاد المنظمات الإسلامية في فرنسا (UOIF): الفجر 12° والعشاء 12°. بعض المساجد تعتمد زاوية أخرى؛ عدّل من إزاحة المسجد إن لزم.' };

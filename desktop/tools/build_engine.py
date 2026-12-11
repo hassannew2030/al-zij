@@ -9,7 +9,7 @@ Run from the repository root:  python3 desktop/tools/build_engine.py
 """
 import hashlib, json, re, sys, os
 
-SRC = 'beta/index.html'
+SRC = sys.argv[1] if len(sys.argv) > 1 else 'beta/index.html'   # 11 Dec: the live index.html can be given, so the desktop page follows the site at once
 s = open(SRC, encoding='utf-8').read()
 
 def between(a, b):
