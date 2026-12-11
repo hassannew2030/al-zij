@@ -1,7 +1,7 @@
-/* Al-Zij engine — copied verbatim from beta/index.html (build 1796988153) by desktop/tools/build_engine.py.
-   Do not edit by hand: change beta, then run the script again. */
+/* Al-Zij engine — copied verbatim from index.html (build 1796990295) by desktop/tools/build_engine.py.
+   Do not edit by hand: change the source page, then run the script again. */
 
-/* ===== AstroMath … StarField · sha256 f91289ffba81 ===== */
+/* ===== AstroMath … StarField · sha256 ca9ed715246c ===== */
 class AstroMath {
   static DEGR = Math.PI/180;
   static RADD = 180/Math.PI;
@@ -694,7 +694,7 @@ class Observer {
       return t;
     });
   }
-  // which calculation applies here: the user's own choice, or the one the country uses
+  // which calculation applies here: the country's (a fixed method is set only on the world-times screen's own observers)
   activeMethod(){ return (this.calcMethod && this.calcMethod!=='AUTO') ? this.calcMethod : zijAutoMethod(); }
   realPrayerTimes(d, hDate){
     const _off = (()=>{ try{ return JSON.parse(localStorage.getItem('zijAdhanOffsets')||'{}'); }catch(e){ return {}; } })();

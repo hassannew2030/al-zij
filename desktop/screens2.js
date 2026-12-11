@@ -285,7 +285,7 @@ Z.screens.more = (()=>{
     else if(sec==='check'){
       B.innerHTML=card(T('التحقق من الأرقام','Check the numbers'),`<p>${T('يقارن مواقيت اليوم بخدمة Aladhan بنفس طريقة الحساب. هذا القسم وحده يتصل بالإنترنت، وعند الضغط فقط.','Compares today’s times with the Aladhan service using the same method. Only this section uses the internet, and only when you press.')}</p><button class="btn gold" id="vGo">${T('قارن الآن','Compare now')}</button><div id="vOut" style="margin-top:12px"></div>`);
       $('vGo').onclick=async()=>{ const M=ZIJ_METHODS[observer.activeMethod()]||ZIJ_METHODS.MWL, d=new Date(), lp=localParts(d), ds=two(lp.d)+'-'+two(lp.m+1)+'-'+lp.y;
-        const url='https://api.aladhan.com/v1/timings/'+ds+'?latitude='+observer.lat.toFixed(4)+'&longitude='+observer.lon.toFixed(4)+'&method='+(M.adj?'99&methodSettings='+M.fajr+',null,'+M.isha:M.aladhan)+'&school='+((LS.get('zijAsr')==='hanafi'||(!LS.get('zijAsr')&&M.asr===2))?1:0);
+        const url='https://api.aladhan.com/v1/timings/'+ds+'?latitude='+observer.lat.toFixed(4)+'&longitude='+observer.lon.toFixed(4)+'&method='+(M.adj?'99&methodSettings='+M.fajr+',null,'+M.isha:M.aladhan)+'&school='+(M.asr===2?1:0);
         $('vOut').textContent=T('جارٍ الاتصال…','Connecting…');
         try{ const j=await (await fetch(url)).json(), t=j.data.timings, mm=s=>{ const [a,b]=s.split(' ')[0].split(':').map(Number); return a*60+b; };
           const map={fajr:'Fajr',sunrise:'Sunrise',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha'};
@@ -322,7 +322,7 @@ Z.screens.more = (()=>{
     const D=dayOf(new Date());
     return ['Al-Zij · desktop design', 'page: '+location.href, 'time: '+new Date().toString(), 'lang: '+Z.lang+' · digits: '+(latin()?'123':'١٢٣'),
       'place: '+placeName()+' · '+observer.lat.toFixed(4)+','+observer.lon.toFixed(4)+' · tz '+tzh(new Date())+' · locked '+(LS.get('zijLocationLocked')||'-')+' · auto '+(LS.get('zijLocAuto')||'-'),
-      'method: '+observer.calcMethod+' → '+observer.activeMethod()+' · asr '+(LS.get('zijAsr')||'-')+' · highlat '+zijHighLatRule()+' · country '+(zijCountry()||'-'),
+      'method: '+observer.calcMethod+' → '+observer.activeMethod()+' · highlat '+zijHighLatRule()+' · country '+(zijCountry()||'-'),
       'official table: '+(D.p.official?D.p.official.en:'no'),'times: '+KEYS.map(k=>k+' '+fmt(D.p[k])).join(' · '),'offsets: '+JSON.stringify(alLoadOffsets()),
       'alerts: '+(Alerts.get().on?'on':'off')+' · notifications '+(('Notification' in window)?Notification.permission:'n/a'),'screen: '+innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),'ua: '+navigator.userAgent].join('\n');
   }

@@ -1001,8 +1001,8 @@ function setCity(k){const c=CITIES[k]||CITIES.jed;Object.assign(OBS,c);try{local
 function sunAA(t){const d=new Date(t),s=Ephemeris.sun(d);return Ephemeris.altAz(s.ra,s.dec,d,OBS.lat,OBS.lon);}
 // the Prayer tab's own times for this day (minutes after local midnight → ms), so both screens always agree
 function parentPrayer(t0){try{const P=parent.observer,H=parent.hijriCal;if(!P||!H||t0!==dayOf(NOW))return null;
-  const d=new Date(t0+12*36e5),x=P.realPrayerTimes(d,H.fromGregorian(d));let hz='';try{hz=parent.localStorage.getItem('zijAsr')||'';}catch(e){}
-  return {dhuhr:t0+x.dhuhr*6e4,asr:t0+x.asr*6e4,hanafi:hz==='hanafi'||(!hz&&x.method==='KARACHI')};}catch(e){return null;}}
+  const d=new Date(t0+12*36e5),x=P.realPrayerTimes(d,H.fromGregorian(d));
+  return {dhuhr:t0+x.dhuhr*6e4,asr:t0+x.asr*6e4,hanafi:x.method==='KARACHI'};}catch(e){return null;}}
 function sunDay(t0){ // all events of one local day
   const st=2,alt=[];for(let m=0;m<=1440;m+=st)alt.push(sunAA(t0+m*6e4).alt);
   const cross=(th,up)=>{for(let i=1;i<alt.length;i++){const a=alt[i-1]-th,b=alt[i]-th;if(up?(a<0&&b>=0):(a>=0&&b<0))return t0+((i-1)*st+st*a/(a-b))*6e4;}return null;};

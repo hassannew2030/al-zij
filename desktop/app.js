@@ -2,7 +2,7 @@
 /* ===== Al-Zij · desktop design — core =====
    Words and numbers, the place, the clock (with «time travel»), the prayer day, the router and one shared ticker.
    Every time on screen comes from beta's own engine (engine.js, copied verbatim) read with beta's own settings keys
-   (zijLastLocation, zijCalcMethod, zijAsr, zijHighLat, zijAdhanOffsets…), so it is the same minute beta shows. */
+   (zijLastLocation, zijHighLat, zijAdhanOffsets…), so it is the same minute beta shows. */
 
 const observer = new Observer();
 const hijriCal = new HijriCalendar();

@@ -38,8 +38,8 @@ parts = [
     ('Adhan offsets storage', between("const AL_OFFSET_KEY = 'zijAdhanOffsets';", 'function alApplyOffsetFromLog(){')),
 ]
 build = one(r'window\.ZIJ_BUILD="(\d+)"')
-out = ['/* Al-Zij engine — copied verbatim from beta/index.html (build %s) by desktop/tools/build_engine.py.\n'
-       '   Do not edit by hand: change beta, then run the script again. */\n' % build]
+out = ['/* Al-Zij engine — copied verbatim from %s (build %s) by desktop/tools/build_engine.py.\n'
+       '   Do not edit by hand: change the source page, then run the script again. */\n' % (SRC, build)]
 for name, code in parts:
     out.append('\n/* ===== %s · sha256 %s ===== */\n' % (name, hashlib.sha256(code.encode()).hexdigest()[:12]))
     out.append(code)
