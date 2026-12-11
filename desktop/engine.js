@@ -1,7 +1,7 @@
-/* Al-Zij engine — copied verbatim from beta/index.html (build 1796985470) by desktop/tools/build_engine.py.
+/* Al-Zij engine — copied verbatim from beta/index.html (build 1796988153) by desktop/tools/build_engine.py.
    Do not edit by hand: change beta, then run the script again. */
 
-/* ===== AstroMath … StarField · sha256 db2780d1de1b ===== */
+/* ===== AstroMath … StarField · sha256 f91289ffba81 ===== */
 class AstroMath {
   static DEGR = Math.PI/180;
   static RADD = 180/Math.PI;
@@ -455,10 +455,10 @@ function zijZoneOffset(zone, d){
     const P={};f.formatToParts(d).forEach(x=>P[x.type]=x.value);
     return Math.round((Date.UTC(+P.year,+P.month-1,+P.day,+P.hour%24,+P.minute,+P.second)-Math.floor(d.getTime()/1000)*1000)/36e5*4)/4; }catch(e){ return 0; }
 }
-/* 11 Dec 2026: the «طريقة حساب المواقيت» card is no longer shown — the method follows the country. Once on every device, a method,
-   Asr school or high-latitude rule chosen earlier is cleared, so nobody is left on a choice they can no longer see or undo. */
-try{ if(localStorage.getItem('zijAutoFix1')!=='1'){ const was=['zijCalcMethod','zijAsr','zijHighLat'].map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]&&x[1]!=='AUTO'&&x[1]!=='angle');
-  ['zijCalcMethod','zijAsr','zijHighLat'].forEach(k=>localStorage.removeItem(k)); localStorage.setItem('zijAutoFix1','1');
+/* 11 Dec 2026: the «طريقة حساب المواقيت» card is no longer shown — the method follows the country. Once on every device, a method
+   or Asr school chosen earlier is cleared (the high-latitude rule is kept), so nobody is left on a choice they can no longer see or undo. */
+try{ if(localStorage.getItem('zijAutoFix1')!=='1'){ const was=['zijCalcMethod','zijAsr'].map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]&&x[1]!=='AUTO');
+  ['zijCalcMethod','zijAsr'].forEach(k=>localStorage.removeItem(k)); localStorage.setItem('zijAutoFix1','1');
   if(was.length) setTimeout(()=>{ try{ window.zijLog&&zijLog('طريقة الحساب','رجعت تلقائية حسب البلد (كانت: '+was.map(x=>x.join('=')).join('، ')+')'); }catch(e){} },0); } }catch(e){}
 function zijHighLatRule(){ try{ const r=localStorage.getItem('zijHighLat'); if (r==='seventh'||r==='middle') return r; }catch(e){} return 'angle'; }
 function zijAutoMethod(){ return ZIJ_COUNTRY_METHOD[zijCountry()] || 'MWL'; }
@@ -483,8 +483,7 @@ class Observer {
   constructor(){
     this.lat = 21.5433; this.lon = 39.1728; this.tz = 3;
     this.name = "جدة (موقع مثبّت)"; // جدة افتراضيًا ومثبّتة: الـGPS في المنطقة معرّض لتشويش/تضليل موثّق، فمنعتمدش عليه تلقائيًا
-    this.calcMethod = 'AUTO';   // تلقائي حسب البلد (السعودية ← أم القرى)؛ لو المستخدم اختار بنفسه بيتخزن محليًا
-    try{ const m = localStorage.getItem('zijCalcMethod'); if (m && ZIJ_METHODS[m] || m==='AUTO') this.calcMethod = m; }catch(e){}
+    this.calcMethod = 'AUTO';   // always automatic by country (Saudi Arabia → Umm al-Qura)
     this.KAABA_LAT = 21.4225; this.KAABA_LON = 39.8262;
     this.lastGeocodedKey = null;
     this.lastWeatherKey = null;
@@ -703,8 +702,7 @@ class Observer {
     const ishaMin = M.ishaMin ? ((hDate && hDate.month===9 && M.ramadanIsha) ? M.ramadanIsha : M.ishaMin) : 0;
     let lat0 = this.lat, polar = false;
     // the sun neither rises nor sets today → reckon by the nearest latitude where day and night are distinct (65°)
-    const _asrPick = (()=>{ try{ return localStorage.getItem('zijAsr')||''; }catch(e){ return ''; } })();
-    const k = _asrPick==='hanafi' ? 2 : _asrPick==='shafi' ? 1 : (M.asr||1);  // 1 = shadow equals the object (majority), 2 = twice (Hanafi)
+    const k = M.asr||1;  // 1 = shadow equals the object (majority), 2 = twice (Hanafi)
     const asrAt = ()=>this._eventMinX(d,'asr'+k,dec=>Math.atan(1/(k+Math.abs(Math.tan(this.lat*AstroMath.DEGR - dec))))*AstroMath.RADD,+1);
     let sr = this._eventMinX(d,'sr',()=>-0.833,-1), ss = this._eventMinX(d,'ss',()=>-0.833,+1), asr = asrAt();
     // the sun doesn't rise, doesn't set, or never gets high enough for Asr → the whole day is reckoned at the nearest latitude with a real day and night

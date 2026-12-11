@@ -3279,17 +3279,6 @@ html:not([data-lang="en"]) body:not(.zv-a):not(.zv-b):not(.zv-c) #hGreg::before{
           <div id="boxMaghrib" style="border-radius:5px;padding:3px;transition:box-shadow 0.3s;"><div style="font-family:'Amiri',serif;font-size:11px;color:var(--ink-dim,#8a8570);">المغرب</div><div id="dataMaghrib" style="color:var(--brass-light);font-size:11.5px;margin-top:2px;">—</div></div>
           <div id="boxIsha" style="border-radius:5px;padding:3px;transition:box-shadow 0.3s;"><div style="font-family:'Amiri',serif;font-size:11px;color:var(--ink-dim,#8a8570);">العشاء</div><div id="dataIsha" style="color:var(--brass-light);font-size:11.5px;margin-top:2px;">—</div></div>
         </div>
-        <div style="margin-top:10px;text-align:center;">
-          <label style="font-family:'Amiri',serif;font-size:12px;color:var(--verdigris-light);">طريقة الحساب:
-            <select id="calcMethodSel" class="al-sel" onchange="setCalcMethod(this.value)" style="margin-right:6px;">
-              <option value="UMM_AL_QURA">أم القرى (السعودية)</option>
-              <option value="EGYPT">الهيئة المصرية (19.5° / 17.5°)</option>
-              <option value="MWL">رابطة العالم الإسلامي (18° / 17°)</option>
-              <option value="ISNA">أمريكا الشمالية (15° / 15°)</option>
-            </select>
-          </label>
-          <div id="calcMethodNote" style="font-family:'Amiri',serif;font-size:11.5px;color:var(--ink-dim);margin-top:5px;line-height:1.7;"></div>
-        </div>
       </div>
       <div style="background:rgba(0,0,0,0.2);padding:10px;border-radius:6px;text-align:center;"><div style="color:var(--verdigris-light);font-family:'Amiri',serif;font-size:12px;">المتبقي على رمضان</div><div id="dataRamadanCountdown" style="color:var(--brass-light);font-size:13px;margin-top:4px;">—</div></div>
       <div style="background:rgba(0,0,0,0.2);padding:10px;border-radius:6px;text-align:center;"><div style="color:var(--verdigris-light);font-family:'Amiri',serif;font-size:12px;">المتبقي على عيد الفطر</div><div id="dataEidFitrCountdown" style="color:var(--brass-light);font-size:13px;margin-top:4px;">—</div></div>
@@ -3926,10 +3915,10 @@ function zijZoneOffset(zone, d){
     const P={};f.formatToParts(d).forEach(x=>P[x.type]=x.value);
     return Math.round((Date.UTC(+P.year,+P.month-1,+P.day,+P.hour%24,+P.minute,+P.second)-Math.floor(d.getTime()/1000)*1000)/36e5*4)/4; }catch(e){ return 0; }
 }
-/* 11 Dec 2026: the «طريقة حساب المواقيت» card is no longer shown — the method follows the country. Once on every device, a method,
-   Asr school or high-latitude rule chosen earlier is cleared, so nobody is left on a choice they can no longer see or undo. */
-try{ if(localStorage.getItem('zijAutoFix1')!=='1'){ const was=['zijCalcMethod','zijAsr','zijHighLat'].map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]&&x[1]!=='AUTO'&&x[1]!=='angle');
-  ['zijCalcMethod','zijAsr','zijHighLat'].forEach(k=>localStorage.removeItem(k)); localStorage.setItem('zijAutoFix1','1');
+/* 11 Dec 2026: the «طريقة حساب المواقيت» card is no longer shown — the method follows the country. Once on every device, a method
+   or Asr school chosen earlier is cleared (the high-latitude rule is kept), so nobody is left on a choice they can no longer see or undo. */
+try{ if(localStorage.getItem('zijAutoFix1')!=='1'){ const was=['zijCalcMethod','zijAsr'].map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]&&x[1]!=='AUTO');
+  ['zijCalcMethod','zijAsr'].forEach(k=>localStorage.removeItem(k)); localStorage.setItem('zijAutoFix1','1');
   if(was.length) setTimeout(()=>{ try{ window.zijLog&&zijLog('طريقة الحساب','رجعت تلقائية حسب البلد (كانت: '+was.map(x=>x.join('=')).join('، ')+')'); }catch(e){} },0); } }catch(e){}
 function zijHighLatRule(){ try{ const r=localStorage.getItem('zijHighLat'); if (r==='seventh'||r==='middle') return r; }catch(e){} return 'angle'; }
 function zijAutoMethod(){ return ZIJ_COUNTRY_METHOD[zijCountry()] || 'MWL'; }
@@ -3954,8 +3943,7 @@ class Observer {
   constructor(){
     this.lat = 21.5433; this.lon = 39.1728; this.tz = 3;
     this.name = "جدة (موقع مثبّت)"; // جدة افتراضيًا ومثبّتة: الـGPS في المنطقة معرّض لتشويش/تضليل موثّق، فمنعتمدش عليه تلقائيًا
-    this.calcMethod = 'AUTO';   // تلقائي حسب البلد (السعودية ← أم القرى)؛ لو المستخدم اختار بنفسه بيتخزن محليًا
-    try{ const m = localStorage.getItem('zijCalcMethod'); if (m && ZIJ_METHODS[m] || m==='AUTO') this.calcMethod = m; }catch(e){}
+    this.calcMethod = 'AUTO';   // always automatic by country (Saudi Arabia → Umm al-Qura)
     this.KAABA_LAT = 21.4225; this.KAABA_LON = 39.8262;
     this.lastGeocodedKey = null;
     this.lastWeatherKey = null;
@@ -4174,8 +4162,7 @@ class Observer {
     const ishaMin = M.ishaMin ? ((hDate && hDate.month===9 && M.ramadanIsha) ? M.ramadanIsha : M.ishaMin) : 0;
     let lat0 = this.lat, polar = false;
     // the sun neither rises nor sets today → reckon by the nearest latitude where day and night are distinct (65°)
-    const _asrPick = (()=>{ try{ return localStorage.getItem('zijAsr')||''; }catch(e){ return ''; } })();
-    const k = _asrPick==='hanafi' ? 2 : _asrPick==='shafi' ? 1 : (M.asr||1);  // 1 = shadow equals the object (majority), 2 = twice (Hanafi)
+    const k = M.asr||1;  // 1 = shadow equals the object (majority), 2 = twice (Hanafi)
     const asrAt = ()=>this._eventMinX(d,'asr'+k,dec=>Math.atan(1/(k+Math.abs(Math.tan(this.lat*AstroMath.DEGR - dec))))*AstroMath.RADD,+1);
     let sr = this._eventMinX(d,'sr',()=>-0.833,-1), ss = this._eventMinX(d,'ss',()=>-0.833,+1), asr = asrAt();
     // the sun doesn't rise, doesn't set, or never gets high enough for Asr → the whole day is reckoned at the nearest latitude with a real day and night
@@ -5673,25 +5660,6 @@ const CALC_NOTES = {
   MWL:'رابطة العالم الإسلامي: الفجر 18° والعشاء 17°.',
   ISNA:'أمريكا الشمالية: الفجر 15° والعشاء 15°.'
 };
-function initCalcMethodUI(){
-  const sel = document.getElementById('calcMethodSel'), note = document.getElementById('calcMethodNote');
-  if (sel){
-    const auto=zijAutoMethod();
-    sel.innerHTML=Object.keys(CALC_NAMES).map(k=>'<option value="'+k+'">'+(k==='AUTO'?'تلقائي حسب البلد ← '+CALC_NAMES[auto]:CALC_NAMES[k])+'</option>').join('');
-    sel.value = observer.calcMethod||'AUTO';
-  }
-  const m=observer.activeMethod();
-  if (note) note.textContent = (observer.calcMethod==='AUTO'?'اختيرت تلقائيًا حسب بلدك. ':'')+(CALC_NOTES[m]||CALC_NOTES_X[m]||'')+' إذا لم ينتهِ الشفق (في الصيف بالبلاد الشمالية) يُقدَّر الفجر والعشاء بنسبة من الليل، وإذا لم تغب الشمس أو لم تشرق يُحسبان على أقرب خط عرض فيه ليل ونهار (65°).';
-}
-function setCalcMethod(v){
-  if (!CALC_NAMES[v]) return;
-  observer.calcMethod = v;
-  try{ localStorage.setItem('zijCalcMethod', v); }catch(e){}
-  try{ window.zijLog&&zijLog('طريقة الحساب', v); }catch(e){}
-  if (observer._memoMap) observer._memoMap.clear();   // الكاش القديم كان بالطريقة السابقة
-  initCalcMethodUI();
-  try{ renderer.tick(); }catch(e){}
-}
 // ===== مكبّر التوربيون: نافذة منبثقة، دوران القفص مطابق للساعة الحقيقية =====
 let _tbBoxRAF = null;
 function tbBoxTicks(){
@@ -5975,7 +5943,6 @@ function verifyAgainstInternet(){
 function toggleNavTool(){ navTool.toggle(); }
 function navRequestCompassPermission(){ navTool.requestCompassPermission(); }
 
-try{ initCalcMethodUI(); }catch(e){}
 </script>
 <main id="hBottom">
   <section class="hero" id="hHero" aria-live="polite">
@@ -6336,8 +6303,6 @@ const move=(el,to)=>{if(el&&to)to.appendChild(el);return el;};
 ['tourbillonBox'].forEach(id=>move($(id),document.body));
 // المزيد ← الموقع: the whole location block (lock, GPS check, manual search, coordinates)
 move(topChild($('lockLocationBtn')),$('mLoc'));
-// المزيد ← طريقة الحساب
-const calcBox=$('calcMethodSel')&&$('calcMethodSel').closest('label')&&$('calcMethodSel').closest('label').parentElement;move(calcBox,$('mCalc'));
 // المزيد ← الهجري ±١ (the date cell with its two buttons)
 const hijBox=$('dataHijri')&&$('dataHijri').parentElement;move(hijBox,$('mHijri'));
 // المزيد ← العرض / التحقق
@@ -6531,12 +6496,10 @@ function renderPrayer(){
   rowsP.splice(2,0,`<li class="minor extra"><span class="n">${zijPrIcon('duha')}الضحى <small>يبدأ</small></span><span class="t">${fmt(duha)}</span></li>`);
   rowsP.push(`<li class="minor extra"><span class="n">${zijPrIcon('night')}ثلث الليل الأخير ${window.ZIJ_LANG==='en'?'<small data-notr>(Qiyam al-Layl)</small>':'<small>قيام الليل</small>'}</span><span class="t">${fmt(third)}</span></li>`);
   $('pList').innerHTML=rowsP.join('');
-  const sel=$('calcMethodSel');
   const estNote=p.polar?'<div style="color:#e8b34a;margin-top:6px">⚠️ الشمس عندك اليوم لا تغيب أو لا تشرق (أو لا ترتفع بما يكفي للعصر)، لذلك حُسبت المواقيت على أقرب خط عرض فيه ليل ونهار (٦٥°).</div>'
     :(p.est&&(p.est.fajr||p.est.isha))?'<div style="color:#e8b34a;margin-top:6px">⚠️ '+(p.est.fajr&&p.est.isha?'الفجر والعشاء':p.est.fajr?'الفجر':'العشاء')+' مقدّر اليوم: الشفق عندك لا يغيب، لذلك حُسب بنسبة من الليل.</div>':'';
-  $('pMethod').innerHTML='الطريقة: '+(sel&&sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:'أم القرى')+(p.official&&p.official.my?' · <b style="color:var(--h-teal)">'+(window.ZIJ_LANG==='en'?'from the official JAKIM table — ':'من جدول JAKIM الرسمي — ')+p.official.id+'</b>':p.esa?' · <b style="color:var(--h-teal)">'+(window.ZIJ_LANG==='en'?(p.esa.city?'from the Egyptian General Survey Authority table — '+p.esa.en:'the Egyptian General Survey Authority rules for your location (nearest table city: '+p.esa.en+', '+p.esa.km+' km)'):(p.esa.city?'من جدول الهيئة المصرية العامة للمساحة — '+p.esa.ar:'بطريقة الهيئة المصرية العامة للمساحة لموقعك (أقرب مدينة في جدولها: '+p.esa.ar+'، '+p.esa.km+' كم)'))+'</b>':p.official?' · <b style="color:var(--h-teal)">من جدول تقويم أم القرى الرسمي — '+(window.ZIJ_LANG==='en'?p.official.en:p.official.ar)+'</b>':p.uqFormula?' · <b style="color:var(--h-teal)">محسوب بمعادلة أم القرى (مطابقة ٩٩٪ للجداول الرسمية) — '+(window.ZIJ_LANG==='en'?p.uqFormula.en:p.uqFormula.ar)+'</b>':'')+' · <a href="#" id="pToMore" style="display:none">غيّرها من المزيد</a>'+estNote+(zijMyApprox()?'<div style="color:#e8b34a;margin-top:6px">'+zijMyNote()+'</div>':'')+(zijCountry()==='MY'?'<div id="pMyZone" data-notr style="margin-top:8px"></div>':'');
+  $('pMethod').innerHTML='الطريقة: '+CALC_NAMES.AUTO+' ← '+(CALC_NAMES[observer.activeMethod()]||observer.activeMethod())+(p.official&&p.official.my?' · <b style="color:var(--h-teal)">'+(window.ZIJ_LANG==='en'?'from the official JAKIM table — ':'من جدول JAKIM الرسمي — ')+p.official.id+'</b>':p.esa?' · <b style="color:var(--h-teal)">'+(window.ZIJ_LANG==='en'?(p.esa.city?'from the Egyptian General Survey Authority table — '+p.esa.en:'the Egyptian General Survey Authority rules for your location (nearest table city: '+p.esa.en+', '+p.esa.km+' km)'):(p.esa.city?'من جدول الهيئة المصرية العامة للمساحة — '+p.esa.ar:'بطريقة الهيئة المصرية العامة للمساحة لموقعك (أقرب مدينة في جدولها: '+p.esa.ar+'، '+p.esa.km+' كم)'))+'</b>':p.official?' · <b style="color:var(--h-teal)">من جدول تقويم أم القرى الرسمي — '+(window.ZIJ_LANG==='en'?p.official.en:p.official.ar)+'</b>':p.uqFormula?' · <b style="color:var(--h-teal)">محسوب بمعادلة أم القرى (مطابقة ٩٩٪ للجداول الرسمية) — '+(window.ZIJ_LANG==='en'?p.uqFormula.en:p.uqFormula.ar)+'</b>':'')+estNote+(zijMyApprox()?'<div style="color:#e8b34a;margin-top:6px">'+zijMyNote()+'</div>':'')+(zijCountry()==='MY'?'<div id="pMyZone" data-notr style="margin-top:8px"></div>':'');
   if($('pMyZone'))zijMyZoneUI($('pMyZone'));
-  $('pToMore').onclick=e=>{e.preventDefault();go('more');const d=$('mCalc').closest('details');if(d)d.open=true;};
   $('pTom').innerHTML=[['الفجر',pt.fajr],['الظهر',pt.dhuhr],['المغرب',pt.maghrib]].map(x=>`<div class="z-row"><span>${x[0]}</span><b>${fmt(x[1])}</b></div>`).join('');
   const occ=[['رمضان','dataRamadanCountdown'],['عيد الفطر','dataEidFitrCountdown'],['الحج','dataHajjCountdown'],['عيد الأضحى','dataEidAdhaCountdown'],['الأيام البيض','dataWhiteDays']];
   $('pOcc').innerHTML=occ.map(x=>{const el=$(x[1]);return el&&el.textContent.trim()&&el.textContent.trim()!=='—'?`<div class="z-row"><span>${x[0]}</span><b>${el.textContent.trim()}</b></div>`:'';}).join('');
@@ -7244,7 +7207,6 @@ function zijReport(topic,words,chk){
   const ua=navigator.userAgent,br=window.zijNative?(/iPad/.test(ua)?'آيباد':'آيفون'):/CriOS/.test(ua)?'كروم':/FxiOS/.test(ua)?'فايرفوكس':/FBAN|FBAV|Instagram|Snapchat|TikTok|Line\//.test(ua)?'متصفح داخل تطبيق':/Safari/.test(ua)&&/iPhone|iPad/.test(ua)?'سفاري':/Android/.test(ua)?'أندرويد':'كمبيوتر';
   const ios=(ua.match(/OS (\d+)_(\d+)/)||[]).slice(1).join('.');
   const where=window.zijNative?'تطبيق الزيج':(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'مضاف للشاشة الرئيسية':'من المتصفح';
-  const sel=document.getElementById('calcMethodSel');
   const c=chk||zijFullCheck(),mark={ok:'✅',warn:'⚠️',info:'ℹ️ معلومة ·'};
   const box=(()=>{try{return JSON.parse(L('zijBox')||'[]').slice(-25);}catch(e){return [];}})();
   const t=ms=>{const d=new Date(ms);return n(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'));};
@@ -7271,7 +7233,7 @@ function zijReport(topic,words,chk){
     'مصدر الموقع: '+(L('zijLockByUser')==='1'?'مثبّت بيدك':L('zijLocSrc')==='net'?'من الشبكة (تقريبي)':L('zijLocAuto')==='0'?'GPS بدقة ±'+n(L('zijLocAcc')||'?')+' م':'لم يصل بعد [رموز للمطوّر: '+['auto:'+L('zijLocAuto'),'src:'+L('zijLocSrc'),'lock:'+L('zijLocationLocked'),'pick:'+(L('zijPick')?'1':'0'),'at:'+(L('zijLocAt')?Math.round((Date.now()-L('zijLocAt'))/60000)+'د':'—')].join(' · ')+']')+(L('zijLocDenied')==='1'?' · الإذن مرفوض':''),
     '',
     '— إعداداتك —',
-    'طريقة الحساب: '+(sel&&sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:'?'),
+    'طريقة الحساب: '+CALC_NAMES.AUTO+' ← '+(CALC_NAMES[observer.activeMethod()]||observer.activeMethod()),
     'البلد: '+(L('zijCountry')||'؟')+' · تصحيح الهجري: '+n((typeof hijriCal!=='undefined'&&hijriCal.offset)||0)+' · الأرقام: '+(en?'123':'١٢٣')+' · صوت البوصلة: '+(L('zijCompassSound')==='0'?'مغلق':'يعمل'),
     // #137: the alert settings as saved on this phone — each prayer's iqamah gap and the reminders before the adhan
     (()=>{try{const A=window.zijAlerts&&zijAlerts.get();if(!A||!A.p)return 'التنبيهات: غير متاحة';
@@ -7597,17 +7559,15 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* (removed 12 Nov: a second «صندوق الفاحص» button — zijInboxBadge() above already adds the one with the unread badge; two were shown) */
 
 
-/* ===== المزيد ← طريقة الحساب: مذهب العصر وقاعدة الصيف في البلاد الشمالية (تلقائي، والتغيير اختياري) ===== */
+/* ===== hidden: the high-latitude summer rule (automatic; kept in the background) ===== */
 (function(){
   const box=zq('mCalc');if(!box)return;
   const w=document.createElement('div');w.style.cssText='margin-top:12px;display:flex;flex-direction:column;gap:10px;font-size:15px';
   const sel=(id,label,opts,val)=>'<label style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px">'+label+'<select id="'+id+'" class="al-sel" style="max-width:100%;min-width:0">'+opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===val?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>';
-  w.innerHTML=sel('zAsrSel','مذهب العصر',[['','تلقائي حسب الطريقة'],['shafi','الجمهور (ظل = طول الجسم)'],['hanafi','الحنفي (ظل = ضعف طول الجسم)']],LS.get('zijAsr')||'')+
-    sel('zHlSel','الصيف في البلاد الشمالية',[['angle','بنسبة الزاوية (مثل Aladhan)'],['seventh','سُبع الليل'],['middle','نصف الليل']],zijHighLatRule())+
+  w.innerHTML=sel('zHlSel','الصيف في البلاد الشمالية',[['angle','بنسبة الزاوية (مثل Aladhan)'],['seventh','سُبع الليل'],['middle','نصف الليل']],zijHighLatRule())+
     '<div style="font-size:13px;color:var(--h-dim);line-height:1.7">لا تُستخدم قاعدة الصيف إلا عندما لا يغيب الشفق (مثل شمال أوروبا وكندا في الصيف). إذا كان مسجدك يتبع قاعدة أخرى فاخترها، وستتبعها المطابقة اليومية أيضًا.</div>';
   box.appendChild(w);
-  const apply=()=>{try{observer._memoMap&&observer._memoMap.clear();}catch(e){}try{renderer.tick();}catch(e){}try{initCalcMethodUI();}catch(e){}LS.set('zijPrayChk','[]');zijRenderPrayChk&&zijRenderPrayChk();};
-  zq('zAsrSel').onchange=e=>{LS.set('zijAsr',e.target.value);zijLog('مذهب العصر',e.target.value||'تلقائي');apply();};
+  const apply=()=>{try{observer._memoMap&&observer._memoMap.clear();}catch(e){}try{renderer.tick();}catch(e){}LS.set('zijPrayChk','[]');zijRenderPrayChk&&zijRenderPrayChk();};
   zq('zHlSel').onchange=e=>{LS.set('zijHighLat',e.target.value);zijLog('قاعدة الصيف',e.target.value);apply();};
 })();
 
