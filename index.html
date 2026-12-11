@@ -6790,18 +6790,9 @@ window.zijLocInfo=function(){
     note();
     zq('zLocEverySel').addEventListener('change',e=>{LS.set('zijLocEvery',e.target.value);note();try{zijLog('موقع','التحديث: '+e.target.value+' د');}catch(_){}
       const o=zq('zLocWhy');if(o)o.remove();zijLocInfo();});}
-  if(!zq('zLocWhy')){const d=document.createElement('details'),en=window.ZIJ_LANG==='en',app=!!window.ZIJ_NATIVE_CFG,ev=zijLocEvery();   // when and why the app reads the location (asked 8 Dec 2026)
-    d.id='zLocWhy';d.open=true;d.setAttribute('data-notr','');   // open by default: nothing about the location is tucked away
-    d.style.cssText='margin:12px 0 0;font-size:15px;line-height:1.8;color:var(--h-dim)';
-    const N=({10:['١٠ دقائق','10 minutes'],30:['٣٠ دقيقة','30 minutes'],60:['ساعة','an hour'],360:['٦ ساعات','6 hours'],1440:['٢٤ ساعة','24 hours']}[ev]||[ev+' دقيقة',ev+' minutes'])[en?1:0];
-    const priv='<a href="https://alzijapp.com/privacy/" target="_blank" rel="noopener" style="color:var(--h-brass-l)">'+(en?'privacy page':'صفحة الخصوصية')+'</a>';
-    const li=en?[(ev===0?'It does not ask by itself: only the first time, and when you press the location button.':'When you open Al-Zij, or come back to it, after <b>'+N+'</b> (you can change this above), or when you press the location button.')+' That is why the phone’s location arrow appears at the top for a moment.',
-        'Never while Al-Zij is closed, and it is kept only on your phone. The district name comes from '+(app?'Apple Maps':'OpenStreetMap and BigDataCloud')+'.',
-        'If you move more than <b>300 m</b>, the prayer times and the Qibla are updated. What is sent, and where: the '+priv+'.']
-      :[(ev===0?'لا يطلبه وحده: أول مرة فقط، ثم حين تضغط زر الموقع.':'عند فتحه أو الرجوع إليه بعد مرور <b>'+N+'</b> (تغيّرها أعلاه)، أو حين تضغط زر الموقع.')+' ولهذا تظهر علامة الموقع أعلى الشاشة لحظات.',
-        'لا يقرؤه والزيج مغلق، ويحفظه على جوالك فقط. واسم الحي من '+(app?'خرائط آبل':'OpenStreetMap وBigDataCloud')+'.',
-        'إذا ابتعدت أكثر من <b>٣٠٠ متر</b> تتحدّث المواقيت والقبلة. وما يُرسل وإلى أين في '+priv+'.'];
-    d.innerHTML='<summary style="cursor:pointer;color:var(--h-brass-l);font-size:16px">📍 '+(en?'When does Al-Zij read your location?':'متى يقرأ الزيج موقعك؟')+'</summary><ul style="margin:6px 0 0;padding-inline-start:20px;text-align:start">'+li.map(x=>'<li style="margin:4px 0">'+x+'</li>').join('')+'</ul>';
+  if(!zq('zLocWhy')){const d=document.createElement('div'),en=window.ZIJ_LANG==='en';   // 11 Dec 2026: only the privacy page button; the explanation text was removed
+    d.id='zLocWhy';d.setAttribute('data-notr','');d.style.cssText='margin:12px 0 0;text-align:center';
+    d.innerHTML='<a href="https://alzijapp.com/privacy/" target="_blank" rel="noopener" class="z-btn" style="display:inline-block;text-decoration:none">'+(en?'Privacy page':'صفحة الخصوصية')+'</a>';
     box.append(d);}
   const acc=+LS.get('zijLocAcc')||0,auto=LS.get('zijLocAuto')!=='0',denied=LS.get('zijLocDenied')==='1',byUser=LS.get('zijLockByUser')==='1';
   const m=a=>a>=1000?(a/1000).toFixed(1)+' كم':Math.round(a)+' م';
