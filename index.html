@@ -3920,32 +3920,6 @@ function zijCountry(){
   try{ const z=Intl.DateTimeFormat().resolvedOptions().timeZone||''; if (ZIJ_TZ_COUNTRY[z]) return ZIJ_TZ_COUNTRY[z]; if (/^America\/(?!Argentina|Santiago|Sao_Paulo|Bogota|Lima|Caracas|Mexico|Punta)/.test(z)) return 'US'; }catch(e){}
   return '';
 }
-// Country lock (owner's decision, 10 Dec 2026): Al-Zij runs only where the country's official table is adopted and verified.
-// Today: Saudi Arabia (Umm al-Qura). A country joins this list only after its official table is matched (docs/مقارنة-الخليج.md).
-const ZIJ_APPROVED = ['SA'];
-function zijLocked(){
-  const c = zijCountry(); if (c) return ZIJ_APPROVED.indexOf(c) < 0;
-  // country not known yet (no network, unlisted time zone): open only if today's times come from the official table
-  try{ const d = new Date(), q = observer.realPrayerTimes(d, hijriCal.fromGregorian(d)); return !(q && q.official); }catch(e){ return false; }
-}
-(function(){
-  function ui(){
-    let el = document.getElementById('zLock');
-    if (!zijLocked()){ if (el) el.remove(); return; }
-    if (el) return;
-    const en = window.ZIJ_LANG === 'en';
-    el = document.createElement('div'); el.id = 'zLock'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true');
-    el.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0a0c12;color:#e8e0c8;display:flex;align-items:center;justify-content:center;padding:28px;text-align:center;font-family:inherit';
-    el.innerHTML = en
-      ? '<div dir="ltr" style="max-width:420px"><div style="font-size:44px">🕌</div><h2 style="color:#e9cf8f;margin:.4em 0">The Al-Zij app is not available in your country yet</h2><p style="font-size:18px;line-height:1.8">The Al-Zij app gives prayer times only where it follows the country’s official timetable. Today that is Saudi Arabia (Umm al-Qura).</p><p style="font-size:18px;line-height:1.8">We are working on your country’s official timetable.</p><p style="opacity:.75">alzijapp@gmail.com</p></div>'
-      : '<div dir="rtl" style="max-width:420px"><div style="font-size:44px">🕌</div><h2 style="color:#e9cf8f;margin:.4em 0">تطبيق الزيج غير متاح في بلدك بعد</h2><p style="font-size:18px;line-height:1.9">يعطي تطبيق الزيج مواقيت الصلاة حيث يتّبع الجدول الرسمي للبلد فقط، وهو اليوم في المملكة العربية السعودية (تقويم أم القرى).</p><p style="font-size:18px;line-height:1.9">نعمل على اعتماد الجدول الرسمي لبلدك.</p><p style="opacity:.75">alzijapp@gmail.com</p></div>';
-    (document.body || document.documentElement).appendChild(el);
-    try{ zijLog('قفل البلد', zijCountry()); }catch(e){}
-  }
-  window.zijLockUI = ui;
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui();
-  setInterval(ui, 3000);   // the country is learned from the location a moment after opening
-})();
 // clock offset (hours) of any IANA zone on a given date — follows that country's summer time
 function zijZoneOffset(zone, d){
   try{ const f=(zijZoneOffset._f=zijZoneOffset._f||{})[zone]||(zijZoneOffset._f[zone]=new Intl.DateTimeFormat('en-US',{timeZone:zone,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}));
@@ -9127,7 +9101,7 @@ html.zij-app .zSh .acts{grid-template-columns:1fr}   /* no printing in the app (
   function times(L){const m=Math.floor(L.nm);if(cache.key!==L.key||cache.min!==m||!cache.p){
       try{cache={key:L.key,min:m,p:observer.realPrayerTimes(L.now,hijriCal.fromGregorian(L.now))};}catch(e){cache.p=null;}}return cache.p;}
   function tick(){
-    if(!S.on||typeof observer==='undefined'||(typeof zijLocked==='function'&&zijLocked()))return;const L=localNow(),p=times(L);if(!p)return;
+    if(!S.on||typeof observer==='undefined')return;const L=localNow(),p=times(L);if(!p)return;
     P.forEach(([k])=>{const t=p[k];if(t==null||isNaN(t))return;const c=S.p[k];
       const iq=k==='dhuhr'&&L.wd===5?c.friIqama:c.iqama; // Friday: Dhuhr's iqamah comes from its own setting, off unless the user chose it
       const iqm=k==='dhuhr'&&L.wd===5?(iq?+iq.min||0:0):iqMin(c.iqama,k,L.now);   // #138
@@ -9265,7 +9239,7 @@ ${c.friAdhan?friAdBlk(k,c):''}${c.friIqama?friBlk(k,c.friIqama):''}
      last 8 minutes is taken. Once per prayer per day; the banner has «⏹ أوقف الأذان», and if the phone kept the sound asleep, one tap plays it. */
   function recentAdhan(maxMin){try{const now=new Date(),q=observer.realPrayerTimes(now,hijriCal.fromGregorian(now)),m=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
       for(const k of ['fajr','dhuhr','asr','maghrib','isha']){const d=m-q[k];if(d>=0&&d<maxMin)return k;}}catch(e){}return null;}
-  function adhanOnOpen(k){try{const c=S.p[k];if(!S.on||(typeof zijLocked==='function'&&zijLocked())||!c||!c.adhan||!c.adhan.on)return false;
+  function adhanOnOpen(k){try{const c=S.p[k];if(!S.on||!c||!c.adhan||!c.adhan.on)return false;
       let snd=c.adhan.snd;if(k==='dhuhr'&&isFriday()&&c.friAdhan)snd=c.friAdhan.snd;if(snd!=='muezzin')return false;
       const tag=new Date().toDateString()+'|'+k;if(LS.get('zijAdhanOpen')===tag)return false;LS.set('zijAdhanOpen',tag);
       const n=pname(k);banner(EN?'🕌 It is now time for the '+n+' adhan':'🕌 حان الآن وقت أذان صلاة '+n,240,'silent');ac();playAdhan(false,k);
@@ -9280,7 +9254,6 @@ ${c.friAdhan?friAdBlk(k,c):''}${c.friIqama?friBlk(k,c.friIqama):''}
   window.zijAlerts={
     // #138: the iqamah minutes as they are today (the Ministry's gap, Ramadan included, unless the user chose one) — the app schedules from these
     get:()=>{const g=JSON.parse(JSON.stringify(S));P.forEach(([k])=>{if(g.p[k])g.p[k].iqama.min=iqMin(S.p[k].iqama,k);});
-      if(typeof zijLocked==='function'&&zijLocked())g.on=false;   // country lock: no alerts where the times are not from the official table
       return g;},
     // review 10 Dec: the iqamah minutes of ANY day (the app schedules a week ahead; Ramadan may start or end inside it)
     iqAt:(k,d)=>iqMin(S.p[k]&&S.p[k].iqama,k,d),
