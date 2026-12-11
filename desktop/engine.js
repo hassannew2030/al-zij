@@ -1,7 +1,7 @@
-/* Al-Zij engine — copied verbatim from beta/index.html (build 1796985091) by desktop/tools/build_engine.py.
+/* Al-Zij engine — copied verbatim from beta/index.html (build 1796985470) by desktop/tools/build_engine.py.
    Do not edit by hand: change beta, then run the script again. */
 
-/* ===== AstroMath … StarField · sha256 0ade0fef5b62 ===== */
+/* ===== AstroMath … StarField · sha256 db2780d1de1b ===== */
 class AstroMath {
   static DEGR = Math.PI/180;
   static RADD = 180/Math.PI;
@@ -455,6 +455,11 @@ function zijZoneOffset(zone, d){
     const P={};f.formatToParts(d).forEach(x=>P[x.type]=x.value);
     return Math.round((Date.UTC(+P.year,+P.month-1,+P.day,+P.hour%24,+P.minute,+P.second)-Math.floor(d.getTime()/1000)*1000)/36e5*4)/4; }catch(e){ return 0; }
 }
+/* 11 Dec 2026: the «طريقة حساب المواقيت» card is no longer shown — the method follows the country. Once on every device, a method,
+   Asr school or high-latitude rule chosen earlier is cleared, so nobody is left on a choice they can no longer see or undo. */
+try{ if(localStorage.getItem('zijAutoFix1')!=='1'){ const was=['zijCalcMethod','zijAsr','zijHighLat'].map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]&&x[1]!=='AUTO'&&x[1]!=='angle');
+  ['zijCalcMethod','zijAsr','zijHighLat'].forEach(k=>localStorage.removeItem(k)); localStorage.setItem('zijAutoFix1','1');
+  if(was.length) setTimeout(()=>{ try{ window.zijLog&&zijLog('طريقة الحساب','رجعت تلقائية حسب البلد (كانت: '+was.map(x=>x.join('=')).join('، ')+')'); }catch(e){} },0); } }catch(e){}
 function zijHighLatRule(){ try{ const r=localStorage.getItem('zijHighLat'); if (r==='seventh'||r==='middle') return r; }catch(e){} return 'angle'; }
 function zijAutoMethod(){ return ZIJ_COUNTRY_METHOD[zijCountry()] || 'MWL'; }
 // Malaysia: «منطقة JAKIM» — the zone in use and a list to pick another (kept on this phone; «تلقائي» goes back to the automatic choice)

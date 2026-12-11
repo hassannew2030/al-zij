@@ -3926,6 +3926,11 @@ function zijZoneOffset(zone, d){
     const P={};f.formatToParts(d).forEach(x=>P[x.type]=x.value);
     return Math.round((Date.UTC(+P.year,+P.month-1,+P.day,+P.hour%24,+P.minute,+P.second)-Math.floor(d.getTime()/1000)*1000)/36e5*4)/4; }catch(e){ return 0; }
 }
+/* 11 Dec 2026: the «طريقة حساب المواقيت» card is no longer shown — the method follows the country. Once on every device, a method,
+   Asr school or high-latitude rule chosen earlier is cleared, so nobody is left on a choice they can no longer see or undo. */
+try{ if(localStorage.getItem('zijAutoFix1')!=='1'){ const was=['zijCalcMethod','zijAsr','zijHighLat'].map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]&&x[1]!=='AUTO'&&x[1]!=='angle');
+  ['zijCalcMethod','zijAsr','zijHighLat'].forEach(k=>localStorage.removeItem(k)); localStorage.setItem('zijAutoFix1','1');
+  if(was.length) setTimeout(()=>{ try{ window.zijLog&&zijLog('طريقة الحساب','رجعت تلقائية حسب البلد (كانت: '+was.map(x=>x.join('=')).join('، ')+')'); }catch(e){} },0); } }catch(e){}
 function zijHighLatRule(){ try{ const r=localStorage.getItem('zijHighLat'); if (r==='seventh'||r==='middle') return r; }catch(e){} return 'angle'; }
 function zijAutoMethod(){ return ZIJ_COUNTRY_METHOD[zijCountry()] || 'MWL'; }
 // Malaysia: «منطقة JAKIM» — the zone in use and a list to pick another (kept on this phone; «تلقائي» goes back to the automatic choice)
@@ -6074,7 +6079,7 @@ body.window-screen-mode #hTop,body.window-screen-mode #hNote,body.window-screen-
   <div class="z-h">المزيد</div>
   <div class="mGrp">⚙️ إعداداتي</div>
   <details open><summary>الموقع</summary><div class="dbody" id="mLoc"></div></details>
-  <details><summary>طريقة حساب المواقيت</summary><div class="dbody" id="mCalc"></div></details>
+  <details hidden style="display:none"><summary>طريقة حساب المواقيت</summary><div class="dbody" id="mCalc"></div></details><!-- 11 Dec 2026: hidden from the user — the method is automatic by country (owner's decision) -->
   <details><summary>التاريخ الهجري</summary><div class="dbody" id="mHijri"><p style="color:var(--h-dim);font-size:13.5px;margin:0 0 6px">إذا اختلف تقويمك عن أم القرى بيوم، فعدّله من هنا.</p></div></details>
   <details><summary>العرض والخط والألوان</summary><div class="dbody z-list" id="mView"></div><div class="dbody" id="mType"></div></details>
   <details id="mHomeD"><summary>شكل الصفحة الرئيسية</summary><div class="dbody" id="mHome" data-notr></div></details>
@@ -6529,7 +6534,7 @@ function renderPrayer(){
   const sel=$('calcMethodSel');
   const estNote=p.polar?'<div style="color:#e8b34a;margin-top:6px">⚠️ الشمس عندك اليوم لا تغيب أو لا تشرق (أو لا ترتفع بما يكفي للعصر)، لذلك حُسبت المواقيت على أقرب خط عرض فيه ليل ونهار (٦٥°).</div>'
     :(p.est&&(p.est.fajr||p.est.isha))?'<div style="color:#e8b34a;margin-top:6px">⚠️ '+(p.est.fajr&&p.est.isha?'الفجر والعشاء':p.est.fajr?'الفجر':'العشاء')+' مقدّر اليوم: الشفق عندك لا يغيب، لذلك حُسب بنسبة من الليل.</div>':'';
-  $('pMethod').innerHTML='الطريقة: '+(sel&&sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:'أم القرى')+(p.official&&p.official.my?' · <b style="color:var(--h-teal)">'+(window.ZIJ_LANG==='en'?'from the official JAKIM table — ':'من جدول JAKIM الرسمي — ')+p.official.id+'</b>':p.esa?' · <b style="color:var(--h-teal)">'+(window.ZIJ_LANG==='en'?(p.esa.city?'from the Egyptian General Survey Authority table — '+p.esa.en:'the Egyptian General Survey Authority rules for your location (nearest table city: '+p.esa.en+', '+p.esa.km+' km)'):(p.esa.city?'من جدول الهيئة المصرية العامة للمساحة — '+p.esa.ar:'بطريقة الهيئة المصرية العامة للمساحة لموقعك (أقرب مدينة في جدولها: '+p.esa.ar+'، '+p.esa.km+' كم)'))+'</b>':p.official?' · <b style="color:var(--h-teal)">من جدول تقويم أم القرى الرسمي — '+(window.ZIJ_LANG==='en'?p.official.en:p.official.ar)+'</b>':p.uqFormula?' · <b style="color:var(--h-teal)">محسوب بمعادلة أم القرى (مطابقة ٩٩٪ للجداول الرسمية) — '+(window.ZIJ_LANG==='en'?p.uqFormula.en:p.uqFormula.ar)+'</b>':'')+' · <a href="#" id="pToMore" style="color:var(--h-teal)">غيّرها من المزيد</a>'+estNote+(zijMyApprox()?'<div style="color:#e8b34a;margin-top:6px">'+zijMyNote()+'</div>':'')+(zijCountry()==='MY'?'<div id="pMyZone" data-notr style="margin-top:8px"></div>':'');
+  $('pMethod').innerHTML='الطريقة: '+(sel&&sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:'أم القرى')+(p.official&&p.official.my?' · <b style="color:var(--h-teal)">'+(window.ZIJ_LANG==='en'?'from the official JAKIM table — ':'من جدول JAKIM الرسمي — ')+p.official.id+'</b>':p.esa?' · <b style="color:var(--h-teal)">'+(window.ZIJ_LANG==='en'?(p.esa.city?'from the Egyptian General Survey Authority table — '+p.esa.en:'the Egyptian General Survey Authority rules for your location (nearest table city: '+p.esa.en+', '+p.esa.km+' km)'):(p.esa.city?'من جدول الهيئة المصرية العامة للمساحة — '+p.esa.ar:'بطريقة الهيئة المصرية العامة للمساحة لموقعك (أقرب مدينة في جدولها: '+p.esa.ar+'، '+p.esa.km+' كم)'))+'</b>':p.official?' · <b style="color:var(--h-teal)">من جدول تقويم أم القرى الرسمي — '+(window.ZIJ_LANG==='en'?p.official.en:p.official.ar)+'</b>':p.uqFormula?' · <b style="color:var(--h-teal)">محسوب بمعادلة أم القرى (مطابقة ٩٩٪ للجداول الرسمية) — '+(window.ZIJ_LANG==='en'?p.uqFormula.en:p.uqFormula.ar)+'</b>':'')+' · <a href="#" id="pToMore" style="display:none">غيّرها من المزيد</a>'+estNote+(zijMyApprox()?'<div style="color:#e8b34a;margin-top:6px">'+zijMyNote()+'</div>':'')+(zijCountry()==='MY'?'<div id="pMyZone" data-notr style="margin-top:8px"></div>':'');
   if($('pMyZone'))zijMyZoneUI($('pMyZone'));
   $('pToMore').onclick=e=>{e.preventDefault();go('more');const d=$('mCalc').closest('details');if(d)d.open=true;};
   $('pTom').innerHTML=[['الفجر',pt.fajr],['الظهر',pt.dhuhr],['المغرب',pt.maghrib]].map(x=>`<div class="z-row"><span>${x[0]}</span><b>${fmt(x[1])}</b></div>`).join('');
