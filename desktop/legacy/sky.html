@@ -2,9 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<script>addEventListener('error',function(e){try{parent.zijLog('خطأ · السماء',(e.message||'')+' @'+(e.lineno||''))}catch(_){}});addEventListener('unhandledrejection',function(e){try{parent.zijLog('خطأ · السماء',String(e.reason&&e.reason.message||e.reason||''))}catch(_){}});</script>
+<script>try{if(parent.ZIJ_NATIVE_CFG)document.documentElement.classList.add('zij-app');}catch(e){}</script>
+<style>/* 9 Dec 2026: no calendar files in the iPhone app (a download cannot open there) */html.zij-app .ev-btn,html.zij-app .ev-alarm,html.zij-app #evAll,html.zij-app #evAllNote{display:none!important}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>السماء</title>
 <style id="zijTone"></style>
+<style id="zMoonCurveCss">#moonCurveCard{margin-bottom:12px}#zMoonCurve svg{display:block;width:100%;height:auto;overflow:visible}#zMoonCurve text{font-family:Amiri,"EB Garamond",serif;font-size:17px}#zMoonCurve .alts{text-align:center;color:var(--ink-dim,#b9ad92);font-size:14px;margin-top:6px}
+</style>
 </head>
 <body>
 
@@ -247,7 +252,8 @@ canvas.mc{display:block;border-radius:50%;box-shadow:0 0 0 1px rgba(138,133,112,
   <div class="monthTitle"><div class="m" id="mTitle">—</div><div class="g" id="mGreg">—</div></div>
   <div id="viewA"></div><div id="viewB" hidden></div><div id="viewC" hidden></div>
 
-  <section class="card" id="nightCard">
+  <section class="card" id="moonCurveCard"><h3>مسار القمر اليوم</h3><div id="zMoonCurve" aria-label="مسار القمر اليوم"></div></section>
+<section class="card" id="nightCard">
     <h3 id="nTitle">—</h3>
     <div class="dim" id="nGreg">—</div>
     <div class="facts">
@@ -275,7 +281,7 @@ canvas.mc{display:block;border-radius:50%;box-shadow:0 0 0 1px rgba(138,133,112,
     </div>
     <ul id="evList"></ul>
     <div style="display:flex;justify-content:center;margin-top:10px"><button type="button" class="more" id="evMore" hidden>اعرض الكل</button></div>
-    <div style="display:flex;justify-content:center;margin-top:10px"><button type="button" class="more" id="evAll">📅 أضف كل أحداث السنة للتقويم</button></div>
+    <div style="display:flex;justify-content:center;margin-top:10px"><button type="button" class="more" id="evAll"><span class="zcal-slot"></span> أضف كل أحداث السنة للتقويم</button></div>
     <p class="dim" id="evAllNote" style="text-align:center;margin:6px 0 0"></p>
   </section>
 
@@ -706,6 +712,8 @@ const HM=["محرم","صفر","ربيع الأول","ربيع الآخر","جم�
 const GM=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const WD=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const AR='٠١٢٣٤٥٦٧٨٩',ar=n=>String(n).replace(/\d/g,d=>AR[d]);
+// Arabic counting from the app's one helper (zijCount in index.html): «١٨ شهابًا»، «٥ دقائق»، «٤٥ يومًا»
+const ZC=(n,k,c,u)=>{try{return parent.zijCount(n,parent.ZIJ_CN[k],c,u);}catch(e){return u?'':ar(n);}};
 const $=id=>document.getElementById(id);
 const NOW=Date.now(),DAY=864e5,EVE_H=20;
 
@@ -791,13 +799,18 @@ function renderC(){const v=$('viewC'),first=lp(month[0].eveDay).wd;
   v.querySelectorAll('.cell[data-i]').forEach(b=>b.onclick=()=>select(+b.dataset.i));paintMoons(v);}
 const RENDER={A:renderA,B:renderB,C:renderC};
 
+/* 19 Nov: the night's card gives THIS night's moon — the first moonset after sunset and the moonrise of that same pass —
+   not the calendar day's (which gave «يغرب ١:١٧ ص», a setting that happened the morning before). Same rise/set search, only the window moves. */
+function nightRiseSet(t0){const ss=sunsetOn(t0);if(!ss)return moonRiseSet(t0);
+  const set=moonRiseSet(ss).set||moonRiseSet(ss+432e5).set;let rise=set?moonRiseSet(set-864e5).rise:moonRiseSet(ss-432e5).rise;if(rise&&set&&rise>set)rise=null;
+  const tag=t=>t&&dayOf(t)!==t0&&lp(t).h>=6?' (غدًا)':'';return {rise,set,rTag:tag(rise),sTag:tag(set)};}
 function renderNight(){
-  const n=sel,d=new Date(n.eveT),mi=mansionIndex(d),rs=moonRiseSet(n.eveDay),km=ZE.distKm(n.eveT);
+  const n=sel,d=new Date(n.eveT),mi=mansionIndex(d),rs=nightRiseSet(n.eveDay),km=ZE.distKm(n.eveT);
   $('nTitle').innerHTML=`ليلة ${ar(n.h.day)} ${HM[n.h.month-1]} ${ar(n.h.year)}${n.today?' <span class="pill" style="border-color:var(--brass);color:var(--brass-light)">الليلة</span>':''}`;
   $('nGreg').textContent='مساء '+fmtDateY(n.eveDay)+'، والقيم عند الساعة ٨ مساءً';
   $('fPhase').textContent=n.ph.name;$('fIllum').textContent=ar((n.ph.illum*100).toFixed(1))+'٪';
   $('fAge').textContent=ar(n.ph.age.toFixed(1))+' يوم';$('fMansion').textContent=ar(mi+1)+' — '+MANSION_NAMES[mi];
-  $('fRise').textContent=rs.rise?fmtTime(rs.rise):'لا يشرق اليوم';$('fSet').textContent=rs.set?fmtTime(rs.set):'لا يغرب اليوم';
+  $('fRise').textContent=rs.rise?fmtTime(rs.rise)+(rs.rTag||''):'لا يشرق اليوم';$('fSet').textContent=rs.set?fmtTime(rs.set)+(rs.sTag||''):'لا يغرب اليوم';
   const size=384400/km;
   $('fDist').textContent=ar(Math.round(km).toLocaleString('en-US'))+' كم';
   $('fSize').textContent=(size>=1?'أكبر':'أصغر')+' من المتوسط بـ'+ar(Math.abs(Math.round((size-1)*100)))+'٪';
@@ -816,11 +829,11 @@ function setView(v){view=v;['A','B','C'].forEach(k=>$('view'+k).hidden=k!==v);
 /* --- crescent card --- */
 function renderCrescent(){
   const conj=ZE.phaseTime(NOW,0);
-  $('conj').innerHTML=`الاقتران (المحاق) <b>${fmtDate(conj)}</b> الساعة <b>${fmtTime(conj)}</b>.`;
+  $('conj').innerHTML=`الاقتران (المحاق) <b>${fmtDate(conj)}</b> في الساعة <b>${fmtTime(conj)}</b>.`;
   const t0=dayOf(conj);let html='';
   [t0,addDays(t0,1)].forEach(t=>{const c=crescent(t,conj);if(!c)return;
     const ag=c.ageH<0?'قبل الاقتران':(ar(Math.floor(c.ageH))+' س '+ar(Math.round((c.ageH%1)*60))+' د');
-    html+=`<div class="eve" data-ts="${c.ts}"><div class="t">مساء ${fmtDate(t)}</div><div class="r">الغروب: ${fmtTime(c.ts)}<br>المكث: ${c.lag!=null&&c.lag>0?ar(Math.round(c.lag))+' دقيقة':'—'}<br>عمر الهلال: ${ag}${c.alt!=null?'<br>ارتفاعه: '+ar(c.alt.toFixed(1))+'°':''}</div><span class="verdict ${c.cls}">${c.verdict}</span><div class="eve-cloud"></div></div>`;});
+    html+=`<div class="eve" data-ts="${c.ts}"><div class="t">مساء ${fmtDate(t)}</div><div class="r">الغروب: ${fmtTime(c.ts)}<br>المكث: ${c.lag!=null&&c.lag>0?ZC(c.lag,'min','nom'):'—'}<br>عمر الهلال: ${ag}${c.alt!=null?'<br>ارتفاعه: '+ar(c.alt.toFixed(1))+'°':''}</div><span class="verdict ${c.cls}">${c.verdict}</span><div class="eve-cloud"></div></div>`;});
   $('eves').innerHTML=html;
   // Umm al-Qura: first day of the next month
   for(let i=1;i<35;i++){const dt=addDays(todayT0(),i),h=hijri(dt+12*36e5);if(h.day===1){$('uq').innerHTML=`تقويم أم القرى: <b>١ ${HM[h.month-1]}</b> = ${fmtDateY(dt)}، أي أن ليلته مساء ${fmtDate(addDays(dt,-1))}.`;break;}}
@@ -896,7 +909,7 @@ function buildEvents(){
   // meteor showers
   for(const yr of [lp(t0).y,lp(t0).y+1])for(const s of ZE.SHOWERS){const night=midnight(yr,s.m,s.d)+2*36e5;if(night<t0||night>t1)continue;
     const ph=Ephemeris.moonPhase(new Date(night)),bad=ph.illum>0.5&&moonTopoAlt(night).alt>0;
-    ev.push({t:night,cat:'sky',title:s.name,detail:`ذروتها عند الفجر، نحو ${ar(s.zhr)} شهاب في الساعة في سماء مظلمة (التاريخ ±يوم). `+(bad?`القمر مضيء بنسبة ${ar(Math.round(ph.illum*100))}٪ وسيُضعف الرؤية.`:'لن يعيق القمر الرؤية.')});}
+    ev.push({t:night,cat:'sky',title:s.name,detail:`ذروتها عند الفجر، نحو ${ZC(s.zhr,'meteor','acc')} في الساعة في سماء مظلمة (التاريخ ±يوم). `+(bad?`القمر مضيء بنسبة ${ar(Math.round(ph.illum*100))}٪ وسيُضعف الرؤية.`:'لن يعيق القمر الرؤية.')});}
   // moon–planet conjunctions (visible ones)
   ZE.conjunctions(t0,t1,2.5).forEach(c=>{if(c.elong<20)return;
     ev.push({t:c.t,cat:'sky',title:`القمر بجوار ${c.ar}`,detail:`المسافة بينهما ${ar(c.sep.toFixed(1))}° (عرض إصبعك والذراع ممدودة نحو درجة ونصف).`});});
@@ -920,7 +933,7 @@ function renderEvents(){
   // headline: the next big event
   const big=EVENTS.find(e=>e.big&&e.cat==='ecl'&&!e.dimmed)||EVENTS.find(e=>e.big);
   if(big){const days=Math.max(0,Math.floor((big.t-NOW)/DAY));
-    $('evHero').innerHTML=`<div class="eh-k">الحدث الكبير القادم</div><div class="eh-t">${big.title}</div><div class="eh-d">${fmtDateY(big.t)}${big.allDay?'':'، '+fmtTime(big.t)}</div><div class="eh-c"><b class="num">${ar(days)}</b> يوم</div>`;}
+    $('evHero').innerHTML=`<div class="eh-k">الحدث الكبير القادم</div><div class="eh-t">${big.title}</div><div class="eh-d">${fmtDateY(big.t)}${big.allDay?'':'، '+fmtTime(big.t)}</div><div class="eh-c">${days<3?'<b class="num">'+['اليوم','غدًا','يومان'][days]+'</b>':'<b class="num">'+ar(days)+'</b> '+ZC(days,'day','nom',true)}</div>`;}
 }
 // #15 every event of the coming year in one calendar file: the phone asks once («إضافة الكل»), each event keeps its own reminder
 const TRX=x=>{try{const f=window.ZIJ_LANG==='en'&&(window.zijTr||parent.zijTr);return f?f(x):x;}catch(e){return x;}};
@@ -970,7 +983,7 @@ function openAlarm(id){
     try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='al-zij-event.ics';document.body.appendChild(a);a.click();a.remove();}catch(err){}
     const txt=`${e.title} — ${fmtDateY(e.t)}${e.allDay?'':' '+fmtTime(e.t)}`;
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).catch(()=>{});
-    box.querySelector('.al-note').textContent='في الزيج المنشور يفتح هذا الزر تقويم الآيفون والحدث ومنبّهه جاهزان، فتضغط «إضافة» فقط. هنا في المعاينة التحميل مغلق، لذلك نسختُ لك تفاصيل الحدث.';
+    box.querySelector('.al-note').textContent='سيفتح تقويم الجوال والحدث ومنبّهه جاهزان: اضغط «إضافة». ونُسخت تفاصيل الحدث أيضًا.';
   };
 }
 
@@ -1007,7 +1020,7 @@ const WMO=c=>c===0?'صافي':c<=1?'صافي غالبًا':c===2?'غيوم مت�
 const WDIR=d=>['شمالية','شمالية شرقية','شرقية','جنوبية شرقية','جنوبية','جنوبية غربية','غربية','شمالية غربية'][Math.round(((d%360)+360)%360/45)%8];
 
 let WX=null; // {src:'live'|'sample', cur:{...}, hourly:{time:[],uv:[],cloud:[]}, aqi, at}
-async function loadWeather(){
+async function loadWeather(){ try{if(parent.ZIJ_NATIVE_CFG)return;}catch(e){}   /* #98 (أ): no weather in the iPhone app */
   const u=`https://api.open-meteo.com/v1/forecast?latitude=${OBS.lat}&longitude=${OBS.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure,cloud_cover,visibility&hourly=uv_index,cloud_cover&forecast_days=16&timezone=GMT&timeformat=unixtime`;
   try{
     const ctl=new AbortController();setTimeout(()=>ctl.abort(),5000);
@@ -1092,7 +1105,7 @@ function renderSun(){
       <div><div class="k">الغيوم</div><div class="v">${ar(c.cloud)}٪</div></div>
       <div><div class="k">مدى الرؤية</div><div class="v">${ar(Math.round(c.vis/1000))} كم</div></div>
       <div><div class="k">الضغط</div><div class="v">${ar(Math.round(c.p))} هـ.ب</div></div>
-      <div><div class="k">جودة الهواء</div><div class="v">${w.aqi==null?'—':ar(w.aqi)+'، '+(w.aqi<=50?'جيدة':w.aqi<=100?'مقبولة':w.aqi<=150?'غير صحية للحساسين':'سيئة')}</div></div>
+      <div><div class="k">جودة الهواء</div><div class="v">${w.aqi==null?'—':ar(w.aqi)+'، '+(w.aqi<=50?'جيدة':w.aqi<=100?'مقبولة':w.aqi<=150?'غير صحية للفئات الحساسة':'سيئة')}</div></div>
     </div>`;
 }
 // weather → moon screen: clouds tonight & at the crescent sunsets
@@ -1198,6 +1211,10 @@ Promise.all([readImg('tex',3),readImg('dem',1)]).then(([t,d])=>{TEX=t.a;TW=t.w;T
 
 <style>.cityRow,.tabbar,.notes{display:none!important}.col{padding-block:12px 64px!important}</style>
 <script>
+/* 19 Nov: the home page shows THIS moon (NASA map, lit by the real Sun) with its phase and next rise/set — drawn here, the one place */
+window.zijMoonCard=function(px){if(!TEX)return null;const t=Date.now(),img=moonImage(geom(t),'real',px||128,true),ph=Ephemeris.moonPhase(new Date(t)),rs=moonRiseSet(t);
+  let ev=null;if(rs.rise!=null&&(rs.set==null||rs.rise<rs.set))ev={k:'rise',t:rs.rise};else if(rs.set!=null)ev={k:'set',t:rs.set};
+  return {url:img.toDataURL('image/png'),name:ph.name,illum:ph.illum,ev,lat:OBS.lat,lon:OBS.lon};};
 window.zijSync=function(){try{const P=parent;if(P&&P!==window&&P.observer){const o=P.observer;
   CITIES.me={n:(P.zijCityName&&P.zijCityName())||o.name||'موقعك',lat:o.lat,lon:o.lon,tz:Intl.DateTimeFormat().resolvedOptions().timeZone};setCity('me');}}catch(e){}};
 zijSync();
@@ -1222,7 +1239,7 @@ zijSync();
   const CH=/[\u0621-\u065F\u0670-\u06D3\u06D5\u06E5\u06E6\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFFA-Za-z' \u00A0\u0640\u200c\u200d]+/g;
   const AR=/[\u0621-\u064A]/, PUN={'،':', ','؛':'; ','؟':'?','«':'“','»':'”','٪':'%','٫':'.'};
   const LOW=new Set();for(const v of Object.values(D))String(v).split(/[^A-Za-z']+/).forEach(w=>{if(w&&w===w.toLowerCase())LOW.add(w);});
-  const POST=[[/Libra \(Verify\)/g,'Mizan check'],[/(\d)\s*(AH|CE)\b/g,'$1 $2'],
+  const POST=[[/\b(in|from|for|of|at|to|by) Finding your location\b/g,'$1 your location'],[/\b(in|from|for|of|at|to|by) Your location\b/g,'$1 your location'],[/\((Without|Comparison|Does|Tick|Your|Date)\b/g,(m,w)=>'('+w.toLowerCase()],[/ — Does\b/g,' — does'],[/ Clock (\d{1,2}:\d\d)/g,' at $1'],[/\bBright (\d+%)/g,'$1 lit'],[/\btoward (North|South|East|West|Northeast|Northwest|Southeast|Southwest)\b/g,(m,d)=>'toward the '+d.toLowerCase()],[/\([Dd]ate ±day\)/g,'(date ± 1 day)'],[/Libra \(Verify\)/g,'Mizan check'],[/(\d)\s*(AH|CE)\b/g,'$1 $2'],
     [/\b(\d+(?:\.\d+)?)\s+(day|month|year|hour|night|week|minute|second|degree|time)\b(?!s)/g,(m,n,u)=>n+' '+u+(+n===1?'':'s')],[/←/g,'→'],[/\?\?+/g,'?'],[/([a-z][.!?]["”]?\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase()]];
   const miss=window.__zijMiss=window.__zijMiss||new Set();
   const cache=new Map();
@@ -1232,7 +1249,7 @@ zijSync();
     for(let i=0;i<w.length;i++){const c=w[i],n=w[i+1];let t=TL[c];if(t==null){o+=c;continue;}
       if(c==='و'&&i>0)t='u';if(c==='ي'&&i>0&&i<w.length-1)t='i';if(c==='ي'&&i===w.length-1)t='i';o+=t;}
     o=o.charAt(0).toUpperCase()+o.slice(1);return al?'Al-'+o:o;}
-  const PAT=[[/^منب[ّ]?ه لـ ?(.+)$/,x=>'Alarm for '+x],[/^حي (.+)$/,x=>x+' district'],[/^مساء (.+)$/,x=>x+' evening'],[/^صباح (.+)$/,x=>x+' morning'],
+  const PAT=[[/^أقرب مدينة صارت (.+) وجدولها لم يصل$/,x=>'the nearest city is now '+x+' and its table has not arrived'],[/^وهو في (.+) يبعد عن الشمال الحقيقي بـ$/,x=>'and at '+(x==='Your location'?'your location':x)+' it differs from true north by '],[/^يحدث ليلًا عندك في (.+)$/,x=>'It happens at night where you are'],[/^لن يُرى من (.+)$/,x=>'not visible from '+(x==='Your location'?'your location':x)],[/^منب[ّ]?ه لـ ?(.+)$/,x=>'Alarm for '+x],[/^حي (.+)$/,x=>x+' district'],[/^مساء (.+)$/,x=>x+' evening'],[/^صباح (.+)$/,x=>x+' morning'],
     [/^(.+) الساعة$/,x=>x+' at'],[/^(.+) بعد$/,x=>x+' in'],[/^(.+) بـ$/,x=>x+' by'],[/^كما في سماء (.+)$/,x=>'as seen from '+x],[/^(.+) في (.+)$/,(x,y)=>x+' in '+y],[/^(.+) بجوار (.+)$/,(x,y)=>x+' near '+y]];
   const DE=s=>D[s]!=null?D[s]:(D[s.replace(/^ال/,'')]!=null&&s.length>3?D[s.replace(/^ال/,'')]:null);
   function fall(k,depth){depth=depth||0;
@@ -1255,7 +1272,7 @@ zijSync();
       if(!AR.test(m))return m;
       const lead=m.match(/^\s*/)[0],trail=m.match(/\s*$/)[0],k=m.trim().replace(/\s+/g,' ');
       let e=D[k];
-      if(k==='م'||k==='ص'){const before=whole.slice(0,off);e=/\d\s*[:.]\s*\d\d\s*$|[٠-٩]\s*:\s*[٠-٩][٠-٩]\s*$/.test(before)?(k==='م'?'PM':'AM'):(k==='م'&&/(\d{4}|[٠-٩]{4})\s*$/.test(before))?'CE':(k==='م'?'m':e);}
+      if(k==='م'||k==='ص'){const before=whole.slice(0,off);e=/\d\s*[:.]\s*\d\d(?:\.\d+)?\s*$|[٠-٩]\s*:\s*[٠-٩][٠-٩]\s*$/.test(before)?(k==='م'?'PM':'AM'):(k==='م'&&/(\d{4}|[٠-٩]{4})\s*$/.test(before))?'CE':(k==='م'?'m':e);}
       if(e==null){miss.add(k);e=fall(k);}
       if(e&&/^[A-Z][a-z]/.test(e)&&/[,،;؛]\s*$/.test(whole.slice(0,off)+lead)){const w0=e.split(/[^A-Za-z']/)[0];if(LOW.has(w0.toLowerCase()))e=e.charAt(0).toLowerCase()+e.slice(1);}
       if(!lead&&off>0&&/[0-9٠-٩]/.test(whole[off-1])&&/^[A-Za-z]/.test(e))e=' '+e;
@@ -1293,7 +1310,7 @@ zijSync();
   const SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,PRE:1,CODE:1,NOSCRIPT:1,SELECT:0};
   function conv(s){
     if(mode==='ar')return s.replace(/[0-9]+/g,(m,i,str)=>LAT.test(str[i-1]||'')||LAT.test(str[i+m.length]||'')?m:m.replace(/\d/g,d=>AR[d])) // keep names like WMM2025 as written
-                          .replace(/([٠-٩])%/g,'$1٪').replace(/%([٠-٩])/g,'٪$1');
+                          .replace(/([٠-٩])%/g,'$1٪').replace(/%([٠-٩])/g,'٪$1').replace(/([٠-٩])[.](?=[٠-٩])/g,'$1٫');
     return s.replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace(/٪/g,'%').replace(/٫/g,'.');
   }
   const skipEl=el=>!el||SKIP[el.nodeName]||(el.closest&&el.closest('pre,textarea,[data-nodigit]'));
