@@ -5,16 +5,29 @@ const moonIconSVG = (ph,r=9,cls='')=>`<svg class="${cls}" viewBox="${-r-1} ${-r-
 const PHASE_EN = ['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'];
 const phaseName = ph=>EN()?PHASE_EN[ph.idx]:ph.name;
 
+/* 11 Dec 2026 — the main site's ONE timeline (index.html, home tick and prayer list; docs/الخط-الزمني-للصلاة.md):
+   before the adhan «أذان صلاة X بعد» → its minute «حان الآن» → the iqamah countdown (Friday: the sermon, or Friday's own iqamah)
+   → «تُقام الصلاة» for 10 minutes → the next prayer. With no iqamah gap: «مضى على الأذان» for 25 minutes. */
+const PRAY_MIN=10, SERMON=25;
+function iqGap(k){ try{ return +window.zijAlerts.get().p[k].iqama.min||0; }catch(e){ return 0; } }
+function friIqMin(){ try{ const f=Alerts.get().p.dhuhr.friIqama; return f&&f.on&&+f.min>0?+f.min:0; }catch(e){ return 0; } }
+function phaseOf(D){
+  if(D.afterMidnight||!D.curIsPrayer) return {ph:'next'};
+  const k=KEYS[D.cur], fri=k==='dhuhr'&&D.friday, fq=fri?friIqMin():0, end=fri?(fq||SERMON):iqGap(k), s=D.since;
+  const ph=s<1?'adhan':(!fri&&end<=0)?(s<SERMON?'since':'next'):s<end?(fri&&!fq?'sermon':'iq'):s<end+PRAY_MIN?'pray':'next';
+  return {ph,k,fri,end,s};
+}
 /* the list of the day's times, shared by the clock and the prayer screens (the prayer tab's own rules, #51) */
 function timesHTML(D,big){
-  const {p,nm}=D, ram=D.ramadan;
+  const {p,nm}=D, ram=D.ramadan, P=phaseOf(D);
   const rows=KEYS.map((k,i)=>{
-    const isCur=i===D.listCur, isNext=i===D.next, t=isNext?D.nextMin:p[k];
+    const isNext=i===D.next, isCur=i===D.listCur&&k!=='sunrise'&&P.ph!=='next'&&!isNext, t=isNext?D.nextMin:p[k];
     const cls=[k==='sunrise'?'minor':'', isCur?'cur':'', isNext?'next':'', (!isCur&&!isNext&&p[k]<nm)?'past':''].join(' ');
     let tag='';
     if(isNext){ const w=ram&&k==='maghrib'?T('الإفطار بعد','Iftar in'):ram&&k==='fajr'?T('الإمساك بعد','Imsak in'):T('بعد','in'); tag=`<span class="cdn">${w} ${cdText((D.nextMin-nm)*60)}</span>`; }
-    else if(isCur&&k==='isha'&&nm>=D.iN){ tag=`<span class="cdn" style="color:var(--gold-2)">${T('مضى على الأذان','since the adhan')} ${cdText((nm-D.iN)*60)}</span>`; }
-    else if(isCur&&k!=='sunrise') tag=`<small>${T('الآن','now')}</small>`;
+    else if(isCur){ const w=P.ph==='adhan'?T('حان الآن','now'):P.ph==='sermon'?T('خطبة الجمعة','Friday sermon'):P.ph==='pray'?T('تُقام الصلاة الآن','prayer now')
+        :P.ph==='iq'?T('باقي على الإقامة','iqamah in')+' '+cdText((P.end-P.s)*60):T('مضى على الأذان','since the adhan')+' '+cdText(P.s*60);
+      tag=`<span class="cdn" style="color:var(--gold-2)">${w}</span>`; }
     return `<li class="${cls}">${prIconSVG(k)}<span class="n">${pname(k,D.friday)}${tag}</span><span class="t num">${fmt(t)}</span></li>`;
   });
   rows.splice(2,0,`<li class="minor extra">${prIconSVG('duha')}<span class="n">${pname('duha')} <small>${T('يبدأ','begins')}</small></span><span class="t num">${fmt(D.duha)}</span></li>`);
@@ -23,9 +36,16 @@ function timesHTML(D,big){
   return rows.join('');
 }
 function heroTexts(D){
-  const {p,nm}=D, k=KEYS[D.next];
-  if(D.justNow){ const ck=KEYS[D.cur]; return {now:true,lbl:'',cd:(ck==='dhuhr'&&D.friday)?T('حان الآن وقت صلاة الجمعة',"It is time for Jumu'ah"):T('حان الآن أذان ','It is now time for ')+pname(ck,D.friday),sub:T('الساعة ','at ')+fmt(p[ck])}; }
-  let lbl=pname(k,D.friday)+' '+T('بعد','in'), sub=T('الأذان ','Adhan ')+fmt(D.nextMin);
+  const {p,nm}=D, P=phaseOf(D);
+  if(P.ph!=='next'){ const ck=P.k, nmE=pname(ck,D.friday), at=t=>fmt(p[ck]+t);
+    if(P.ph==='adhan') return {now:true,lbl:'',cd:EN()?(P.fri?"Time for the Jumu'ah adhan":'Time for the '+nmE+' adhan'):'حان الآن '+(P.fri?'وقت أذان صلاة الجمعة':'وقت أذان صلاة '+nmE),sub:T('الساعة ','at ')+fmt(p[ck])};
+    if(P.ph==='sermon') return {now:true,lbl:'',cd:T('خطبة الجمعة','Friday sermon'),sub:T('الساعة ','at ')+fmt(p[ck])};
+    if(P.ph==='iq') return {now:false,lbl:P.fri?T('باقي على الإقامة','Iqamah in'):T('باقي على إقامة ','Iqamah of ')+nmE+(EN()?' in':''),cd:cdText((P.end-P.s)*60),sub:T('الإقامة الساعة ','Iqamah at ')+at(P.end)};
+    if(P.ph==='since') return {now:false,lbl:T('مضى على أذان صلاة ','Since the ')+nmE+(EN()?' adhan':''),cd:cdText(P.s*60),sub:T('الساعة ','at ')+fmt(p[ck])};
+    return {now:true,lbl:'',cd:EN()?(P.fri?"Jumu'ah prayer now":nmE+' prayer now'):'تُقام '+(P.fri?'صلاة الجمعة':'صلاة '+nmE)+' الآن',sub:P.fri&&!friIqMin()?T('الساعة ','at ')+fmt(p[ck]):T('الإقامة الساعة ','Iqamah at ')+at(P.end)};
+  }
+  const k=KEYS[D.next];
+  let lbl=(k==='sunrise'||EN()?pname(k,D.friday):'أذان صلاة '+pname(k,D.friday))+' '+T('بعد','in'), sub=T('الأذان ','Adhan ')+fmt(D.nextMin);
   if(D.ramadan&&k==='maghrib'){ lbl=T('الإفطار بعد','Iftar in'); sub=T('المغرب ','Maghrib ')+fmt(D.nextMin); }
   if(D.ramadan&&k==='fajr'){ lbl=T('الإمساك بعد','Imsak in'); sub=T('الفجر ','Fajr ')+fmt(D.nextMin); }
   if(k==='sunrise') sub=T('الشروق ','Sunrise ')+fmt(D.nextMin)+T('، آخر وقت الفجر',' — end of Fajr time');
@@ -135,13 +155,22 @@ Z.screens.clock = (()=>{
 const Alerts = (()=>{
   const KEY='zijAlerts', FIRED='zijAlertsFired';
   const IQ={fajr:25,dhuhr:20,asr:20,maghrib:10,isha:20};
-  const SOUNDS={brass:['نغمة النحاس','Brass chime'],bell:['جرس','Bell'],soft:['نغمة هادئة','Soft tone'],silent:['بدون صوت (رسالة فقط)','No sound (message only)']};
+  const SOUNDS={muezzin:['الأذان بصوت صلاح الدين صالح أحمد','Adhan — Salahuddin Saleh Ahmed'],brass:['نغمة النحاس','Brass chime'],bell:['جرس','Bell'],soft:['نغمة هادئة','Soft tone'],beep:['بيب الساعة الرقمية','Digital watch beep'],silent:['بدون صوت (رسالة فقط)','No sound (message only)']};
+  /* 11 Dec 2026 — the main site's own rules (index.html #alertsJs), so this page reads and writes zijAlerts exactly as the site does:
+     the default gaps follow the Saudi rule (Ramadan: Fajr and Isha 15) while iqama.auto is on; Friday's adhan has its own sound (silent);
+     no field is dropped on saving. */
+  const SA=()=>{ try{ return typeof zijCountry==='function'&&zijCountry()==='SA'; }catch(e){ return false; } };
+  const RAM=d=>{ try{ return hijriCal.fromGregorian(d||new Date()).month===9; }catch(e){ return false; } };
+  const iqMin=(c,k,d)=>c&&c.auto!==false?(SA()&&RAM(d)&&(k==='fajr'||k==='isha')?15:IQ[k]):(+((c||{}).min)||0);
+  const repOf=c=>{ const r=+((c||{}).rep)||3; return [1,2,3,5,10,20,30].includes(r)?r:3; };
   const PRE_MIN=[5,10,15,20,25,30,45,60], IQ_MIN=[5,10,15,20,25,30,35,40,45];
   const P5=['fajr','dhuhr','asr','maghrib','isha'];
-  function defaults(){ const s={on:true,v:1,p:{}}; P5.forEach(k=>s.p[k]={pre:{on:false,min:10,snd:'soft'},adhan:{on:true,snd:'brass'},iqama:{on:false,min:IQ[k],snd:'bell'}}); s.p.dhuhr.friIqama={on:false,min:IQ.dhuhr,snd:'bell'}; return s; }
+  function defaults(){ const s={on:true,v:1,p:{}}; P5.forEach(k=>s.p[k]={pre:{on:false,min:10,snd:'soft'},adhan:{on:true,snd:'muezzin'},iqama:{on:false,min:IQ[k],auto:true,snd:'bell'}}); s.p.dhuhr.friAdhan={snd:'silent'}; s.p.dhuhr.friIqama={on:false,min:IQ.dhuhr,snd:'silent'}; return s; }
   function load(){ const d=defaults(); const s=LS.json(KEY,null); if(!s||!s.p) return d;
-    P5.forEach(k=>{ const a=s.p[k]||{}, f=d.p[k].friIqama; d.p[k]={pre:{...d.p[k].pre,...(a.pre||{})},adhan:{...d.p[k].adhan,...(a.adhan||{})},iqama:{...d.p[k].iqama,...(a.iqama||{})}}; if(f) d.p[k].friIqama={...f,...(a.friIqama||{})}; });
-    d.on=s.on!==false; return d; }
+    P5.forEach(k=>{ const a=s.p[k]||{}, f=d.p[k].friIqama, fa=d.p[k].friAdhan; d.p[k]=Object.assign({},a,{pre:{...d.p[k].pre,...(a.pre||{})},adhan:{...d.p[k].adhan,...(a.adhan||{})},iqama:{...d.p[k].iqama,...(a.iqama||{})}});
+      if(a.iqama&&a.iqama.auto===undefined) d.p[k].iqama.auto=a.iqama.min==null||+a.iqama.min===IQ[k];
+      if(f) d.p[k].friIqama={...f,...(a.friIqama||{})}; if(fa) d.p[k].friAdhan={...fa,...(a.friAdhan||{})}; });
+    return Object.assign({},s,{on:s.on!==false,p:d.p}); }
   let S=load();
   const save=()=>LS.set(KEY,JSON.stringify(S));
   if(!LS.get(KEY)) save();
@@ -156,7 +185,13 @@ const Alerts = (()=>{
   ['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlock,{passive:true,capture:true}));
   function strike(c,f,t,dur,vol){ [[1,1],[2.76,.35],[5.4,.12]].forEach(([m,g])=>{ const o=c.createOscillator(),v=c.createGain(); o.type='sine'; o.frequency.value=f*m;
     v.gain.setValueAtTime(.0001,t); v.gain.exponentialRampToValueAtTime(vol*g,t+.02); v.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(v); v.connect(c.destination); o.start(t); o.stop(t+dur+.05); }); }
-  function play(snd){ if(snd==='silent') return true; const c=ac(); if(!c) return false; const t=c.currentTime+.05;
+  let adhanEl=null;
+  function play(snd,rep,prayer){ if(snd==='silent') return true;
+    if(snd==='muezzin'){ try{ if(adhanEl) adhanEl.pause(); adhanEl=new Audio(prayer==='fajr'?'audio/adhan-fajr-salahuddin.mp3':prayer==='preview'?'audio/adhan-salahuddin-29.mp3':'audio/adhan-salahuddin.mp3');
+        const r=adhanEl.play(); if(r&&r.catch) r.catch(()=>{}); return true; }catch(e){ return false; } }
+    const c=ac(); if(!c) return false; const t=c.currentTime+.05;
+    if(snd==='beep'){ const n=Math.min(prayer==='preview'?5:30,rep||3); for(let i=0;i<n;i++) for(let j=0;j<3;j++){ const o=c.createOscillator(),v=c.createGain(),s0=t+i*1.2+j*.16; o.type='square'; o.frequency.value=4000;
+        v.gain.setValueAtTime(.0001,s0); v.gain.exponentialRampToValueAtTime(.08,s0+.005); v.gain.exponentialRampToValueAtTime(.0001,s0+.09); o.connect(v); v.connect(c.destination); o.start(s0); o.stop(s0+.1); } return c.state==='running'; }
     if(snd==='brass'){ [0,1.6].forEach(o=>{ strike(c,523.25,t+o,1.4,.32); strike(c,659.25,t+o+.45,1.4,.3); strike(c,783.99,t+o+.9,1.8,.3); }); }
     else if(snd==='bell'){ [0,.35,.7].forEach((o,i)=>strike(c,i===2?880:660,t+o,.9,.28)); }
     else { strike(c,523.25,t,1.2,.16); strike(c,659.25,t+.5,1.4,.16); }
@@ -174,23 +209,24 @@ const Alerts = (()=>{
     if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(T('الزّيج','Al-Zij'),o):new Notification(T('الزّيج','Al-Zij'),o)).catch(()=>{});
     else new Notification(T('الزّيج','Al-Zij'),o); }catch(e){} }
   function textOf(kind,k,cfg,fri){ const n=pname(k,fri);
-    if(kind==='pre') return EN()?n+' adhan in '+mins(cfg.min):'بعد '+mins(cfg.min)+' أذان '+n;
-    if(kind==='adhan') return EN()?'🕌 It is now time for the '+n+' adhan':'🕌 حان الآن موعد أذان '+n;
+    if(kind==='pre') return EN()?n+' adhan in '+mins(cfg.min):'أذان صلاة '+n+' بعد '+mins(cfg.min);
+    if(kind==='adhan') return EN()?'🕌 It is now time for the '+n+' adhan':'🕌 حان الآن وقت أذان صلاة '+n;
     if(k==='dhuhr'&&fri) return EN()?'🕌 It is now time for the iqamah':'🕌 حان الآن وقت إقامة الصلاة';   // Friday: for someone away from the mosque — not ours to name
     return EN()?'🕌 It is now time for the '+n+' iqamah':'🕌 حان الآن وقت إقامة صلاة '+n; }
-  function fire(kind,k,cfg,fri){ const text=textOf(kind,k,cfg,fri); lastSnd=cfg.snd; const heard=play(cfg.snd); banner(text,kind==='adhan'?60:20,heard||cfg.snd==='silent'); notify(text); }
+  function fire(kind,k,cfg,fri){ const text=textOf(kind,k,cfg,fri); lastSnd=cfg.snd; const heard=play(cfg.snd,repOf(cfg),k); banner(text,kind==='adhan'?60:20,heard||cfg.snd==='silent'); notify(text); }
   let fired=LS.json(FIRED,{});
   function check(){
     if(!S.on) return; const now=new Date(), D=dayOf(now), key=D.lp.y+'-'+(D.lp.m+1)+'-'+D.lp.d, nm=D.nm, fri=D.friday;
-    P5.forEach(k=>{ const t=D.p[k]; if(t==null||isNaN(t)) return; const c=S.p[k], iq=k==='dhuhr'&&fri?c.friIqama:c.iqama;
-      [['pre',t-c.pre.min,c.pre],['adhan',t,c.adhan],['iqama',t+(iq?+iq.min||0:0),iq]].forEach(([kind,at,cfg])=>{
+    P5.forEach(k=>{ const t=D.p[k]; if(t==null||isNaN(t)) return; const c=S.p[k], F=k==='dhuhr'&&fri, iq=F?c.friIqama:c.iqama, gap=F?(iq?+iq.min||0:0):iqMin(c.iqama,k,now);
+      const fa=F&&c.friAdhan?c.friAdhan:null, ad=fa?{...c.adhan,snd:fa.snd,rep:fa.rep}:c.adhan, pr=fa&&fa.snd==='silent'?{...c.pre,snd:'silent'}:c.pre;   // Friday: the reminder keeps its own sound
+      [['pre',t-c.pre.min,pr],['adhan',t,ad],['iqama',t+gap,iq]].forEach(([kind,at,cfg])=>{
         if(!cfg||!cfg.on) return; const id=k+'.'+kind;
         if(nm>=at&&nm<at+1&&fired[id]!==key){ fired=LS.json(FIRED,{}); if(fired[id]===key) return; fired[id]=key; LS.set(FIRED,JSON.stringify(fired)); fire(kind,k,cfg,fri); } }); });
   }
   setInterval(check,1000);   // runs even when the tab is hidden (the browser slows it; the app on the phone schedules real alerts)
-  return {get:()=>S, save, set(fn){ fn(S); save(); Z.emit('alerts'); }, play, ac, mins, SOUNDS, PRE_MIN, IQ_MIN, P5, textOf, defaultsOf:defaults};
+  return {get:()=>S, iqMin, repOf, save, set(fn){ fn(S); save(); Z.emit('alerts'); }, play, ac, mins, SOUNDS, PRE_MIN, IQ_MIN, P5, textOf, defaultsOf:defaults};
 })();
-window.zijAlerts={get:()=>JSON.parse(JSON.stringify(Alerts.get())),_play:Alerts.play};
+window.zijAlerts={get:()=>{ const g=JSON.parse(JSON.stringify(Alerts.get())); Alerts.P5.forEach(k=>{ if(g.p[k]) g.p[k].iqama.min=Alerts.iqMin(Alerts.get().p[k].iqama,k); }); return g; },_play:Alerts.play};
 
 /* ==================== the talking clock (beta's «الساعة الناطقة»: 12:00 · 15:00 · 21:00 · a new day; key zijVoiceClock) ==================== */
 const Voice = (()=>{
@@ -254,8 +290,7 @@ Z.screens.prayer = (()=>{
       :(D.p.est&&(D.p.est.fajr||D.p.est.isha))?T('الفجر أو العشاء مقدّر اليوم: الشفق عندك لا يغيب.','Fajr or Isha is estimated today: twilight does not end here.'):'';
     $('pMethod').innerHTML=`${T('الطريقة: ','Method: ')}${esc(EN()?M.replace(/_/g,' '):(CALC_NAMES[M]||M))}${observer.calcMethod==='AUTO'?T(' (تلقائي حسب البلد)',' (automatic by country)'):''}`+
       (off?` · <b style="color:var(--teal)">${T('من جدول تقويم أم القرى الرسمي — ','from the official Umm al-Qura table — ')}${esc(EN()?off.en:off.ar)}</b>`:'')+
-      ` · <a href="#more" id="pToMore">${T('غيّرها','change')}</a>`+(est?`<br><span style="color:var(--amber)">⚠️ ${est}</span>`:'');
-    $('pToMore').onclick=e=>{ e.preventDefault(); go('more',{sec:'calc'}); };
+      (est?`<br><span style="color:var(--amber)">⚠️ ${est}</span>`:'');
     const pt=D.pt, td=new Date(now.getTime()+864e5), tl=localParts(td);
     $('pTomD').textContent=L2(WD[tl.wd])+' · '+hijriText(D.ht);
     $('pTom').innerHTML=KEYS.map(k=>`<div><span>${pname(k,tl.wd===5)}</span><b class="num">${fmt(pt[k])}</b></div>`).join('');
@@ -313,26 +348,24 @@ ${canAsk?`<button type="button" class="btn" id="aNotif">${T('اسمح بإشعا
   return `<details class="pr" data-p="${k}"${openK===k?' open':''}><summary><b>${name}</b><span class="chips">${chip(c.pre.on,T('قبل ','Before ')+(c.pre.on?Alerts.mins(c.pre.min):'—'))}${chip(c.adhan.on,T('الأذان','Adhan')+(c.adhan.on?'':' —'))}${chip(c.iqama.on,T('الإقامة ','Iqamah ')+(c.iqama.on?Alerts.mins(c.iqama.min):'—'))}${f?chip(f.on,T('إقامة الجمعة ','Friday iqamah ')+(f.on?Alerts.mins(f.min):'—')):''}</span></summary>
 <div class="blk"><div class="bh"><span>① ${T('قبل الأذان','Before the adhan')}<small>${T('تذكير يسبق الأذان','A reminder ahead of the adhan')}</small></span>${sw(k+'.pre.on',c.pre.on,T('قبل الأذان','Before the adhan'))}</div>
 <div class="rw${c.pre.on?'':' dim'}"><label>${T('قبله بـ','Ahead by')}</label>${sel(k+'.pre.min',Alerts.PRE_MIN,c.pre.min,Alerts.mins)}</div>
-<div class="rw${c.pre.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${snd(k+'.pre.snd',c.pre.snd,['soft','bell','brass','silent'])}<button type="button" class="btn ghost" data-try="${c.pre.snd}">🔊 ${T('جرّب','Test')}</button></div></div>
+<div class="rw${c.pre.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${snd(k+'.pre.snd',c.pre.snd,['soft','bell','brass','beep','silent'])}<button type="button" class="btn ghost" data-try="${c.pre.snd}">🔊 ${T('جرّب','Test')}</button></div></div>
 <div class="blk"><div class="bh"><span>② ${T('الأذان','The adhan')}<small>${T('عند دخول الوقت','When the time begins')}</small></span>${sw(k+'.adhan.on',c.adhan.on,T('الأذان','The adhan'))}</div>
-<div class="rw${c.adhan.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${snd(k+'.adhan.snd',c.adhan.snd,['brass','bell','soft','silent'])}<button type="button" class="btn ghost" data-try="${c.adhan.snd}">🔊 ${T('جرّب','Test')}</button></div></div>
+<div class="rw${c.adhan.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${snd(k+'.adhan.snd',c.adhan.snd,['muezzin','brass','bell','soft','beep','silent'])}<button type="button" class="btn ghost" data-try="${c.adhan.snd}">🔊 ${T('جرّب','Test')}</button></div></div>
 <div class="blk"><div class="bh"><span>③ ${T('الإقامة','The iqamah')}<small>${f?T('بعد الأذان بمدة تختارها، في غير الجمعة','A set time after the adhan, except on Friday'):T('بعد الأذان بمدة تختارها','A set time after the adhan')}</small></span>${sw(k+'.iqama.on',c.iqama.on,T('الإقامة','The iqamah'))}</div>
-<div class="rw${c.iqama.on?'':' dim'}"><label>${T('بعده بـ','After by')}</label>${sel(k+'.iqama.min',Alerts.IQ_MIN,c.iqama.min,Alerts.mins)}</div>
-<div class="rw${c.iqama.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${snd(k+'.iqama.snd',c.iqama.snd,['bell','soft','brass','silent'])}<button type="button" class="btn ghost" data-try="${c.iqama.snd}">🔊 ${T('جرّب','Test')}</button></div></div>
+<div class="rw${c.iqama.on?'':' dim'}"><label>${T('بعده بـ','After by')}</label>${sel(k+'.iqama.min',Alerts.IQ_MIN,Alerts.iqMin(c.iqama,k),Alerts.mins)}</div>
+<div class="rw${c.iqama.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${snd(k+'.iqama.snd',c.iqama.snd,['bell','soft','brass','beep','silent'])}<button type="button" class="btn ghost" data-try="${c.iqama.snd}">🔊 ${T('جرّب','Test')}</button></div></div>
+${c.friAdhan?`<div class="blk"><div class="bh"><span>${T('يوم الجمعة: الأذان','Friday: the adhan')}<small>${T('بلا صوت في الأصل: تكون في المسجد والإمام يدخل. والتنبيه قبل الأذان يبقى بصوته، ويصمت إن كان هذا بلا صوت.','Silent by default: you are in the mosque as the imam comes in. The before-adhan reminder keeps its sound, and is silent when this is silent.')}</small></span></div>
+<div class="rw"><label>${T('الصوت','Sound')}</label>${snd(k+'.friAdhan.snd',c.friAdhan.snd,['silent','muezzin','brass','bell','soft','beep'])}</div></div>`:''}
 ${f?`<div class="blk"><div class="bh"><span>④ ${T('إقامة يوم الجمعة','The iqamah on Friday')}<small>${T('مطفأة في الأصل: الإمام يقيم الصلاة في المسجد','Off by default: the imam calls the iqamah in the mosque')}</small></span>${sw(k+'.friIqama.on',f.on,T('إقامة يوم الجمعة','The iqamah on Friday'))}</div>
 <div class="rw${f.on?'':' dim'}"><label>${T('بعده بـ','After by')}</label>${sel(k+'.friIqama.min',Alerts.IQ_MIN,f.min,Alerts.mins)}</div>
 <div class="rw${f.on?'':' dim'}"><label>${T('الصوت','Sound')}</label>${snd(k+'.friIqama.snd',f.snd,['bell','soft','brass','silent'])}<button type="button" class="btn ghost" data-try="${f.snd}">🔊 ${T('جرّب','Test')}</button></div>
-<p class="muted" style="font-size:12.5px;margin:6px 0 0">${T('فعّلها إن كنت تصلي خارج المسجد. وقت الأذان لا يتغير.','Turn it on if you pray away from a mosque. The adhan time does not change.')}</p></div>`:''}
-<button type="button" class="btn ghost" data-all="${k}">${T('طبّق إعدادات '+name+' على كل الصلوات','Apply '+name+'’s settings to all prayers')}</button></details>`; }).join('')+`</div>`;
+<p class="muted" style="font-size:12.5px;margin:6px 0 0">${T('فعّلها إن كنت تصلي خارج المسجد. وقت الأذان لا يتغير.','Turn it on if you pray away from a mosque. The adhan time does not change.')}</p></div>`:''}</details>`; }).join('')+`</div>`;
     box.querySelector('[data-k="master"]').addEventListener('change',e=>{ Alerts.set(S=>{ S.on=e.target.checked; }); Alerts.ac(); if(e.target.checked) Alerts.play('bell'); renderAlerts(); });
     const nb=$('aNotif'); if(nb) nb.onclick=()=>{ try{ Notification.requestPermission().then(renderAlerts); }catch(e){} };
     box.querySelectorAll('details[data-p]').forEach(d=>d.addEventListener('toggle',()=>{ if(d.open) openK=d.dataset.p; else if(openK===d.dataset.p) openK=null; }));
     box.querySelectorAll('[data-k]:not([data-k="master"])').forEach(x=>x.addEventListener('change',()=>{ const [k,kind,f]=x.dataset.k.split('.');
-      Alerts.set(S=>{ S.p[k][kind][f]=x.type==='checkbox'?x.checked:(f==='min'?+x.value:x.value); }); openK=k; if(x.type==='checkbox'&&x.checked) Alerts.ac(); if(f==='snd') Alerts.play(x.value); renderAlerts(); }));
-    box.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{ Alerts.ac(); Alerts.play(b.dataset.try); });
-    box.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{ Alerts.set(S=>{ const src=S.p[b.dataset.all];
-      Alerts.P5.forEach(k=>{ if(k===b.dataset.all) return; const keepIq=S.p[k].iqama.min, keepFri=S.p[k].friIqama; S.p[k]=JSON.parse(JSON.stringify(src)); S.p[k].iqama.min=src.iqama.min||keepIq; delete S.p[k].friIqama; if(keepFri) S.p[k].friIqama=keepFri; }); });
-      renderAlerts(); toast(T('طُبّقت على كل الصلوات','Applied to all prayers')); });
+      Alerts.set(S=>{ S.p[k][kind][f]=x.type==='checkbox'?x.checked:(f==='min'?+x.value:x.value); if(kind==='iqama'&&f==='min') S.p[k].iqama.auto=false; }); openK=k; if(x.type==='checkbox'&&x.checked) Alerts.ac(); if(f==='snd') Alerts.play(x.value,5,'preview'); renderAlerts(); }));
+    box.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{ Alerts.ac(); Alerts.play(b.dataset.try,5,'preview'); });
   }
   /* --- talking clock --- */
   function renderVoice(){

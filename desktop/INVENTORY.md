@@ -75,7 +75,7 @@ Every number on screen comes from beta's own engine. It is copied verbatim into 
 | Method line, official Umm al-Qura city, polar/estimated notes | Under today's list. |
 | Tomorrow (Fajr, Dhuhr, Maghrib) | All six of tomorrow's times. |
 | Occasions (Ramadan, Eid al-Fitr, Hajj, Eid al-Adha, White Days) | Same, **plus** Arafah, the Hijri new year and Ashura. |
-| Alerts: master switch; 3 alerts per prayer (pre 5–60, adhan, iqamah 5–45, sounds); «apply to all»; Friday's iqamah (off by default) | Alerts card. Same storage (zijAlerts) and the same firing rules and texts. **Sound fix:** audio wakes on the first tap anywhere, handles «interrupted», the banner offers a replay, and there is a silent-switch hint. |
+| Alerts: master switch; 3 alerts per prayer (pre 5–60, adhan, iqamah 5–45, sounds); Friday's iqamah (off by default) | Alerts card. Same storage (zijAlerts) and the same firing rules and texts. **Sound fix:** audio wakes on the first tap anywhere, handles «interrupted», the banner offers a replay, and there is a silent-switch hint. |
 | Browser notifications when the tab is hidden | Same. |
 | Talking clock (12:00, 15:00, 21:00, new day) | Talking clock card, using the device voice (TTS). Beta's recorded «Karim» clips are not used here. |
 | Adhan log: start/end, prayer auto, source, reaction time, table, summary, apply/remove offsets, copy, clear | Adhan log card. It uses beta's references and storage (zijAdhanLog, zijAdhanOffsets), so records are shared with beta. |

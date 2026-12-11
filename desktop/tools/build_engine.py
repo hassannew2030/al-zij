@@ -9,7 +9,7 @@ Run from the repository root:  python3 desktop/tools/build_engine.py
 """
 import hashlib, json, re, sys, os
 
-SRC = 'beta/index.html'
+SRC = sys.argv[1] if len(sys.argv) > 1 else 'beta/index.html'   # 11 Dec: the live index.html can be given, so the desktop page follows the site at once
 s = open(SRC, encoding='utf-8').read()
 
 def between(a, b):
@@ -28,7 +28,7 @@ parts = [
     ('AstroMath … StarField', between('class AstroMath {', SEP + 'ClockRenderer')),
     ('TrueSkyEngine', between('class TrueSkyEngine {', SEP + 'CompassController')),
     ('MANSION_NAMES', one(r'^(const MANSION_NAMES = \[.*?\];)$', re.M) + '\n'),
-    ('CALC_NAMES / CALC_NOTES', between('const CALC_NAMES = {', 'function initCalcMethodUI(){')),
+    ('CALC_NAMES / CALC_NOTES', between('const CALC_NAMES = {', '// ===== مكبّر التوربيون')),
     ('ZIJ_CITIES', one(r'(const ZIJ_CITIES=\[.*?\]\];)') + '\n'),
     ('kaabaToday (home screen)', between("const _kaaba={day:'',v:null};", '// tourbillon: tap the complication itself')),
     ('ZIJ_COAST', one(r'<script>(window\.ZIJ_COAST=\[.*?\];)</script>') + '\n'),
@@ -38,8 +38,8 @@ parts = [
     ('Adhan offsets storage', between("const AL_OFFSET_KEY = 'zijAdhanOffsets';", 'function alApplyOffsetFromLog(){')),
 ]
 build = one(r'window\.ZIJ_BUILD="(\d+)"')
-out = ['/* Al-Zij engine — copied verbatim from beta/index.html (build %s) by desktop/tools/build_engine.py.\n'
-       '   Do not edit by hand: change beta, then run the script again. */\n' % build]
+out = ['/* Al-Zij engine — copied verbatim from %s (build %s) by desktop/tools/build_engine.py.\n'
+       '   Do not edit by hand: change the source page, then run the script again. */\n' % (SRC, build)]
 for name, code in parts:
     out.append('\n/* ===== %s · sha256 %s ===== */\n' % (name, hashlib.sha256(code.encode()).hexdigest()[:12]))
     out.append(code)

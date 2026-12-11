@@ -524,7 +524,7 @@
     setK('per', period(D));
     var si = root.querySelector('[data-k="secs"]'); if (si && D.se != null) si.style.width = (D.se / 59 * 100).toFixed(1) + '%';
     if (D.nowState || D.left == null) { setK('lbl', D.cd); }
-    else { setK('lbl', (cur === 'f' && !EN() && D.lbl ? 'و' : '') + (D.lbl ? D.lbl + ' ' : '') + words(D.left, /^مضى/.test(D.lbl || ''))); }
+    else { setK('lbl', (D.lbl ? D.lbl + ' ' : '') + words(D.left, /^مضى/.test(D.lbl || ''))); }
     fitLine(root.querySelector('[data-k="lbl"]'));
     // «كيرف الشمس»: the adhan time and the Moon are already drawn on the curve, so they are not repeated in text
     // «الجملة» (f) too since 26 Nov (the time is in the row of six under it)

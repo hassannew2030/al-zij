@@ -194,7 +194,7 @@ ${mk(21.4225,39.8262,'<rect x="-6" y="-6" width="12" height="12" fill="#111" str
 /* ==================== more: settings, help, checks, about ==================== */
 Z.screens.more = (()=>{
   const el=$('scr-more'); let built=false, sec='place';
-  const SECS=[['g',T('إعداداتي','My settings')],['place',T('الموقع','Location')],['calc',T('طريقة الحساب','Calculation')],['hijri',T('التاريخ الهجري','Hijri date')],['view',T('العرض والخط','Display & type')],
+  const SECS=[['g',T('إعداداتي','My settings')],['place',T('الموقع','Location')],['hijri',T('التاريخ الهجري','Hijri date')],['view',T('العرض والخط','Display & type')],
     ['g',T('مساعدة','Help')],['guide',T('دليل الساعتين','Guide to the clocks')],['install',T('ثبّت الزيج','Install Al-Zij')],['share',T('شارك الزيج','Share Al-Zij')],['help',T('عندي مشكلة','I have a problem')],
     ['g',T('للمتخصصين','For specialists')],['check',T('التحقق من الأرقام','Check the numbers')],['data',T('كل الأرقام','All the numbers')],['g',T('عن الزيج','About')],['about',T('عن الزيج','About Al-Zij')]];
   function build(){ el.innerHTML=`<div class="mgrid"><nav class="card mnav" aria-label="${T('أقسام المزيد','Sections')}">${SECS.map(([k,n])=>k==='g'?`<div class="grp">${n}</div>`:`<button type="button" data-sec="${k}">${n}</button>`).join('')}</nav><div class="mbody" id="mBody"></div></div>`;
@@ -223,15 +223,11 @@ Z.screens.more = (()=>{
       $('lSet').onclick=()=>{ const la=parseFloat($('lLat').value), lo=parseFloat($('lLon').value); if(!(Math.abs(la)<=90&&Math.abs(lo)<=180)){ toast(T('إحداثيات غير صحيحة','Invalid coordinates')); return; } setManualPlace(la,lo); render(); };
     }
     else if(sec==='calc'){
-      const m=observer.calcMethod||'AUTO', asr=LS.get('zijAsr')||'', hl=zijHighLatRule(), M=observer.activeMethod();
-      const note=(typeof CALC_NOTES!=='undefined'&&CALC_NOTES[M])||(typeof CALC_NOTES_X!=='undefined'&&CALC_NOTES_X[M])||'';
-      B.innerHTML=card(T('طريقة الحساب','Calculation'),field(T('الطريقة','Method'),`<select id="cM">${opt('AUTO',m,(EN()?'Automatic by country':CALC_NAMES.AUTO)+(m==='AUTO'?' → '+(EN()?M.replace(/_/g,' '):CALC_NAMES[M]):''))}${Object.keys(ZIJ_METHODS).map(k=>opt(k,m,EN()?k.replace(/_/g,' '):(CALC_NAMES[k]||k))).join('')}</select>`,EN()?'':note)+
-        field(T('العصر','Asr'),`<select id="cA">${opt('',asr,T('حسب الطريقة','by the method'))}${opt('shafi',asr,T('الجمهور (ظل = طول الجسم)','Majority (shadow = length)'))}${opt('hanafi',asr,T('الحنفي (ظل = ضعفه)','Hanafi (shadow = twice)'))}</select>`)+
+      const hl=zijHighLatRule();
+      B.innerHTML=card(T('طريقة الحساب','Calculation'),
         field(T('خطوط العرض العالية','High latitudes'),`<select id="cH">${opt('angle',hl,T('نسبة من الليل بالزاوية (الأصل)','share of the night by angle (default)'))}${opt('seventh',hl,T('سُبع الليل','one seventh of the night'))}${opt('middle',hl,T('منتصف الليل','middle of the night'))}</select>`,T('حين لا يغيب الشفق صيفًا','when twilight never ends in summer'))+
         field(T('البلد','Country'),`<span class="num">${esc(zijCountry()||'—')}</span>`,T('يحدد الطريقة التلقائية','sets the automatic method'))+
         field(T('إزاحة المسجد','Mosque offsets'),(()=>{ const o=alLoadOffsets(),k=Object.keys(o); return (k.length?k.map(x=>pname(x)+' '+dg((o[x]>=0?'+':'')+o[x])+T('ث','s')).join(' · '):T('لا يوجد','none'))+` <button class="btn ghost" id="cOff">${T('من سجل الأذان','from the adhan log')}</button>`; })()));
-      $('cM').onchange=e=>{ observer.calcMethod=e.target.value; LS.set('zijCalcMethod',e.target.value); settingsChanged(); render(); };
-      $('cA').onchange=e=>{ if(e.target.value) LS.set('zijAsr',e.target.value); else LS.del('zijAsr'); settingsChanged(); render(); };
       $('cH').onchange=e=>{ LS.set('zijHighLat',e.target.value); settingsChanged(); render(); };
       $('cOff').onclick=()=>go('prayer');
     }
@@ -289,7 +285,7 @@ Z.screens.more = (()=>{
     else if(sec==='check'){
       B.innerHTML=card(T('التحقق من الأرقام','Check the numbers'),`<p>${T('يقارن مواقيت اليوم بخدمة Aladhan بنفس طريقة الحساب. هذا القسم وحده يتصل بالإنترنت، وعند الضغط فقط.','Compares today’s times with the Aladhan service using the same method. Only this section uses the internet, and only when you press.')}</p><button class="btn gold" id="vGo">${T('قارن الآن','Compare now')}</button><div id="vOut" style="margin-top:12px"></div>`);
       $('vGo').onclick=async()=>{ const M=ZIJ_METHODS[observer.activeMethod()]||ZIJ_METHODS.MWL, d=new Date(), lp=localParts(d), ds=two(lp.d)+'-'+two(lp.m+1)+'-'+lp.y;
-        const url='https://api.aladhan.com/v1/timings/'+ds+'?latitude='+observer.lat.toFixed(4)+'&longitude='+observer.lon.toFixed(4)+'&method='+(M.adj?'99&methodSettings='+M.fajr+',null,'+M.isha:M.aladhan)+'&school='+((LS.get('zijAsr')==='hanafi'||(!LS.get('zijAsr')&&M.asr===2))?1:0);
+        const url='https://api.aladhan.com/v1/timings/'+ds+'?latitude='+observer.lat.toFixed(4)+'&longitude='+observer.lon.toFixed(4)+'&method='+(M.adj?'99&methodSettings='+M.fajr+',null,'+M.isha:M.aladhan)+'&school='+(M.asr===2?1:0);
         $('vOut').textContent=T('جارٍ الاتصال…','Connecting…');
         try{ const j=await (await fetch(url)).json(), t=j.data.timings, mm=s=>{ const [a,b]=s.split(' ')[0].split(':').map(Number); return a*60+b; };
           const map={fajr:'Fajr',sunrise:'Sunrise',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha'};
@@ -326,7 +322,7 @@ Z.screens.more = (()=>{
     const D=dayOf(new Date());
     return ['Al-Zij · desktop design', 'page: '+location.href, 'time: '+new Date().toString(), 'lang: '+Z.lang+' · digits: '+(latin()?'123':'١٢٣'),
       'place: '+placeName()+' · '+observer.lat.toFixed(4)+','+observer.lon.toFixed(4)+' · tz '+tzh(new Date())+' · locked '+(LS.get('zijLocationLocked')||'-')+' · auto '+(LS.get('zijLocAuto')||'-'),
-      'method: '+observer.calcMethod+' → '+observer.activeMethod()+' · asr '+(LS.get('zijAsr')||'-')+' · highlat '+zijHighLatRule()+' · country '+(zijCountry()||'-'),
+      'method: '+observer.calcMethod+' → '+observer.activeMethod()+' · highlat '+zijHighLatRule()+' · country '+(zijCountry()||'-'),
       'official table: '+(D.p.official?D.p.official.en:'no'),'times: '+KEYS.map(k=>k+' '+fmt(D.p[k])).join(' · '),'offsets: '+JSON.stringify(alLoadOffsets()),
       'alerts: '+(Alerts.get().on?'on':'off')+' · notifications '+(('Notification' in window)?Notification.permission:'n/a'),'screen: '+innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),'ua: '+navigator.userAgent].join('\n');
   }

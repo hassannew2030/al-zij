@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<script>addEventListener('error',function(e){try{parent.zijLog('خطأ · القبلة',(e.message||'')+' @'+(e.lineno||''))}catch(_){}});addEventListener('unhandledrejection',function(e){try{parent.zijLog('خطأ · القبلة',String(e.reason&&e.reason.message||e.reason||''))}catch(_){}});</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>القبلة</title>
 <style id="zijTone"></style>
@@ -36,10 +37,13 @@ body{font-family:var(--f-ar);direction:rtl;padding-inline:16px;padding-block:0}
 .loc .co{color:var(--label);font-size:13.5px}
 .loc select{background:var(--bg-raise);color:var(--brass-light);border:1px solid var(--brass-dark);border-radius:10px;padding:6px 8px;font-family:var(--f-ar);font-size:14px}
 
-.head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-inline:4px}
-.head .lbl{font-size:14.5px;letter-spacing:.02em;color:var(--label)}
-.head .big{font-size:46px;line-height:1;color:var(--brass-light);font-weight:500}
-.head .turn{font-size:20px;font-weight:700;color:var(--brass-light);text-align:left}
+/* #132: the label has its own line; the degrees and the direction word (or the turn message) share the line under it, the word never
+   wraps — so a two-word direction (الشمال الغربي) no longer pushes the label, the dial and everything below down while the phone turns */
+.head{display:grid;grid-template-columns:1fr auto;grid-template-areas:"lbl lbl" "big turn";align-items:baseline;column-gap:12px;padding-inline:4px}
+.head>div:first-child{display:contents}
+.head .lbl{grid-area:lbl;font-size:14.5px;letter-spacing:.02em;color:var(--label)}
+.head .big{grid-area:big;justify-self:start;font-size:46px;line-height:1;color:var(--brass-light);font-weight:500}
+.head .turn{grid-area:turn;font-size:20px;font-weight:700;color:var(--brass-light);text-align:end;white-space:nowrap}
 .head .turn.ok{color:var(--verdigris-light)}
 
 .dialwrap{position:relative;width:100%;max-width:340px;aspect-ratio:1;margin:0 auto;touch-action:none;cursor:grab}
@@ -645,7 +649,7 @@ function aimRender(info){
     const turn=okAz?'':(dAz>0?'استدر يمينًا ':'استدر يسارًا ')+ar(Math.round(Math.abs(dAz)))+'°\u200f';
     const tilt=okEl?'':(dEl>0?'ارفع الجوال للأعلى ':'اخفض الجوال ')+ar(Math.round(Math.abs(dEl)))+'°\u200f';
     if(on){V.textContent='الجوال على '+nm+' تمامًا';S.textContent='انظر فوق ظهر الجوال، '+nm+' أمامك.';}
-    else if(flat){V.textContent=turn?turn+'، ثم ارفع الجوال':'ارفع الجوال قدامك';S.textContent=nm+' على ارتفاع '+ar(Math.round(b.alt))+'°\u200f — وجّه ظهر الجوال نحوه.';}
+    else if(flat){V.textContent=turn?turn+'، ثم ارفع الجوال':'ارفع الجوال أمامك';S.textContent=nm+' على ارتفاع '+ar(Math.round(b.alt))+'°\u200f — وجّه ظهر الجوال نحوه.';}
     else{V.textContent=[turn,tilt].filter(Boolean).join('، ');S.textContent=nm+' على ارتفاع '+ar(Math.round(b.alt))+'°\u200f، والجوال على '+ar(Math.round(Aim.el))+'°\u200f';}
   }
   box.classList.toggle('on',on);
@@ -667,7 +671,8 @@ function aimGauge(b,t,on){
 }
 document.querySelectorAll('.aimPick button').forEach(x=>x.addEventListener('click',()=>{Aim.manual=x.dataset.t;Aim.on=false;render();}));
 /* ---- sensor: starts by itself; iPhone asks once on the first touch anywhere (Apple rule), then remembers ---- */
-const Sensor={live:false,waiting:false,denied:false};
+const Sensor=window.Sensor={live:false,waiting:false,denied:false};   /* #112, 28 Nov: the «عندك مشكلة؟» check reads parent→frame.Sensor — a top-level const is not on window, so it always said «لم تُفتح» */
+const cityOnly=()=>String(city.n||'').split(/[·•(]/)[0].trim()||city.n;   /* #112: the explanation and the copied line name the city only, not the district (28 Nov) */
 function onOri(e){
   let h=null;
   if(e.webkitCompassHeading!=null&&!isNaN(e.webkitCompassHeading))h=e.webkitCompassHeading;           // iPhone: magnetic north, already tilt-compensated
@@ -677,7 +682,7 @@ function onOri(e){
   const sa=(screen.orientation&&screen.orientation.angle)||window.orientation||0;
   h=norm(h+sa+magDec);                                                                                   // magnetic → true north, automatic from location
   heading=Sensor.live?norm(heading+sdiff(h,heading)*0.25):h;                                             // smooth, wrap-safe
-  if(e.webkitCompassAccuracy!=null){ // warn only when iOS says the compass is uncalibrated (-1) or really poor (>35°) for 3 seconds straight
+  if(e.webkitCompassAccuracy!=null){Sensor.acc=e.webkitCompassAccuracy; // warn only when iOS says the compass is uncalibrated (-1) or really poor (>35°) for 3 seconds straight
     const bad=e.webkitCompassAccuracy<0||e.webkitCompassAccuracy>35,now=Date.now();
     if(bad){Sensor.badSince=Sensor.badSince||now;}else Sensor.badSince=0;
     const show=bad&&now-Sensor.badSince>3000;if(show!==!!Sensor.badCal){Sensor.badCal=show;updateSensorUI();}}
@@ -776,7 +781,7 @@ function setCity(k){
   $('sun2').innerHTML=b?`سيشير ظلّك إلى القبلة الساعة <b class="num">${hhmm(b.t,tzh(city.tz,b.t))}</b> — والشمس خلف ظهرك.`:'ولن يشير ظلّك إلى القبلة اليوم أيضًا.';
   const dec=WMM.declination(city.lat,city.lon,0,WMM.yearOf(Date.now()));magDec=dec;skyAt=0;
   $('acc').textContent=(dec>=0?'+':'−')+Math.abs(dec).toFixed(1)+'°';
-  $('declTxt').innerHTML=`تقيس بوصلة الجوال <b>الشمال المغناطيسي</b>، وهو في ${city.n} ${Math.abs(dec)<0.5?'يكاد يطابق':'يبعد عن'} الشمال الحقيقي ${Math.abs(dec)<0.5?'':'بـ<b class="num">'+Math.abs(dec).toFixed(1)+'°</b> نحو '+(dec>0?'الشرق':'الغرب')}. يحسب الزيج هذا الفرق تلقائيًا من موقعك، فيظهر سهم القبلة صحيحًا دون أي إعدادات.`+(Math.abs(dec)>=2?` ودون هذا التصحيح كان السهم سيخطئ بمقدار <b class="num">${Math.abs(dec).toFixed(0)}°</b>.`:'');
+  $('declTxt').innerHTML=`تقيس بوصلة الجوال <b>الشمال المغناطيسي</b>، وهو في ${cityOnly()} ${Math.abs(dec)<0.5?'يكاد يطابق':'يبعد عن'} الشمال الحقيقي ${Math.abs(dec)<0.5?'':'بـ<b class="num">'+Math.abs(dec).toFixed(1)+'°</b> نحو '+(dec>0?'الشرق':'الغرب')}. يحسب الزيج هذا الفرق تلقائيًا من موقعك، فيظهر سهم القبلة صحيحًا دون أي إعدادات.`+(Math.abs(dec)>=2?` ودون هذا التصحيح كان السهم سيخطئ بمقدار <b class="num">${Math.abs(dec).toFixed(0)}°</b>.`:'');
   render();
 }
 
@@ -797,7 +802,7 @@ $('lockBtn').addEventListener('click',()=>{try{if(typeof parent.toggleLocationLo
   lockPaint();const on=lockState();toast(on?'تم تثبيت الموقع — لن يتغيّر حتى تفتحه':'عاد الموقع يتحدّث تلقائيًا من الـGPS');});
 lockPaint();setInterval(lockPaint,5000);
 $('shareBtn').addEventListener('click',()=>{
-  const t=`اتجاه القبلة من ${city.n} = ${q.toFixed(1)}° من الشمال الحقيقي 🕋`;
+  const t=`اتجاه القبلة من ${cityOnly()} = ${q.toFixed(1)}° من الشمال الحقيقي 🕋`;
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast('تم نسخ اتجاه القبلة')).catch(()=>toast(t));}else toast(t);
 });
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{if(!b.classList.contains('qibla'))toast('شاشة «'+b.dataset.t+'» لم تُجهَّز بعد — هذا نموذج القبلة فقط');}));
@@ -843,7 +848,7 @@ try{if(parent!==window){haptic=function(k){try{parent.zijHaptic(k);}catch(e){}};
   const CH=/[\u0621-\u065F\u0670-\u06D3\u06D5\u06E5\u06E6\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFFA-Za-z' \u00A0\u0640\u200c\u200d]+/g;
   const AR=/[\u0621-\u064A]/, PUN={'،':', ','؛':'; ','؟':'?','«':'“','»':'”','٪':'%','٫':'.'};
   const LOW=new Set();for(const v of Object.values(D))String(v).split(/[^A-Za-z']+/).forEach(w=>{if(w&&w===w.toLowerCase())LOW.add(w);});
-  const POST=[[/Libra \(Verify\)/g,'Mizan check'],[/(\d)\s*(AH|CE)\b/g,'$1 $2'],
+  const POST=[[/\b(in|from|for|of|at|to|by) Finding your location\b/g,'$1 your location'],[/\b(in|from|for|of|at|to|by) Your location\b/g,'$1 your location'],[/\((Without|Comparison|Does|Tick|Your|Date)\b/g,(m,w)=>'('+w.toLowerCase()],[/ — Does\b/g,' — does'],[/ Clock (\d{1,2}:\d\d)/g,' at $1'],[/\bBright (\d+%)/g,'$1 lit'],[/\btoward (North|South|East|West|Northeast|Northwest|Southeast|Southwest)\b/g,(m,d)=>'toward the '+d.toLowerCase()],[/\([Dd]ate ±day\)/g,'(date ± 1 day)'],[/Libra \(Verify\)/g,'Mizan check'],[/(\d)\s*(AH|CE)\b/g,'$1 $2'],
     [/\b(\d+(?:\.\d+)?)\s+(day|month|year|hour|night|week|minute|second|degree|time)\b(?!s)/g,(m,n,u)=>n+' '+u+(+n===1?'':'s')],[/←/g,'→'],[/\?\?+/g,'?'],[/([a-z][.!?]["”]?\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase()]];
   const miss=window.__zijMiss=window.__zijMiss||new Set();
   const cache=new Map();
@@ -853,7 +858,7 @@ try{if(parent!==window){haptic=function(k){try{parent.zijHaptic(k);}catch(e){}};
     for(let i=0;i<w.length;i++){const c=w[i],n=w[i+1];let t=TL[c];if(t==null){o+=c;continue;}
       if(c==='و'&&i>0)t='u';if(c==='ي'&&i>0&&i<w.length-1)t='i';if(c==='ي'&&i===w.length-1)t='i';o+=t;}
     o=o.charAt(0).toUpperCase()+o.slice(1);return al?'Al-'+o:o;}
-  const PAT=[[/^منب[ّ]?ه لـ ?(.+)$/,x=>'Alarm for '+x],[/^حي (.+)$/,x=>x+' district'],[/^مساء (.+)$/,x=>x+' evening'],[/^صباح (.+)$/,x=>x+' morning'],
+  const PAT=[[/^أقرب مدينة صارت (.+) وجدولها لم يصل$/,x=>'the nearest city is now '+x+' and its table has not arrived'],[/^وهو في (.+) يبعد عن الشمال الحقيقي بـ$/,x=>'and at '+(x==='Your location'?'your location':x)+' it differs from true north by '],[/^يحدث ليلًا عندك في (.+)$/,x=>'It happens at night where you are'],[/^لن يُرى من (.+)$/,x=>'not visible from '+(x==='Your location'?'your location':x)],[/^منب[ّ]?ه لـ ?(.+)$/,x=>'Alarm for '+x],[/^حي (.+)$/,x=>x+' district'],[/^مساء (.+)$/,x=>x+' evening'],[/^صباح (.+)$/,x=>x+' morning'],
     [/^(.+) الساعة$/,x=>x+' at'],[/^(.+) بعد$/,x=>x+' in'],[/^(.+) بـ$/,x=>x+' by'],[/^كما في سماء (.+)$/,x=>'as seen from '+x],[/^(.+) في (.+)$/,(x,y)=>x+' in '+y],[/^(.+) بجوار (.+)$/,(x,y)=>x+' near '+y]];
   const DE=s=>D[s]!=null?D[s]:(D[s.replace(/^ال/,'')]!=null&&s.length>3?D[s.replace(/^ال/,'')]:null);
   function fall(k,depth){depth=depth||0;
@@ -876,7 +881,7 @@ try{if(parent!==window){haptic=function(k){try{parent.zijHaptic(k);}catch(e){}};
       if(!AR.test(m))return m;
       const lead=m.match(/^\s*/)[0],trail=m.match(/\s*$/)[0],k=m.trim().replace(/\s+/g,' ');
       let e=D[k];
-      if(k==='م'||k==='ص'){const before=whole.slice(0,off);e=/\d\s*[:.]\s*\d\d\s*$|[٠-٩]\s*:\s*[٠-٩][٠-٩]\s*$/.test(before)?(k==='م'?'PM':'AM'):(k==='م'&&/(\d{4}|[٠-٩]{4})\s*$/.test(before))?'CE':(k==='م'?'m':e);}
+      if(k==='م'||k==='ص'){const before=whole.slice(0,off);e=/\d\s*[:.]\s*\d\d(?:\.\d+)?\s*$|[٠-٩]\s*:\s*[٠-٩][٠-٩]\s*$/.test(before)?(k==='م'?'PM':'AM'):(k==='م'&&/(\d{4}|[٠-٩]{4})\s*$/.test(before))?'CE':(k==='م'?'m':e);}
       if(e==null){miss.add(k);e=fall(k);}
       if(e&&/^[A-Z][a-z]/.test(e)&&/[,،;؛]\s*$/.test(whole.slice(0,off)+lead)){const w0=e.split(/[^A-Za-z']/)[0];if(LOW.has(w0.toLowerCase()))e=e.charAt(0).toLowerCase()+e.slice(1);}
       if(!lead&&off>0&&/[0-9٠-٩]/.test(whole[off-1])&&/^[A-Za-z]/.test(e))e=' '+e;
@@ -914,7 +919,7 @@ try{if(parent!==window){haptic=function(k){try{parent.zijHaptic(k);}catch(e){}};
   const SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,PRE:1,CODE:1,NOSCRIPT:1,SELECT:0};
   function conv(s){
     if(mode==='ar')return s.replace(/[0-9]+/g,(m,i,str)=>LAT.test(str[i-1]||'')||LAT.test(str[i+m.length]||'')?m:m.replace(/\d/g,d=>AR[d])) // keep names like WMM2025 as written
-                          .replace(/([٠-٩])%/g,'$1٪').replace(/%([٠-٩])/g,'٪$1');
+                          .replace(/([٠-٩])%/g,'$1٪').replace(/%([٠-٩])/g,'٪$1').replace(/([٠-٩])[.](?=[٠-٩])/g,'$1٫');
     return s.replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace(/٪/g,'%').replace(/٫/g,'.');
   }
   const skipEl=el=>!el||SKIP[el.nodeName]||(el.closest&&el.closest('pre,textarea,[data-nodigit]'));
