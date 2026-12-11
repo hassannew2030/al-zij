@@ -71,7 +71,6 @@ async function open({ zone, loc, method, lang, at, refused }) {
     if (refused) return;   // a new phone that refuses location (no permission is given to this browser context)
     localStorage.setItem('zijLocAuto', '0');
     localStorage.setItem('zijLastLocation', JSON.stringify(loc)); localStorage.setItem('zijLocationLocked', 'true'); localStorage.setItem('zijLockByUser', '1');
-    if (method) localStorage.setItem('zijCalcMethod', method);
   }, [loc, method, lang, refused]);
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (/\[zij-update\]/.test(m.text())) console.log('   ' + m.text()); });   // the updater's own log, when a check fails
@@ -170,7 +169,7 @@ async function open({ zone, loc, method, lang, at, refused }) {
 {
   // pinned to 28 Oct 2026 so the alert window always crosses the clock change of 1 Nov (the check was written on 24 Oct and
   // failed once the real date moved past it)
-  const { ctx, p, errs } = await open({ zone: 'America/Toronto', loc: { lat: 43.6532, lon: -79.3832 }, method: 'ISNA', lang: 'en', at: '2026-10-28T12:00:00-04:00' });
+  const { ctx, p, errs } = await open({ zone: 'America/Toronto', loc: { lat: 43.6532, lon: -79.3832 }, lang: 'en', at: '2026-10-28T12:00:00-04:00' });
   await p.evaluate(() => { __nat.perm = 'granted'; return zijNative.resync('test'); });
   await p.waitForTimeout(1500);
   const r = await p.evaluate(() => {
