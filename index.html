@@ -3923,7 +3923,10 @@ function zijCountry(){
 // Country lock (owner's decision, 10 Dec 2026): Al-Zij runs only where the country's official table is adopted and verified.
 // Today: Saudi Arabia (Umm al-Qura). A country joins this list only after its official table is matched (docs/مقارنة-الخليج.md).
 const ZIJ_APPROVED = ['SA'];
+// OFF until Apple approves and the app launches (owner, 11 Dec 2026). After launch: lock the prayer times only — the clock and the date stay open to everyone.
+const ZIJ_LOCK_ON = false;
 function zijLocked(){
+  if (!ZIJ_LOCK_ON) return false;
   const c = zijCountry(); if (c) return ZIJ_APPROVED.indexOf(c) < 0;
   // country not known yet (no network, unlisted time zone): open only if today's times come from the official table
   try{ const d = new Date(), q = observer.realPrayerTimes(d, hijriCal.fromGregorian(d)); return !(q && q.official); }catch(e){ return false; }
