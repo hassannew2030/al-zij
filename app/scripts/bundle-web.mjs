@@ -49,8 +49,11 @@ COPY.forEach(copy);
 
 // «ما الزيج؟» pages (store build review ب٤, 9 Dec 2026): a copy inside the app, so they open in the app, offline too.
 // Links between them become relative files (…/index.html), «/» goes back to the app's own page, and the site's other pages
-// (/about/, /mawaqit/ …) keep their alzijapp.com address (they open in Safari, as before).
-const ZIJ_DIRS = ['zij', 'en/zij', 'privacy', 'support'];   // privacy and support too (9 Dec: the privacy page used to leave the app for the browser)
+// (if any are left) keep their alzijapp.com address (they open in Safari).
+// about/ too (12 Dec 2026, owner's approval): its header button used to leave the app for Safari.
+// «مواقيت المدن» (/mawaqit/) is NOT in the app: its tables change every month and the app's copy would go stale,
+// so its links are taken out of the app's pages (owner, 12 Dec 2026: «احذف الزر»; bringing it into the app is listed for after launch).
+const ZIJ_DIRS = ['zij', 'en/zij', 'privacy', 'support', 'about'];   // privacy and support too (9 Dec: the privacy page used to leave the app for the browser)
 function zijCopy(rel) {
   const from = path.join(ROOT, rel), to = path.join(OUT, rel);
   if (fs.statSync(from).isDirectory()) { for (const f of fs.readdirSync(from)) zijCopy(path.join(rel, f)); return; }
@@ -59,9 +62,15 @@ function zijCopy(rel) {
   const up = '../'.repeat(rel.split('/').length - 1);
   const local = u => u === '/' ? up + 'index.html' : ZIJ_DIRS.some(d => u === '/' + d + '/' || u.startsWith('/' + d + '/')) ? up + u.slice(1).replace(/\/?$/, '/') + 'index.html'
     : /^\/icons\//.test(u) ? up + u.slice(1) : 'https://alzijapp.com' + u;
-  const out = fs.readFileSync(from, 'utf8').replace(/(\b(?:href|src)=")(\/[^"]*)"/g, (m, a, u) => a + local(u) + '"')
+  // a link written with the full site address to a page that is inside the app counts as that page («/about/», not Safari)
+  const inApp = new RegExp('(<a\\b[^>]*href=")https://alzijapp\\.com(/(?:' + ZIJ_DIRS.join('|') + ')(?:/[^"]*)?)"', 'g');
+  const noCities = /(?: · )?<a\b[^>]*href="(?:https:\/\/alzijapp\.com)?\/mawaqit\/[^"]*"[^>]*>[^<]*<\/a>/g;
+  const out = fs.readFileSync(from, 'utf8').replace(noCities, '').replace(inApp, '$1$2"').replace(/(\b(?:href|src)=")(\/[^"]*)"/g, (m, a, u) => a + local(u) + '"')
     .replace(/url\(\/fonts\//g, 'url(' + up + 'fonts/');
   if (/(?:href|src)="\/[^/]/.test(out)) throw new Error('zij page kept a site-absolute link: ' + rel);
+  // no link inside the app may send the user to a page of the site (the bare footer link to alzijapp.com is the owner's open decision)
+  const away = out.match(/<a\b[^>]*href="https:\/\/alzijapp\.com\/[^"]+"/);
+  if (away) throw new Error('zij page links out to the site: ' + rel + ' — ' + away[0]);
   fs.writeFileSync(to, out);
 }
 ZIJ_DIRS.forEach(zijCopy);
