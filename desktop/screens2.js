@@ -314,7 +314,7 @@ Z.screens.more = (()=>{
     else if(sec==='about'){
       B.innerHTML=card(T('عن الزيج','About Al-Zij'),`<dl class="kv"><dt>${T('فكرة وتطوير','Idea and development')}</dt><dd>${T('حسن محمد بشير طميش','Hassan M. B. Tmaish')}</dd><dt>${T('انطلاقًا من','From')}</dt><dd>${T('مدينة جدة','Jeddah')}</dd><dt>${T('البريد','Email')}</dt><dd><a href="mailto:alzijapp@gmail.com" dir="ltr">alzijapp@gmail.com</a></dd></dl>
 <p class="muted" style="font-size:14px;line-height:1.8">${T('مجاني، دون إعلانات، ودون جمع بيانات. المواقيت في السعودية من جداول تقويم أم القرى الرسمية، وخارجها من حساب الزيج الفلكي. معادلات القمر من Meeus (Astronomical Algorithms). الخطوط: IBM Plex Sans Arabic وInter وMarkazi Text (رخصة OFL، ملفاتها في مجلد fonts).','Free, no ads, no data collected. In Saudi Arabia the times come from the official Umm al-Qura tables; elsewhere from Al-Zij’s own astronomy. Moon equations after Meeus (Astronomical Algorithms). Fonts: IBM Plex Sans Arabic, Inter and Markazi Text (OFL; licences in the fonts folder).')}</p>
-<div class="row"><a class="btn" href="privacy/">${T('الخصوصية','Privacy')}</a><a class="btn" href="support/">${T('الدعم','Support')}</a><a class="btn" href="/">${T('الزيج الحالي','Current Al-Zij')}</a></div>
+<div class="row"><a class="btn" href="privacy/">${T('الخصوصية','Privacy')}</a><a class="btn" href="support/">${T('الدعم الفني','Support')}</a><a class="btn" href="/">${T('الزيج الحالي','Current Al-Zij')}</a></div>
 <p class="muted num" style="font-size:12.5px;margin-top:14px">${T('تصميم الحاسوب','Desktop design')} · ${T('المحرك من beta','engine from beta')} ${esc((document.querySelector('script[src*="engine.js"]')||{}).src||'')}</p>`);
     }
   }
