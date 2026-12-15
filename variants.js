@@ -85,8 +85,10 @@
     '#zNx{display:none}', '#zToday .hj2,#zToday .gr2,#zToday .wp,#zToday .ap{display:none}',
     'body.zv-k #zHeroWrap,body.zv-k #hBottom,body.zv-k #zTiles,body.zv-k #zdLen,body.zv-k>noscript,body.zv-k #zd24Sw{display:none!important}',
     'body.zv-k{--k-ink:#fbf4e2;--k-gold:#f5e6b4;--k-dim:#d8ccaa;--k-brass:#c9a35d;--k-teal:#e6c983;--k-line:rgba(201,163,93,.28)}',
-    'body.zv-k.zk-night{--k-ink:#f0cf94;--k-gold:#e6c287;--k-dim:#cdb185;--k-brass:#a8813f;--k-teal:#cdb185;--k-line:rgba(168,129,63,.26);background:#030406!important}',
-    'html:has(body.zv-k.zk-night){background:#030406!important}',
+    'body.zv-k.zk-night{--k-ink:#f0cf94;--k-gold:#e6c287;--k-dim:#cdb185;--k-brass:#a8813f;--k-teal:#cdb185;--k-line:rgba(168,129,63,.26)}',
+    /* 15 Dec: the black night ground is for the clock screen only; on the other tabs it covered the stars (#194) */
+    ks('.zk-night') + '{background:#030406!important}',
+    'html:has(body.zv-k.zk-night:not([data-scr])),html:has(body.zv-k.zk-night[data-scr="clock"]){background:#030406!important}',
     'body.zv-k.zk-night .htab{background:rgba(3,4,6,.95)}',
     KS + '{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-content:stretch;height:100vh;height:100svh;box-sizing:border-box;overflow:hidden;' +
       'padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,calc(50vw - 270px)) calc(96px + env(safe-area-inset-bottom,0px))!important;margin:0}',
@@ -135,7 +137,8 @@
     'body.zv-k #hCity{font-size:14px!important;padding:2px 12px!important;opacity:.85}',
     '#zNote{display:none}',
     'body.zv-k #zNote:not(:empty){display:block;grid-area:note;justify-self:center;margin:8px auto 0;padding:3px 14px;font:400 16px/1.4 Amiri,serif;color:var(--k-gold);border:1px solid var(--k-line);border-radius:14px;max-width:calc(100vw - 32px)}',
-    'body.zv-k[data-kc=C]{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"loc loc loc" "tr tr tr" "wp wp wp" ". . ." "hj mn gr" "rm rm rm" "note note note" ". . ." "dial dial dial" "nx nx nx";' +
+    /* 15 Dec: this centring is for the clock screen only; on the whole body it also centred the prayer list (#194) */
+    ks('[data-kc=C]') + '{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"loc loc loc" "tr tr tr" "wp wp wp" ". . ." "hj mn gr" "rm rm rm" "note note note" ". . ." "dial dial dial" "nx nx nx";' +
       /* the dial's row is never taller than the dial itself (744 × 692); what is left over is shared by the two quiet gaps */
       'grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto minmax(0,1fr) minmax(0,calc(min(100vw - 8px,600px) * .93)) auto;text-align:center}',
     'body.zv-k[data-kc=C] #zToday .wd{display:none}',
