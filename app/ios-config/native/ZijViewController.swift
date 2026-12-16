@@ -7,5 +7,6 @@ class ZijViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(ZijGeocoderPlugin())
         bridge?.registerPluginInstance(ZijAudioPlugin())
+        bridge?.registerPluginInstance(ZijReviewPlugin())   // Apple's rating window (17 Dec 2026)
     }
 }
