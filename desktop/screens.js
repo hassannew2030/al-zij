@@ -155,7 +155,7 @@ Z.screens.clock = (()=>{
 const Alerts = (()=>{
   const KEY='zijAlerts', FIRED='zijAlertsFired';
   const IQ={fajr:25,dhuhr:20,asr:20,maghrib:10,isha:20};
-  const SOUNDS={muezzin:['الأذان بصوت صلاح الدين صالح أحمد','Adhan — Salahuddin Saleh Ahmed'],brass:['نغمة النحاس','Brass chime'],bell:['جرس','Bell'],soft:['نغمة هادئة','Soft tone'],beep:['بيب الساعة الرقمية','Digital watch beep'],silent:['بدون صوت (رسالة فقط)','No sound (message only)']};
+  const SOUNDS={muezzin:['الأذان بصوت صلاح الدين صالح أحمد','Adhan — Salahuddin Saleh Ahmed'],brass:['نغمة النحاس','Brass chime'],bell:['نغمة ثلاثية','Triple chime'],soft:['نغمة هادئة','Soft tone'],beep:['بيب الساعة الرقمية','Digital watch beep'],silent:['بدون صوت (رسالة فقط)','No sound (message only)']};
   /* 11 Dec 2026 — the main site's own rules (index.html #alertsJs), so this page reads and writes zijAlerts exactly as the site does:
      the default gaps follow the Saudi rule (Ramadan: Fajr and Isha 15) while iqama.auto is on; Friday's adhan has its own sound (silent);
      no field is dropped on saving. */
