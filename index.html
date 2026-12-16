@@ -305,7 +305,7 @@ window.ZIJ_CN={day:['يوم واحد','يومان','يومين','أيام','يو
 "ساعة الجوال": "Phone clock",
 "مصدر الموقع": "Location source",
 "ثانية واحدة": "one second",
-"أذان الجمعة": "Friday adhan",
+"أذان الجمعة": "Jumu'ah adhan",
 "ثلاثة أرباع": "three quarters",
 "كل شيء سليم": "All is well",
 "نغمة النحاس": "brass tone",
@@ -6156,7 +6156,7 @@ function tick(){
     $('hLbl').textContent=EN?'Since the '+nmE+' prayer':'مضى على صلاة '+nmA;$('hCd').textContent=mmss(sinceMin-IQ_END);$('hSub').textContent=iqSub();}
   else{hero.classList.remove('now');
     // 15 Dec 2026 (Hassan): «بقي على الأذان» — the times are adhan times, and the same words as «بقي على الإقامة»
-    let lbl=window.ZIJ_LANG==='en'?nextName+(list[nextI][0]==='sunrise'?'':' adhan')+' in':(list[nextI][0]==='sunrise'?'بقي على الشروق':'بقي على أذان '+nextName),sub='الأذان '+fmt(nextMin);
+    let lbl=window.ZIJ_LANG==='en'?(friday&&list[nextI][0]==='dhuhr'?'Jumu\'ah':nextName)+(list[nextI][0]==='sunrise'?'':' adhan')+' in':(list[nextI][0]==='sunrise'?'بقي على الشروق':'بقي على أذان '+nextName),sub='الأذان '+fmt(nextMin);
     if(ramadan&&list[nextI][0]==='maghrib'){lbl='بقي على الإفطار';sub='المغرب '+fmt(nextMin);}
     if(ramadan&&list[nextI][0]==='fajr'){lbl='بقي على الإمساك';sub='الفجر '+fmt(nextMin);}
     if(list[nextI][0]==='sunrise'){sub='الشروق '+fmt(nextMin)+'، آخر وقت الفجر';}
@@ -6169,7 +6169,7 @@ function tick(){
   // the gold box sits on what is coming next; only in the first minutes after an adhan it stays on that prayer
   const focusI=phase!=='next'?curI:nextI;   // the gold box stays on the prayer until its prayer time is over (the same phases)
   window.zijFocusKey=list[focusI]?list[focusI][0]:null;   // review 10 Dec: the clock dial highlights this same prayer
-  $('hRow').innerHTML=list.map((x,i)=>`<div class="pc${x[0]==='sunrise'?' minor':''}${i===focusI?' cur':''}${i===nextI&&i!==focusI?' next':''}">${zijPrIcon(x[0])}<div class="pn" data-n="${x[1]}">${x[0]==='sunrise'?x[1]:(()=>{const w=i===curI&&(phase==='pray'||phase==='after')?['صلاة','prayer']:['أذان','adhan'];return window.ZIJ_LANG==='en'?x[1]+'<span class="pk"> '+w[1]+'</span>':'<span class="pk">'+w[0]+' </span>'+x[1];})()}</div><div class="pt">${fmt(i===nextI?nextMin:p[x[0]]).replace(/ [صم]$/,'')}</div></div>`).join('');
+  $('hRow').innerHTML=list.map((x,i)=>`<div class="pc${x[0]==='sunrise'?' minor':''}${i===focusI?' cur':''}${i===nextI&&i!==focusI?' next':''}">${zijPrIcon(x[0])}<div class="pn" data-n="${x[1]}">${x[0]==='sunrise'?x[1]:(()=>{const w=i===curI&&(phase==='pray'||phase==='after')?['صلاة','prayer']:['أذان','adhan'];return window.ZIJ_LANG==='en'?(x[1]==='الجمعة'?'Jumu\'ah':x[1])+'<span class="pk"> '+w[1]+'</span>':'<span class="pk">'+w[0]+' </span>'+x[1];})()}</div><div class="pt">${fmt(i===nextI?nextMin:p[x[0]]).replace(/ [صم]$/,'')}</div></div>`).join('');
   // 16 Dec 2026 (Hassan: «عدلها في باقي الأماكن مثل الصورة»): the prayer's word («أذان الظهر», «صلاة الظهر» from the iqamah) shows
   // where the prayers are a list of full rows (design ب, and the lists of the home designs); the small cells keep the bare name
   // context note: one line, only when there is something worth saying today
@@ -6482,7 +6482,7 @@ function renderPrayer(){
   let nx=L.findIndex(x=>p[x[0]]>nm),nmin;const tom=new Date(now.getTime()+864e5),pt=observer.realPrayerTimes(tom,hijriCal.fromGregorian(tom));
   if(nx===-1){nx=0;nmin=pt.fajr+1440;}else nmin=p[L[nx][0]];
   const left=Math.max(0,(nmin-nm)*60),H=Math.floor(left/3600),M=Math.floor(left%3600/60),S=Math.floor(left%60);
-  $('pLbl').textContent=window.ZIJ_LANG==='en'?L[nx][1]+' in':L[nx][0]==='sunrise'?'بقي على الشروق':'بقي على أذان '+L[nx][1];   // 22 Nov: adhan times$('pCd').textContent=ar((H?H+':':'')+two(M)+':'+two(S));$('pSub').textContent='الأذان '+fmt(nmin);
+  $('pLbl').textContent=window.ZIJ_LANG==='en'?(L[nx][1]==='الجمعة'?'Jumu\'ah adhan':L[nx][1])+' in':L[nx][0]==='sunrise'?'بقي على الشروق':'بقي على أذان '+L[nx][1];   // 22 Nov: adhan times$('pCd').textContent=ar((H?H+':':'')+two(M)+':'+two(S));$('pSub').textContent='الأذان '+fmt(nmin);
   const ram=h.month===9,cdTxt=ar((H?H+':':'')+two(M)+':'+two(S));
   const nxWord=ram&&L[nx][0]==='maghrib'?'بقي على الإفطار':ram&&L[nx][0]==='fajr'?'بقي على الإمساك':L[nx][0]==='sunrise'?'بقي على الشروق':'بقي على الأذان';   // 15 Dec 2026 (Hassan): «بقي على الأذان»
   const duha=p.sunrise+15;
@@ -6500,7 +6500,7 @@ function renderPrayer(){
   const PRAY_MIN=10,AFTER_MIN=5,mmss=m=>{const s=Math.max(0,Math.floor(m*60));return ar(two(Math.floor(s/60))+':'+two(s%60));};
   const rph=cur<0||cur>=6||L[cur][0]==='sunrise'||sinceC<0?'':sinceC<1?'adhan':sinceC<iqC?'iq':sinceC<iqC+PRAY_MIN?'pray':sinceC<iqC+PRAY_MIN+AFTER_MIN?'after':'';
   const EL=t=>'<span class="tag el">'+t+'</span>';
-  const curTag=rph==='adhan'?EL(fridayDhuhr?'الخطبة الآن':'حان الآن'):rph==='iq'?EL((fridayDhuhr?'الخطبة · بقي على الإقامة ':'بقي على الإقامة ')+B_(mmss(iqC-sinceC))):rph==='pray'?EL('تُقام الآن'):rph==='after'?EL('مضى عليها '+B_(mmss(sinceC-iqC))):'';
+  const curTag=rph==='adhan'?EL(fridayDhuhr?'الخطبة الآن':'حان الآن'):rph==='iq'?EL((fridayDhuhr?(window.ZIJ_LANG==='en'?'Sermon · iqamah in ':'الخطبة · بقي على الإقامة '):'بقي على الإقامة ')+B_(mmss(iqC-sinceC))):rph==='pray'?EL('تُقام الآن'):rph==='after'?EL('مضى عليها '+B_(mmss(sinceC-iqC))):'';
   const lineDone=!rph;
   const ttl=(x,i)=>x[0]==='sunrise'?x[1]:(i===cur&&(rph==='pray'||rph==='after')?'صلاة ':'أذان ')+x[1];
   const rowsP=L.map((x,i)=>`<li class="${x[0]==='sunrise'?'minor':''}${i===cur&&!lineDone&&x[0]!=='sunrise'?' cur':''}${i===nx?' next':''}"><span class="n">${zijPrIcon(x[0])}${ttl(x,i)}${i===cur&&x[0]!=='sunrise'&&i!==nx?curTag:''}${i===nx?'<span class="tag cd">'+nxWord+' '+B_(cdTxt)+'</span>':''}</span><span class="t">${fmt(i===nx?nmin:p[x[0]])}</span></li>`);
