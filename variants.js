@@ -360,7 +360,8 @@
   function nextText(short) {
     var $ = function (i) { return document.getElementById(i); }, hw = $('zHeroWrap'), txt = '';
     // in the minutes after the adhan, one short line: «حان الآن أذان العصر» (its time is on the dial)
-    if (short) { var hh = $('hHero'), cd0 = $('hCd'); if (hh && hh.classList.contains('now') && cd0 && cd0.textContent.trim()) return cd0.textContent.trim(); }
+    // 16 Dec 2026: the same in design ب's row too («تُقام صلاة المغرب الآن» — the time under it ran on as «… الآن الإقامة الساعة …»)
+    { var hh = $('hHero'), cd0 = $('hCd'); if (hh && hh.classList.contains('now') && cd0 && cd0.textContent.trim()) return cd0.textContent.trim(); }
     if (hw) { var ln = (hw.textContent || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean); txt = ln.slice(0, 2).join(' '); }
     if (!txt) { var cd = $('hCd'), lb = $('hLbl'); txt = (lb ? lb.textContent : '') + ' ' + (cd ? cd.textContent : ''); }
     // 19 Nov 18:31: «العشاء بعد ٥٧ دقيقة», not «٥٧:٠١» that reads like a clock time
