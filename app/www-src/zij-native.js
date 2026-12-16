@@ -208,12 +208,12 @@
     var S = settings() || {};
     if (S.on === false) return null;
     if (perm === 'denied') {
-      return '<div>' + T('🔕 التنبيه والجوال مقفول ممنوع من إعدادات الآيفون.', '🔕 Alerts with the phone locked are turned off in iPhone Settings.') + '</div>' +
+      return '<div>' + T('🔇 التنبيه والجوال مقفول ممنوع من إعدادات الآيفون.', '🔇 Alerts with the phone locked are turned off in iPhone Settings.') + '</div>' +
         '<button type="button" data-nat="settings">' + T('افتح الإعدادات ← الإشعارات ← الزّيج', 'Open Settings → Notifications → Al-Zij') + '</button>';
     }
     if (perm !== 'granted') {
       return '<div>' + T('ليصلك الأذان والجوال مقفول أو الزّيج مغلق، يسألك الجوال مرة واحدة عن الإشعارات.', 'To get the adhan with the phone locked or Al-Zij closed, your phone asks you once about notifications.') + '</div>' +
-        '<button type="button" data-nat="ask">' + T('🔔 متابعة', '🔔 Continue') + '</button>';
+        '<button type="button" data-nat="ask">' + T('🔊 متابعة', '🔊 Continue') + '</button>';
     }
     var p = lastPlan;
     if (!p || !p.alerts) return '<div>' + T('✅ التنبيه والجوال مقفول مسموح.', '✅ Alerts with the phone locked are allowed.') + '</div>';

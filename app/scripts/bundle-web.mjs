@@ -60,7 +60,8 @@ function zijCopy(rel) {
   fs.mkdirSync(path.dirname(to), { recursive: true });
   if (!rel.endsWith('.html')) { fs.copyFileSync(from, to); return; }
   const up = '../'.repeat(rel.split('/').length - 1);
-  const local = u => u === '/' ? up + 'index.html' : ZIJ_DIRS.some(d => u === '/' + d + '/' || u.startsWith('/' + d + '/')) ? up + u.slice(1).replace(/\/?$/, '/') + 'index.html'
+  const local = u => u === '/' ? up + 'index.html' : /^\/#[a-z]+$/.test(u) ? up + 'index.html' + u.slice(1) :   // «/#clock» (16 Dec): «افتح الزيج» opens the clock
+    ZIJ_DIRS.some(d => u === '/' + d + '/' || u.startsWith('/' + d + '/')) ? up + u.slice(1).replace(/\/?$/, '/') + 'index.html'
     : /^\/icons\//.test(u) ? up + u.slice(1) : 'https://alzijapp.com' + u;
   // a link written with the full site address to a page that is inside the app counts as that page («/about/», not Safari)
   const inApp = new RegExp('(<a\\b[^>]*href=")https://alzijapp\\.com(/(?:' + ZIJ_DIRS.join('|') + ')(?:/[^"]*)?)"', 'g');
