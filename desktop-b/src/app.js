@@ -11,7 +11,7 @@
     const m=mode();
     qa('#fbClockSeg [data-clock]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.clock===m));
     const d24=FB.simple.is24(); qa('#zd24Sw [data-h]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.h==='24')===d24));
-    const vb=$('viewModeBtn'); if (vb){ const t=m==='simple'?'🔭 الزيج الكبرى (كل الحلقات)':'🕰️ رجوع للساعة البسيطة'; if (vb.dataset.fbT!==t){ vb.dataset.fbT=t; vb.textContent=t; } }   // beta's two labels (dialJs 7220–7224)
+    const vb=$('viewModeBtn'); if (vb){ const t=m==='simple'?'🔭 الزيج الأكبر (كل الحلقات)':'🕰️ رجوع للساعة البسيطة'; if (vb.dataset.fbT!==t){ vb.dataset.fbT=t; vb.textContent=t; } }   // beta's two labels (dialJs 7220–7224)
   }
   function setMode(m){ body.classList.toggle('simple-view',m==='simple'); FB.set('zijViewMode',m); }
   body.classList.toggle('simple-view',FB.ls('zijViewMode','simple')!=='full');      // the simple clock first, unless the user chose the Grand Zij
@@ -88,7 +88,7 @@
   const sky=m=>{ if (window.zijGo) zijGo('sky',{mode:m}); else go('sky'); };
   const CMD=[
     ['افتح الساعة','clock home 1',()=>go('clock')],['افتح الصلاة','prayer times salah 2',()=>go('prayer')],['افتح القبلة','qibla compass 3',()=>go('qibla')],['افتح السماء','sky moon sun 4',()=>go('sky')],['افتح المزيد','more settings 5',()=>go('more')],
-    ['اعرض الساعة البسيطة','simple clock dial',()=>{ go('clock'); setMode('simple'); }],['اعرض الزيج الكبرى (كل الحلقات)','grand zij astronomical full rings',()=>{ go('clock'); setMode('full'); }],
+    ['اعرض الساعة البسيطة','simple clock dial',()=>{ go('clock'); setMode('simple'); }],['اعرض الزيج الأكبر (كل الحلقات)','grand zij astronomical full rings',()=>{ go('clock'); setMode('full'); }],
     ['قرص ١٢ ساعة','12 hour',()=>{ const b=q('#zd24Sw [data-h="12"]'); go('clock'); setMode('simple'); b.click(); }],['قرص ٢٤ ساعة','24 hour',()=>{ const b=q('#zd24Sw [data-h="24"]'); go('clock'); setMode('simple'); b.click(); }],
     ['شاشة العرض (ملء الشاشة)','fullscreen display window screen kiosk',()=>toggleWindowScreen()],
     ['التقويم الهجري والميلادي','calendar hijri gregorian reminders tasks',()=>{ go('prayer'); window.zijCalendar&&zijCalendar.open(); }],
@@ -104,7 +104,7 @@
     ['اللغة: العربية','language arabic',()=>window.zijSetLang&&zijSetLang('ar')],['اللغة: English','language english',()=>window.zijSetLang&&zijSetLang('en')],
     ['الأرقام: ١٢٣','digits arabic indic',()=>{ const b=q('[data-dg="ar"]'); if (b) b.click(); }],['الأرقام: 123','digits latin',()=>{ const b=q('[data-dg="en"]'); if (b) b.click(); }],
     ['مكبّر التوربيون','tourbillon',()=>openTourbillonBox()],
-    ['حقيقة السماء (على الزيج الكبرى)','true sky horizon crescent',()=>{ go('clock'); setMode('full'); const b=$('trueSkyBtn'); if (b) b.click(); }],
+    ['حقيقة السماء (على الزيج الأكبر)','true sky horizon crescent',()=>{ go('clock'); setMode('full'); const b=$('trueSkyBtn'); if (b) b.click(); }],
     ['الأجسام الثلاثة','three bodies earth sun moon map',()=>{ FB.openMore('mBodies'); if (!body.classList.contains('three-body-mode')) toggleThreeBody(); }],
     ['الميزان: تحقق من الأرقام','verify mizan check internet',()=>{ FB.openMore('mCheck'); verifyAgainstInternet(); }],
     ['كل الأرقام بالتفصيل','all numbers data panel weather',()=>FB.openMore('mData')],['دليل الساعة','guide legend',()=>FB.openMore('mGuide')],

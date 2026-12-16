@@ -71,7 +71,7 @@ Z.screens.clock = (()=>{
   </div>
   <div class="stage">
     <div class="stagebar">
-      <div class="seg" role="group" aria-label="${T('نوع الساعة','Clock type')}"><button type="button" data-v="simple">${T('الساعة البسيطة','Simple clock')}</button><button type="button" data-v="grand">${T('الزيج الكبرى','The Grand Zij')}</button></div>
+      <div class="seg" role="group" aria-label="${T('نوع الساعة','Clock type')}"><button type="button" data-v="simple">${T('الساعة البسيطة','Simple clock')}</button><button type="button" data-v="grand">${T('الزيج الأكبر','The Grand Zij')}</button></div>
       <div class="seg" id="c24" role="group" aria-label="${T('١٢ أو ٢٤ ساعة','12 or 24 hours')}"><button type="button" data-h="12">${dg(12)}</button><button type="button" data-h="24">${dg(24)}</button></div>
       <span class="grow"></span>
       <div class="seg" role="group" aria-label="${T('التنقل في الأيام','Move between days')}"><button type="button" id="cDayPrev" title="${T('اليوم السابق','Previous day')}">${EN()?'‹':'›'}</button><button type="button" id="cNowB">${T('الآن','Now')}</button><button type="button" id="cDayNext" title="${T('اليوم التالي','Next day')}">${EN()?'›':'‹'}</button></div>
@@ -98,7 +98,7 @@ Z.screens.clock = (()=>{
   }
   function buildLegend(){
     const L=$('cLegend');
-    L.innerHTML=`<h3>${T('حلقات الزيج الكبرى','The Grand Zij rings')}</h3>`+GrandZij.LAYERS.map(([k,col,n,d])=>`<label data-l="${k}" title="${esc(L2(d))}"><input type="checkbox" data-k="${k}" ${GrandZij.isOn(k)?'checked':''}><span>${esc(L2(n))}</span><i style="background:${col}"></i></label>`).join('')+
+    L.innerHTML=`<h3>${T('حلقات الزيج الأكبر','The Grand Zij rings')}</h3>`+GrandZij.LAYERS.map(([k,col,n,d])=>`<label data-l="${k}" title="${esc(L2(d))}"><input type="checkbox" data-k="${k}" ${GrandZij.isOn(k)?'checked':''}><span>${esc(L2(n))}</span><i style="background:${col}"></i></label>`).join('')+
       `<label><input type="checkbox" id="cTrueSky" ${LS.get('zijDeskTrueSky')==='1'?'checked':''}><span>${T('حقيقة السماء: ما تحت الأفق باهت','True sky: dim what is below the horizon')}</span><i style="background:#3a4570"></i></label>`+
       `<p>${T('مرّر المؤشر على أي حلقة لتعرف ما فيها. كبّر بـ Ctrl + عجلة الفأرة أو الأزرار، واسحب لتتحرك.','Hover any ring to read it. Zoom with Ctrl + wheel or the buttons, then drag to move.')}</p>`;
     L.querySelectorAll('[data-k]').forEach(c=>c.addEventListener('change',()=>{ GrandZij.setLayer(c.dataset.k,c.checked); tick(); }));

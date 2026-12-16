@@ -1,4 +1,4 @@
-/* ===== desktop-b · the Grand Zij «الزيج الكبرى — الساعة الفلكية الكاملة» — drawn from zero =====
+/* ===== desktop-b · the Grand Zij «الزيج الأكبر — الساعة الفلكية الكاملة» — drawn from zero =====
    Rings, from the rim to the centre:
      1 world time: 24 cities (one per hour from Makkah) over a turning 24-hour ring
      2 the Hijri months, 3 the Gregorian months — each with its own pointer (light blue / yellow, as the guide says)
@@ -31,7 +31,7 @@
 
   function mount(el){
     host=el;
-    el.innerHTML=`<svg id="fbGrandSvg" viewBox="0 0 1200 1200" role="img" aria-label="الزيج الكبرى" data-notr data-nodigit font-family="Amiri,'EB Garamond',serif"><defs>
+    el.innerHTML=`<svg id="fbGrandSvg" viewBox="0 0 1200 1200" role="img" aria-label="الزيج الأكبر" data-notr data-nodigit font-family="Amiri,'EB Garamond',serif"><defs>
 <radialGradient id="fbgBg" cx="50%" cy="42%" r="62%"><stop offset="0" stop-color="#141c34"/><stop offset=".7" stop-color="#0a0f20"/><stop offset="1" stop-color="#05070e"/></radialGradient>
 <linearGradient id="fbgBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e8b8"/><stop offset=".3" stop-color="#c9a35d"/><stop offset=".55" stop-color="#7c5f30"/><stop offset=".8" stop-color="#e2c27e"/><stop offset="1" stop-color="#6a4f25"/></linearGradient>
 <radialGradient id="fbgEarth" cx="36%" cy="32%" r="80%"><stop offset="0" stop-color="#6fb0d8"/><stop offset=".55" stop-color="#24598c"/><stop offset="1" stop-color="#0a1c3a"/></radialGradient>
@@ -173,7 +173,7 @@
     if (stEl&&renderer.trueSkyMode&&!stEl.dataset.hold){ const AL={sun:'الشمس',moon:'القمر',Mercury:'عطارد',Venus:'الزهرة',Mars:'المريخ',Jupiter:'المشتري',Saturn:'زحل'}, hid=Object.keys(AL).filter(x=>below[x]).map(x=>AL[x]);
       stEl.textContent=hid.length?('🌌 تحت الأفق الآن: '+hid.join('، ')):'🌌 كل الأجرام فوق الأفق الآن'; }
     const t=FB.dg((lp.H%12||12)+':'+String(lp.M).padStart(2,'0'))+' '+(en?(lp.H<12?'AM':'PM'):(lp.H<12?'ص':'م'));
-    host.firstElementChild.setAttribute('aria-label',(en?'The Grand Zij. Time ':'الزيج الكبرى. الساعة ')+t+' · '+FB.dg(h.day)+' '+(en?HIJ_EN:HIJ_AR)[h.month-1]+' · '+(en?'Moon: ':'القمر: ')+tr(ph.name)+' · '+(en?'Qibla ':'القبلة ')+FB.dg(Math.round(qb))+'°');
+    host.firstElementChild.setAttribute('aria-label',(en?'The Grand Zij. Time ':'الزيج الأكبر. الساعة ')+t+' · '+FB.dg(h.day)+' '+(en?HIJ_EN:HIJ_AR)[h.month-1]+' · '+(en?'Moon: ':'القمر: ')+tr(ph.name)+' · '+(en?'Qibla ':'القبلة ')+FB.dg(Math.round(qb))+'°');
   }
 
   function draw(now){

@@ -221,7 +221,7 @@
       if (x) { v = (x[0] % 12) * 60 + x[1]; if (i > 0) { var k = 0; while (v < prev && k++ < 3) v += 720; } prev = v; }
       var ic = c.querySelector('svg.pri');
       // 16 Dec 2026: name = the full words («أذان الظهر») for the lists; short = the bare name for the curves, where space is tight
-      return { name: pn ? pn.textContent.trim() : '', short: pn ? (pn.dataset.n || pn.textContent.trim()) : '', time: pt ? norm(pt.textContent.trim()) : '', min: v,
+      return { name: pn ? pn.textContent.trim() : '', short: pn ? (EN() ? ({'الفجر':'Fajr','الشروق':'Sunrise','الظهر':'Dhuhr','الجمعة':"Jumu'ah",'العصر':'Asr','المغرب':'Maghrib','العشاء':'Isha'}[pn.dataset.n] || pn.textContent.trim()) : (pn.dataset.n || pn.textContent.trim())) : '', time: pt ? norm(pt.textContent.trim()) : '', min: v,
         foc: c.classList.contains('cur'), minor: c.classList.contains('minor'), ic: ic ? ic.outerHTML : '' };
     });
     D.wd = txt('hWd'); D.hj = txt('hHijri'); D.gr = txt('hGreg'); D.city = txt('hCityName');
@@ -374,7 +374,7 @@
       var word = function (a) { var n = dg(Math.abs(Math.round(a))) + '°'; return a >= 0 ? T(n + ' فوق الأفق', n + ' above the horizon') : T(n + ' تحت الأفق', n + ' below the horizon'); };
       // 4 Dec: two lines, each kept whole (fitAlts): where the Sun and the Moon stand · what the Moon looks like
       altsLine = [T('الشمس ', 'Sun ') + word(sa) + ' · ' + T('القمر ', 'Moon ') + word(ma),
-        EN() ? 'Moon ' + dg(pct2) + '% lit' : (nm2 ? nm2 + ' · ' : '') + 'مضاء ' + dg(pct2) + '٪'];
+        EN() ? (nm2 && window.zijTr ? zijTr(nm2) + ' · ' : '') + dg(pct2) + '% lit' : (nm2 ? nm2 + ' · ' : '') + 'مضاء ' + dg(pct2) + '٪'];
     } catch (e) {}
     // the Moon with its real phase, in the empty sky on the side away from the upper labels (tap → Sky ▸ Moon)
     if (!real) try {
@@ -399,7 +399,7 @@
           '<circle r="' + R + '" fill="#e9e2cf"/>' +
           (pct >= 99 ? '' : '<path d="' + dk.d + '" fill="' + C.bg + '" fill-opacity=".92"' + (dk.flip ? ' transform="scale(-1,1)"' : '') + '/>') +
           '<circle r="' + R + '" fill="none" stroke="' + C.brass + '" stroke-opacity=".5" stroke-width="1"/>' +
-          '<text y="' + (R + 22) + '" text-anchor="middle" fill="' + C.ink + '" stroke="' + C.bg + '" stroke-width="5" paint-order="stroke">' + esc(T('القمر', 'Moon') + (nm && !EN() ? ' · ' + nm : '')) + '</text>' +
+          '<text y="' + (R + 22) + '" text-anchor="middle" fill="' + C.ink + '" stroke="' + C.bg + '" stroke-width="5" paint-order="stroke">' + esc(T('القمر', 'Moon') + (nm ? ' · ' + (EN() ? (window.zijTr ? zijTr(nm) : '') : nm) : '').replace(/ · $/, '')) + '</text>' +
           '<text class="t" y="' + (R + 42) + '" text-anchor="middle" fill="' + C.past + '" stroke="' + C.bg + '" stroke-width="5" paint-order="stroke">' + esc(dg(pct) + '٪') + '</text>' +
           '</g>';
       }

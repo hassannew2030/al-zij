@@ -276,7 +276,8 @@
     var EN = window.ZIJ_LANG === 'en', c = moonCache(), pct = dgt(Math.round(f * 100)) + (EN ? '%' : '٪'), ev = '';
     if (!c) { setTimeout(askMoon, 1500); c = moonCache(true); }
     if (c && c.ev && c.ev.t > Date.now()) { var d = new Date(c.ev.t + ((window.observer && observer.tz) || 0) * 36e5), h = d.getUTCHours(), m = d.getUTCMinutes();
-      ev = (c.ev.k === 'rise' ? (EN ? 'Rises ' : 'يشرق ') : (EN ? 'Sets ' : 'يغرب ')) + dgt(h % 12 || 12) + ':' + dgt(String(m).padStart(2, '0')) + ' ' + (EN ? (h < 12 ? 'AM' : 'PM') : (h < 12 ? 'ص' : 'م')); }
+      var tmr = new Date(Date.now() + ((window.observer && observer.tz) || 0) * 36e5).getUTCDate() !== d.getUTCDate();   // 16 Dec: after midnight it is tomorrow's — said so (the More panel says «لا يغرب اليوم»)
+      ev = (c.ev.k === 'rise' ? (EN ? 'Rises ' : 'يشرق ') : (EN ? 'Sets ' : 'يغرب ')) + (tmr && !EN ? 'غدًا ' : '') + dgt(h % 12 || 12) + ':' + dgt(String(m).padStart(2, '0')) + ' ' + (EN ? (h < 12 ? 'AM' : 'PM') : (h < 12 ? 'ص' : 'م')) + (tmr && EN ? ' (tomorrow)' : ''); }
     var key = (c ? c.url.length + '|' + c.b : 'svg') + '|' + pct + '|' + ev + '|' + (EN ? 1 : 0);
     if (key === lastMoon) return null; lastMoon = key;
     return (c ? '<img alt="" src="' + c.url + '">' : moonSvg2(ph)) + '<div class="nm">' + (c ? c.name : (EN ? 'Moon' : 'القمر')) + '</div><div class="pp">' + pct + '</div>' + (ev ? '<div class="ev">' + ev + '</div>' : '');
@@ -295,7 +296,7 @@
     if (v !== 'a' && v !== 'b' && v !== 'c' && !KV(v)) return;
     var $ = function (i) { return document.getElementById(i); };
     // 22 Nov (beta2 on the phone showed the grand Zij): this screen is built around the simple clock — always
-    // show it here, whatever «الزيج الكبرى» was left on (not saved, so the other layouts keep the user's choice)
+    // show it here, whatever «الزيج الأكبر» was left on (not saved, so the other layouts keep the user's choice)
     // the day's occasion (from #hNote, which lives in the hidden hero) as one quiet line on this screen
     if (KV(v)) { var zt = $('zToday'), zn = $('zNote'); if (zt && !zn) { zn = document.createElement('div'); zn.id = 'zNote'; zt.appendChild(zn); }
       var hn = $('hNote'); if (zn) { var tx = hn && !hn.hidden ? (hn.textContent || '') : ''; if (zn.textContent !== tx) zn.textContent = tx; } }
