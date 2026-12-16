@@ -120,7 +120,7 @@ async function open({ zone, loc, method, lang, at, refused }) {
   check(r.n > 0 && r.n <= 64, `scheduled ${r.n} notifications (≤ 64)`);
   check(r.same === r.adhans && r.adhans > 0, `${r.same}/${r.adhans} adhan times identical to the screen` + (r.diff.length ? ' — ' + r.diff.join(', ') : ''));
   check(r.official === r.adhans, `all ${r.official} from the official Umm al-Qura table`);
-  check(/^🕌 حان الآن وقت أذان /.test(r.first.body) && r.first.title === 'الزّيج' && /^(zij-adhan-sd-a1|zij-brass)\.wav$/.test(r.first.sound) && r.first.silent === true, 'first alert: ' + r.first.body + ' at ' + r.first.at + ' · ' + r.first.sound);   // the muezzin by default (8 Dec); brass until his clip is written
+  check(/^🕌 حان الآن أذان /.test(r.first.body) && r.first.title === 'الزّيج' && /^(zij-adhan-sd-a1|zij-brass)\.wav$/.test(r.first.sound) && r.first.silent === true, 'first alert: ' + r.first.body + ' at ' + r.first.at + ' · ' + r.first.sound);   // the muezzin by default (8 Dec); brass until his clip is written
   check(/افتح الزّيج/.test(r.reminder || ''), 'reminder to open Al-Zij is scheduled');
   check(/✅/.test(r.status || ''), 'status line: ' + (r.status || '').trim());
   check(r.files.filter(f => /^Sounds\/zij-\w+\.wav$/.test(f)).length === 3, 'alert sounds copied to Library/Sounds');
@@ -134,6 +134,8 @@ async function open({ zone, loc, method, lang, at, refused }) {
     for (const k of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) for (const x of ['pre', 'iqama']) {
       const c = document.querySelector(`#zAl input[data-k="${k}.${x}.on"]`); if (c && !c.checked) { c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }
     }
+    // 16 Dec 2026: Friday is its own card — its reminder and iqamah too
+    for (const x of ['friPre', 'friIqama']) { const c = document.querySelector(`#zAl input[data-k="dhuhr.${x}.on"]`); if (c && !c.checked) { c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); } }
   });
   await p.waitForTimeout(6000);
   r = await p.evaluate(() => {
@@ -191,7 +193,7 @@ async function open({ zone, loc, method, lang, at, refused }) {
   check(r.offs.length === 2, `window crosses the clock change (UTC offsets seen: ${r.offs.map(o => -o / 60).join(', ')}) ${r.dates.join(' → ')}`);
   check(r.same === r.adhans && r.adhans > 0, `${r.same}/${r.adhans} adhan times identical to the screen across the change` + (r.diff.length ? ' — ' + r.diff.join(', ') : ''));
   check(r.n <= 64, `${r.n} notifications (≤ 64)`);
-  check(/^🕌 It is now time for the \w+/.test(r.body || ''), 'English wording: ' + r.body);
+  check(/^🕌 \w+ adhan now$/.test(r.body || ''), 'English wording: ' + r.body);   // 16 Dec 2026: the timeline's words
   check(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await ctx.close();
 }
