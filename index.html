@@ -6374,6 +6374,35 @@ const hijBox=$('dataHijri')&&$('dataHijri').parentElement;move(hijBox,$('mHijri'
 move($('dataPanelMain'),$('mData'));
 // المزيد ← مشاركة
 const shareBox=document.querySelector('button[onclick^="shareClock"]');if(shareBox)move(topChild(shareBox),$('mShare'));
+  /* 17 Dec 2026 — the rating card (Hassan: «إن نفعك تطبيق الزيج، فقيّمه…», a brass lighthouse — «منارة» — and five stars).
+     Inside «مشاركة الزيج» only: Apple forbids review prompts we design ourselves (5.6.1), so nothing pops up; the only automatic
+     ask is Apple's own window (ZijReview, build 50+), at most once in 120 days after five days of use — and Apple itself shows it
+     at most three times a year. The button: Apple's write-review page when the App Store id is set, else Apple's window.
+     In a browser (no app) the card offers the app instead. */
+  window.ZIJ_APPSTORE_ID=window.ZIJ_APPSTORE_ID||'';
+  (function(){const host=$('mShare');if(!host)return;const NAT=!!window.ZIJ_NATIVE_CFG;
+    const plug=()=>{try{return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.ZijReview;}catch(e){return null;}};
+    const star='<path d="M0-8 2.4-2.5 8.5-2.5 3.6 1.2 5.3 7.2 0 3.7-5.3 7.2-3.6 1.2-8.5-2.5-2.4-2.5Z"/>';
+    const art=`<svg viewBox="0 0 220 120" width="100%" style="max-width:260px;display:block;margin:0 auto" aria-hidden="true"><defs><linearGradient id="zrB" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f1dc9e"/><stop offset="1" stop-color="#9a7a3e"/></linearGradient><radialGradient id="zrG" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f7d978" stop-opacity=".55"/><stop offset="1" stop-color="#f7d978" stop-opacity="0"/></radialGradient><linearGradient id="zrL" x1="1" x2="0"><stop offset="0" stop-color="#f7d978" stop-opacity=".45"/><stop offset="1" stop-color="#f7d978" stop-opacity="0"/></linearGradient><linearGradient id="zrR" x1="0" x2="1"><stop offset="0" stop-color="#f7d978" stop-opacity=".45"/><stop offset="1" stop-color="#f7d978" stop-opacity="0"/></linearGradient></defs><path d="M110 24 L20 6 L20 44 Z" fill="url(#zrL)"/><path d="M110 24 L200 6 L200 44 Z" fill="url(#zrR)"/><circle cx="110" cy="24" r="16" fill="url(#zrG)"/><path d="M104 14 Q110 4 116 14 Z" fill="url(#zrB)"/><rect x="102" y="14" width="16" height="16" rx="2" fill="#1a2135" stroke="url(#zrB)" stroke-width="1.5"/><circle cx="110" cy="22" r="4" fill="#f7d978"/><rect x="99" y="30" width="22" height="3" rx="1" fill="url(#zrB)"/><path d="M103 33 L100 78 L120 78 L117 33 Z" fill="#141b2e" stroke="url(#zrB)" stroke-width="1.5"/><path d="M101.5 50 h17 M100.8 64 h18.4" stroke="#7c5f30" stroke-width="1"/><rect x="96" y="78" width="28" height="4" rx="1.5" fill="url(#zrB)"/><g class="zrStars" fill="#e8c75a" transform="translate(0,96)">${[70,90,110,130,150].map(x=>`<g transform="translate(${x},0)">${star}</g>`).join('')}</g></svg>`;
+    const draw=()=>{const en=window.ZIJ_LANG==='en',id=window.ZIJ_APPSTORE_ID;let el=$('zRate');
+      if(!NAT&&!id){if(el)el.remove();return;}
+      if(!el){el=document.createElement('div');el.id='zRate';el.setAttribute('data-notr','');host.appendChild(el);}
+      el.style.cssText='margin-top:12px;border:1.5px solid #c9a35d;border-radius:16px;padding:14px 14px 16px;background:radial-gradient(120% 90% at 50% 0%,#1d2740 0%,#10162a 60%,#0c1122 100%);text-align:center';
+      const T=NAT?(en?['If the Al-Zij app has helped you, rate it on the App Store','Your rating helps those who come after you find the Al-Zij app and benefit from it, like a beacon guiding the way.','⭐ Rate the Al-Zij app']:['إن نفعك تطبيق الزيج، فقيّمه في App Store','تقييمك مكسبٌ لمن يأتي بعدك، ومنارةٌ يهتدي بها إلى تطبيق الزيج فينتفع به، ولك الأجر بإذن الله.','⭐ قيّم تطبيق الزيج في App Store'])
+        :(en?['The Al-Zij app for iPhone','Prayer times, adhan alerts with the phone locked, the Qibla and the Hijri calendar — free.','Get the Al-Zij app on the App Store']:['تطبيق الزيج للآيفون','المواقيت، وتنبيهات الأذان والجوال مقفَل، والقبلة، والتقويم الهجري — مجانًا.','حمّل تطبيق الزيج من App Store']);
+      el.innerHTML=art+`<div style="font-family:Amiri,serif;font-size:20px;font-weight:700;color:#f1dc9e;margin-top:4px">${T[0]}</div><div style="font-family:Amiri,serif;font-size:16px;line-height:1.75;color:#e6dcbd;margin:6px 4px 12px">${T[1]}</div><button type="button" class="zrGo" style="font-family:Amiri,serif;font-size:17px;font-weight:700;color:#1a140a;background:linear-gradient(180deg,#f1dc9e,#c9a35d);border:0;border-radius:22px;padding:10px 22px;cursor:pointer">${T[2]}</button>`;
+      el.querySelector('.zrGo').onclick=()=>{const u=id?('https://apps.apple.com/app/id'+id+(NAT?'?action=write-review':'')):'';
+        if(u){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();return;}
+        const p=plug();if(p&&p.request)p.request().catch(()=>{});};
+      try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const g=el.querySelector('.zrStars');g&&g.animate&&g.animate([{opacity:1},{opacity:.45},{opacity:1}],{duration:1400,iterations:1});}}catch(e){}};
+    draw();const d=host.closest('details');if(d)d.addEventListener('toggle',()=>{if(d.open)draw();});
+    // Apple's own window, automatic: a day counted once per calendar day; after five days of use, at most once in 120 days
+    if(NAT)try{const today=new Date().toDateString(),LSg=k=>localStorage.getItem(k),LSs=(k,v)=>localStorage.setItem(k,v);
+      if(LSg('zijDayLast')!==today){LSs('zijDayLast',today);LSs('zijDaysUsed',String((+LSg('zijDaysUsed')||0)+1));}
+      const days=+LSg('zijDaysUsed')||0,last=+LSg('zijRevAsked')||0;
+      if(days>=5&&Date.now()-last>120*864e5)setTimeout(()=>{const p=plug();if(p&&p.request&&document.visibilityState==='visible'){LSs('zijRevAsked',String(Date.now()));p.request().catch(()=>{});}},12000);
+    }catch(e){}
+  })();
 // المزيد ← دليل الساعة
 /* دليل الساعة (22 Nov; shortened 16 Dec 2026 — Hassan: «نختصر… اعتمد رتب لون»): 8 rows, one line each, from the middle of the dial
    outward, each with its colour as on the dial; the night's «why» opens under «اعرف أكثر». Matches the dial as it is (labels from
