@@ -53,7 +53,7 @@ COPY.forEach(copy);
 // about/ too (12 Dec 2026, owner's approval): its header button used to leave the app for Safari.
 // «مواقيت المدن» (/mawaqit/) is NOT in the app: its tables change every month and the app's copy would go stale,
 // so its links are taken out of the app's pages (owner, 12 Dec 2026: «احذف الزر»; bringing it into the app is listed for after launch).
-const ZIJ_DIRS = ['zij', 'en/zij', 'privacy', 'support', 'about'];   // privacy and support too (9 Dec: the privacy page used to leave the app for the browser)
+const ZIJ_DIRS = ['zij', 'en/zij', 'privacy', 'support', 'about', 'guide'];   // privacy and support too (9 Dec: the privacy page used to leave the app for the browser)
 function zijCopy(rel) {
   const from = path.join(ROOT, rel), to = path.join(OUT, rel);
   if (fs.statSync(from).isDirectory()) { for (const f of fs.readdirSync(from)) zijCopy(path.join(rel, f)); return; }
