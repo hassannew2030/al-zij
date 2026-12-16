@@ -61,7 +61,7 @@ details.more p{{color:var(--dim);font-size:18px;margin:4px 0 0}}
   {logo}
   <div class="name">الزيج</div>
   <div class="sub">مواقيت الصلاة والأذان والقبلة والتقويم الهجري — مجاني</div>
-  <nav><a href="/">افتح الزيج</a><a href="/about/">عن الزيج</a><a href="/guide/" aria-current="page">دليل الساعة</a><a href="/mawaqit/">مواقيت المدن</a><a href="/privacy/">الخصوصية</a><a href="/support/">الدعم الفني</a><a href="#en">English</a></nav>
+  <nav><a href="/#clock">افتح الزيج</a><a href="/about/">عن الزيج</a><a href="/guide/" aria-current="page">دليل الساعة</a><a href="/mawaqit/">مواقيت المدن</a><a href="/privacy/">الخصوصية</a><a href="/support/">الدعم الفني</a><a href="#en">English</a></nav>
 </header>
 
 <h1>دليل الساعة</h1>

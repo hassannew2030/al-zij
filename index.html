@@ -3094,7 +3094,7 @@ html:not([data-lang="en"]) body:not(.zv-a):not(.zv-b):not(.zv-c) #hGreg::before{
     <button id="diagBtn" onclick="openDiagLock()" style="background:var(--bg-panel);color:#8fd4c0;border:1px solid #4d7d72;padding:9px 18px;border-radius:20px;font-family:'Amiri',serif;font-size:13px;cursor:pointer;white-space:nowrap;margin:0 4px;">🩺 تشخيص كامل</button>
     <button id="tourbillonBtn" onclick="openTourbillonBox()" style="background:var(--bg-panel);color:var(--brass-light);border:1px solid var(--brass);padding:9px 18px;border-radius:20px;font-family:'Amiri',serif;font-size:13px;cursor:pointer;white-space:nowrap;margin:0 4px;">🔬 مكبّر التوربيون</button>
     <button id="threeBodyBtn" onclick="toggleThreeBody()" style="background:var(--bg-panel);color:var(--brass-light);border:1px solid var(--brass);padding:9px 18px;border-radius:20px;font-family:'Amiri',serif;font-size:13px;cursor:pointer;white-space:nowrap;margin:0 4px;">🌍 الأجسام الثلاثة</button>
-    <button id="adhanToggleBtn" onclick="toggleAdhanAlerts()" style="background:var(--bg-panel);color:#f0938a;border:1px solid var(--red);padding:9px 18px;border-radius:20px;font-family:'Amiri',serif;font-size:13px;cursor:pointer;white-space:nowrap;margin:0 4px;">🔔 تفعيل تنبيه الأذان والإقامة</button>
+    <button id="adhanToggleBtn" onclick="toggleAdhanAlerts()" style="background:var(--bg-panel);color:#f0938a;border:1px solid var(--red);padding:9px 18px;border-radius:20px;font-family:'Amiri',serif;font-size:13px;cursor:pointer;white-space:nowrap;margin:0 4px;">🔊 تفعيل تنبيه الأذان والإقامة</button>
   </div>
   <p id="adhanStatus" style="text-align:center;color:var(--ink-dim);font-size:11.5px;margin:0 0 4px;min-height:14px;max-width:480px;margin-left:auto;margin-right:auto;"></p>
 
@@ -5363,10 +5363,10 @@ function toggleAdhanAlerts(){
   adhanAlertsEnabled = !adhanAlertsEnabled;
   if (adhanAlertsEnabled){
     try{ adhanAudioCtx = new (window.AudioContext || window.webkitAudioContext)(); playAlertTone(); }catch(e){}
-    if (btn){ btn.textContent = '🔕 إيقاف تنبيه الأذان والإقامة'; btn.style.color = 'var(--verdigris-light)'; btn.style.borderColor = 'var(--verdigris)'; }
+    if (btn){ btn.textContent = '🔇 إيقاف تنبيه الأذان والإقامة'; btn.style.color = 'var(--verdigris-light)'; btn.style.borderColor = 'var(--verdigris)'; }
     if (statusEl) statusEl.textContent = 'ستصلك نغمة + رسالة عند كل أذان وعند وقت الإقامة (بعد '+IQAMA_DELAY_MIN+' دقيقة) — ما دامت هذه الصفحة مفتوحة في المتصفح.';
   } else {
-    if (btn){ btn.textContent = '🔔 تفعيل تنبيه الأذان والإقامة'; btn.style.color = '#f0938a'; btn.style.borderColor = 'var(--red)'; }
+    if (btn){ btn.textContent = '🔊 تفعيل تنبيه الأذان والإقامة'; btn.style.color = '#f0938a'; btn.style.borderColor = 'var(--red)'; }
     if (statusEl) statusEl.textContent = '';
   }
 }
@@ -7150,15 +7150,15 @@ function zijFullCheck(){
     add('sound','🔊','صوت البوصلة',on&&st==='running'?'ok':'info',(on?'مفعّل · '+stA:'مطفأ من الإعدادات')+'. وضع الصامت يكتمه، ويكتم صوت الأذان أيضًا');
   });
   // 7 · the alerts — the most important line: in the app, how many days of adhan are saved on the phone
-  safe('alerts','🔔','التنبيهات',()=>{
+  safe('alerts','🔊','التنبيهات',()=>{
     if(window.zijNative){
       const perm=zijNative.perm();let last=null;try{last=JSON.parse(L('zijNativeLast')||'null');}catch(e){}
-      if(perm!=='granted')add('alerts','🔔','التنبيهات','warn','إذن الإشعارات '+(perm==='denied'?'مرفوض':'لم يُطلب بعد')+' — الأذان لا يصل والزيج مغلق',perm==='denied'?'في إعدادات الجوال: الإشعارات ← الزيج ← «السماح بالإشعارات»':'افتح «الصلاة» واضغط «اسمح بتنبيه الأذان»');
-      else if(!last||!last.adhanUntil)add('alerts','🔔','التنبيهات','warn','لم تُحفظ تنبيهات في الجوال بعد','افتح «الصلاة» مرة واحدة');
-      else{const d=Math.floor((last.adhanUntil-Date.now())/864e5);add('alerts','🔔','التنبيهات',d>=1?'ok':'warn',d>=1?'الأذان محفوظ في الجوال لـ'+n(d)+(d<=10?' أيام':' يومًا')+' قادمة ('+n(last.n||0)+' تنبيهًا)':'التنبيهات المحفوظة تنتهي اليوم',d>=1?'':'افتح الزيج مرة ليجدّدها');}
+      if(perm!=='granted')add('alerts','🔊','التنبيهات','warn','إذن الإشعارات '+(perm==='denied'?'مرفوض':'لم يُطلب بعد')+' — الأذان لا يصل والزيج مغلق',perm==='denied'?'في إعدادات الجوال: الإشعارات ← الزيج ← «السماح بالإشعارات»':'افتح «الصلاة» واضغط «اسمح بتنبيه الأذان»');
+      else if(!last||!last.adhanUntil)add('alerts','🔊','التنبيهات','warn','لم تُحفظ تنبيهات في الجوال بعد','افتح «الصلاة» مرة واحدة');
+      else{const d=Math.floor((last.adhanUntil-Date.now())/864e5);add('alerts','🔊','التنبيهات',d>=1?'ok':'warn',d>=1?'الأذان محفوظ في الجوال لـ'+n(d)+(d<=10?' أيام':' يومًا')+' قادمة ('+n(last.n||0)+' تنبيهًا)':'التنبيهات المحفوظة تنتهي اليوم',d>=1?'':'افتح الزيج مرة ليجدّدها');}
     }else{
       const perm=typeof Notification==='undefined'?'none':Notification.permission;
-      add('alerts','🔔','التنبيهات',perm==='denied'?'warn':'info',(perm==='granted'?'مسموحة':perm==='denied'?'مرفوضة':'لم تُطلب بعد')+' — في المتصفح تصل والزيج مفتوح فقط؛ وتطبيق الجوال يوصل الأذان والجوال مقفل',perm==='denied'?'اسمح بالإشعارات للموقع من إعدادات المتصفح':'');
+      add('alerts','🔊','التنبيهات',perm==='denied'?'warn':'info',(perm==='granted'?'مسموحة':perm==='denied'?'مرفوضة':'لم تُطلب بعد')+' — في المتصفح تصل والزيج مفتوح فقط؛ وتطبيق الجوال يوصل الأذان والجوال مقفل',perm==='denied'?'اسمح بالإشعارات للموقع من إعدادات المتصفح':'');
     }
   });
   // 7b · the nearest three alerts saved on the phone (#114): time, kind and sound — in the app only
@@ -7277,7 +7277,7 @@ function zijHelpSheet(){
   const old=document.getElementById('zHelp');if(old)old.remove();
   const o=document.createElement('div');o.id='zHelp';
   o.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(5,7,13,.86);display:flex;align-items:flex-end;justify-content:center;direction:rtl;font-family:Amiri,serif';   // 9 Dec: above the «add to home screen» bar (60), which hid «أرسل» on the site
-  const topics=[['🧭','القبلة أو البوصلة'],['🕌','المواقيت'],['📍','الموقع'],['🔔','الصوت أو التنبيه'],[(window.zijCalIco?zijCalIco():'🌙'),'التاريخ الهجري'],['💬','شيء آخر']];
+  const topics=[['🧭','القبلة أو البوصلة'],['🕌','المواقيت'],['📍','الموقع'],['🔊','الصوت أو التنبيه'],[(window.zijCalIco?zijCalIco():'🌙'),'التاريخ الهجري'],['💬','شيء آخر']];
   o.innerHTML='<style>#zHelp .ck{list-style:none;margin:0;padding:0}#zHelp .ck li{display:grid;grid-template-columns:22px 1fr;gap:2px 8px;padding:7px 2px;border-top:1px solid rgba(201,163,93,.12);opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s}'+
     '#zHelp .ck li.in{opacity:1;transform:none}#zHelp .ck li:first-child{border-top:0}#zHelp .ck .m{font-size:15px;line-height:1.6}#zHelp .ck .nm{color:#eddba0;font-weight:700;font-size:15px}#zHelp .ck .dt{color:#cfc4a4;font-size:14px;line-height:1.6}'+
     '#zHelp .ck .tg{display:inline-block;font-size:12px;line-height:1.5;color:#9cc3ea;border:1px solid rgba(156,195,234,.45);border-radius:8px;padding:0 6px;margin-inline-end:5px;vertical-align:1px}#zHelp .ck li.warn{background:rgba(224,121,109,.08);border-radius:10px;border-top-color:transparent}#zHelp .ck .fx{grid-column:2;color:#f0b8a6;font-size:13.5px;line-height:1.6}#zHelp .bar{height:3px;border-radius:2px;background:rgba(201,163,93,.15);overflow:hidden;margin-top:8px}'+
@@ -8512,7 +8512,9 @@ body.simple-view .gl{font-size:16px!important;color:#e6dcbd!important;padding:8p
   /* ---- personal reminders ---- */
   const TK='zijTasks',FK='zijTaskFired';
   const tasks=()=>{try{return JSON.parse(localStorage.getItem(TK)||'[]');}catch(e){return [];}};
-  const saveT=a=>{try{localStorage.setItem(TK,JSON.stringify(a));}catch(e){}};
+  // 16 Dec 2026: the app hands the reminders to the iPhone too (they reached only an open app) — reschedule after every change
+  const natSync=()=>{try{window.zijNative&&zijNative.resync&&setTimeout(()=>zijNative.resync('reminders'),300);}catch(e){}};
+  const saveT=a=>{try{localStorage.setItem(TK,JSON.stringify(a));}catch(e){}natSync();};
   function occursOn(t,D){const G=g(D);if(t.cal==='g'){if(t.rep==='year')return t.m===G.m&&t.d===G.d;if(t.rep==='month')return t.d===G.d;return t.y===G.y&&t.m===G.m&&t.d===G.d;}
     const H=hj(D);if(t.rep==='year')return t.m===H.m&&t.d===H.d;if(t.rep==='month')return t.d===H.d;return t.y===H.y&&t.m===H.m&&t.d===H.d;}
   const tasksOn=D=>tasks().filter(t=>occursOn(t,D));
@@ -8622,7 +8624,7 @@ html.zij-app .zSh .acts{grid-template-columns:1fr}   /* no printing in the app (
       ${oc?`<div class="oc">✦ ${oc}</div>`:''}${SACRED[H.m]?`<div class="oc" style="color:#ffd7b0">${L('من الأشهر الحُرُم','In a sacred month')}</div>`:''}
       ${p?`<div class="row" style="margin-top:6px"><span>☀️ ${L('الشروق','Sunrise')} ${fmt12(p.sunrise)} ${ap(p.sunrise)}</span><span>🌇 ${L('الغروب','Sunset')} ${fmt12(p.maghrib)} ${ap(p.maghrib)}</span></div>
       <div class="row"><span>${L('الفجر','Fajr')} ${fmt12(p.fajr)}</span><span>${L('الظهر','Dhuhr')} ${fmt12(p.dhuhr)}</span><span>${L('العصر','Asr')} ${fmt12(p.asr)}</span><span>${L('العشاء','Isha')} ${fmt12(p.isha)}</span></div>`:''}
-      <div class="lb" style="margin-top:10px">🔔 ${L('تذكيراتي في هذا اليوم','My reminders on this day')}</div>
+      <div class="lb" style="margin-top:10px">⏰ ${L('تذكيراتي في هذا اليوم','My reminders on this day')}</div>
       ${list.length?list.map(t=>`<div class="row"><span><b>${esc(t.t)}</b>${t.time?' · '+fmt12(+t.time.split(':')[0]*60+ +t.time.split(':')[1])+' '+ap(+t.time.split(':')[0]*60):''}<br><small style="color:#d8ccaa">${repTxt(t)}</small></span><button type="button" class="del" data-del="${t.id}" aria-label="${L('حذف','Delete')}">🗑</button></div>`).join(''):`<div class="ds">${L('لا يوجد.','None.')}</div>`}
       ${S.add?addForm(D):`<button type="button" class="bt go w" data-add>➕ ${L('أضف تذكيرًا أو مهمة','Add a reminder or task')}</button>`}</div>`;
     frame(b,zijCalIco()+' '+L('التقويم','Calendar'),`
@@ -8754,12 +8756,12 @@ html.zij-app .zSh .acts{grid-template-columns:1fr}   /* no printing in the app (
 
   /* ======== reminder cards ======== */
   const fired=()=>{try{return JSON.parse(localStorage.getItem(FK)||'{}');}catch(e){return {};}};
-  const setFired=(k,v)=>{const f=fired();f[k]=v;const ks=Object.keys(f);if(ks.length>200)ks.slice(0,ks.length-200).forEach(x=>delete f[x]);try{localStorage.setItem(FK,JSON.stringify(f));}catch(e){}};
+  const setFired=(k,v)=>{const f=fired();f[k]=v;const ks=Object.keys(f);if(ks.length>200)ks.slice(0,ks.length-200).forEach(x=>delete f[x]);try{localStorage.setItem(FK,JSON.stringify(f));}catch(e){}natSync();};
   let showing=null;
   function card(t,key,dayBefore,D){
     if(showing)return;showing=key;const en=EN(),G=g(D),H=hj(D);
     const c=document.createElement('div');c.id='zTaskCard';c.dir=en?'ltr':'rtl';['data-notr','data-nodigit','data-noscale'].forEach(a=>c.setAttribute(a,''));
-    c.innerHTML=`<div class="h"><img src="icons/icon-192.png" alt=""><div><div class="k">🔔 ${L('تذكير من الزيج','A reminder from Al-Zij')}${dayBefore?' · '+L('غدًا','Tomorrow'):''}</div></div></div>
+    c.innerHTML=`<div class="h"><img src="icons/icon-192.png" alt=""><div><div class="k">⏰ ${L('تذكير من الزيج','A reminder from Al-Zij')}${dayBefore?' · '+L('غدًا','Tomorrow'):''}</div></div></div>
       <div class="t">${esc(t.t)}</div><div class="s">${wd(G.w)} ${dg(H.d)} ${hm(H.m)} · ${dg(G.d)} ${gm(G.m)}${t.time?' · '+fmt12(+t.time.slice(0,2)*60+ +t.time.slice(3))+' '+ap(+t.time.slice(0,2)*60):''}</div>
       <div class="b"><button type="button" class="ok">${L('تمّ ✓','Done ✓')}</button><button type="button" class="sn">${L('ذكّرني بعد ١٠ دقائق','Remind me in 10 min')}</button></div>`;
     document.body.appendChild(c);
@@ -8776,7 +8778,17 @@ html.zij-app .zSh .acts{grid-template-columns:1fr}   /* no printing in the app (
     }catch(e){}}
   setInterval(check,20000);setTimeout(check,4000);
 
-  window.zijCalendar={open:openCal,timetable:openTimetable,tasks};
+  /* 16 Dec 2026 (Hassan: «اصلح تنبيهات التقويم مع أول بناء»): the reminders of the coming days as moments, for the iPhone's own
+     notifications — the same times as the card (the set time, else 7:00; the day before: its time, else 20:00), a snooze
+     («ذكّرني بعد ١٠ دقائق») at its new time, and nothing already marked done. */
+  function upcoming(n){const out=[];try{const T=todayD(),now=Date.now(),z=tz()*36e5,f=fired();
+    for(let i=0;i<=n;i++){const D=T+i*DAY;for(const t of tasks()){
+      const add=(Dd,pre)=>{const tm=t.time?(+t.time.slice(0,2)*60+ +t.time.slice(3)):(pre?20*60:7*60),key=t.id+'|'+Dd+(pre?'|pre':''),fv=f[key];
+        if(fv===1)return;let at=(pre?Dd-DAY:Dd)+tm*6e4-z;if(fv&&fv>now)at=fv;if(at<=now+15000)return;
+        const G=g(Dd);out.push({at,key,text:t.t,pre,when:wd(G.w)+' '+dg(G.d)+' '+gm(G.m)});};
+      if(occursOn(t,D))add(D,false);if(t.pre&&occursOn(t,D+DAY))add(D+DAY,true);}}}catch(e){}
+    out.sort((a,b)=>a.at-b.at);const seen={};return out.filter(x=>seen[x.key]?false:(seen[x.key]=1));}
+  window.zijCalendar={open:openCal,timetable:openTimetable,tasks,upcoming};
 
   /* ---- entry points ---- */
   // home glance: a «Calendar» chip where the duplicate Qibla chip was
@@ -9179,7 +9191,7 @@ ${rows}${notes}<button type="button" class="done" data-done="1">${T('تم','Done
     const KS=['pre','adhan','iqama'],rowsK=[];P.forEach(([k])=>{rowsK.push(k);if(k==='dhuhr'&&S.p.dhuhr.friPre&&S.p.dhuhr.friAdhan&&S.p.dhuhr.friIqama)rowsK.push('fri');});
     const adS=P.map(([k])=>S.p[k].adhan.snd),same=adS.every(x=>x===adS[0])?adS[0]:'';
     const cell=(k,kind)=>{const c=cfgOf(k,kind);return `<button type="button" class="cell${c&&c.on?'':' off'}${openCell===k+'.'+kind?' sel':''}" data-cell="${k}.${kind}" aria-label="${titleOf(k)} · ${KW[kind][0]}">${cellTxt(c,kind,k)}</button>`;};
-    box.innerHTML=`<div id="zAl"><div class="m"><button type="button" class="mb${S.on?'':' off'}" id="zAlMaster" aria-pressed="${S.on?'true':'false'}"><span>${S.on?T('🔔 التنبيهات تعمل','🔔 Alerts are on'):T('🔕 التنبيهات متوقفة','🔕 Alerts are off')}</span><i></i></button></div>
+    box.innerHTML=`<div id="zAl"><div class="m"><button type="button" class="mb${S.on?'':' off'}" id="zAlMaster" aria-pressed="${S.on?'true':'false'}"><span>${S.on?T('🔊 التنبيهات تعمل','🔊 Alerts are on'):T('🔇 التنبيهات متوقفة','🔇 Alerts are off')}</span><i></i></button></div>
 <div class="note">${window.ZIJ_NATIVE_CFG?T('لكل صلاة ثلاثة تنبيهات تعدّلها كما تحب: قبل الأذان، والأذان، والإقامة. وتصلك والجوال مقفَل.','Each prayer has three alerts you can set as you like: before the adhan, the adhan, and the iqamah. They reach you with the phone locked.'):T('لكل صلاة ثلاثة تنبيهات تعدّلها كما تحب: قبل الأذان، والأذان، والإقامة. تعمل ما دام الزيج مفتوحًا على جوالك، والتنبيه والجوال مقفَل مع تطبيق الزيج للآيفون.','Each prayer has three alerts you can set as you like: before the adhan, the adhan, and the iqamah. They work while Al-Zij is open on your phone; alerts with the phone locked come with the Al-Zij iPhone app.')}</div>
 ${canNotif?`<button type="button" class="try" id="zAlNotif" style="margin-bottom:6px">${T('اسمح بإشعارات المتصفح','Allow browser notifications')}</button>`:''}
 <div class="${S.on?'':'dim'}"><div class="adAll"><label for="zAlAdAll">${T('صوت الأذان للكل','Adhan sound for all')}</label><select id="zAlAdAll">${same?'':`<option value="" selected>${T('مختلف','Mixed')}</option>`}${ALL_AD.map(v=>`<option value="${v}"${v===same?' selected':''}>${EN?SOUNDS[v][1]:SOUNDS[v][0]}</option>`).join('')}</select></div>
@@ -9238,6 +9250,12 @@ ${openCell?'<div id="zAlSheetBg"></div>':''}${rowsK.map(k=>KS.map(kind=>sheet(k,
             try{n.body=num(alertText(n.kind,n.prayer,n.kind==='pre'?(+(cfg&&cfg.min)||+c.pre.min||0):0,fri));}catch(e){}
             try{n.extra=Object.assign({},n.extra||{},{zijPrayer:n.prayer,zijKind:n.kind});}catch(e){}
             if(!cfg)return;const f=cfg.snd==='beep'?beepFile(repOf(cfg)):cfg.snd==='muezzin'?(LS.get('zijAdhanFile')===ADHAN.v?ADHAN.file:F.brass):F[cfg.snd];if(f)n.sound=f;else delete n.sound;});}}catch(e){}   // muezzin: the brass chime until his file is written
+        // 16 Dec 2026: the calendar's reminders go to the iPhone with the alerts (ids from 5000; the plan's own are small numbers)
+        try{if(r&&Array.isArray(r.notifications)&&window.zijCalendar&&zijCalendar.upcoming){const F=api.SOUND_FILES||{},rem=zijCalendar.upcoming(8).slice(0,20);
+          rem.forEach((x,i)=>r.notifications.push({id:5000+i,at:x.at,kind:'calrem',prayer:'',date:'',title:T('⏰ تذكير من الزيج','⏰ Al-Zij reminder')+(x.pre?' · '+T('غدًا','Tomorrow'):''),body:x.text,sound:F.bell||undefined,extra:{zijKind:'calrem',zijKey:x.key}}));
+          if(rem.length){r.notifications.sort((a,b)=>a.at-b.at);
+            // iOS keeps 64: the reminders stay, the latest alerts make room
+            while(r.notifications.length>64){let k=-1;for(let j=r.notifications.length-1;j>=0;j--){if(r.notifications[j].kind!=='calrem'){k=j;break;}}if(k<0)break;r.notifications.splice(k,1);}}}}catch(e){}
         return r;};
       api.zijFriWrapped=true;return api;};
     if(window.ZijSchedule)fix(window.ZijSchedule);
