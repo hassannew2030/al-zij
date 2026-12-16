@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دليل الساعة — الزيج</title>
+<meta name="description" content="دليل ساعة الزيج: ماذا تعني العقارب والحلقة ولونها وعلامات الصلوات والشمس والليل.">
+<meta name="theme-color" content="#0a0c12">
+<link rel="icon" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<!-- built by tools/make_guide_page.py from the guide in index.html — edit there, not here -->
+<style>
+@font-face{font-family:Amiri;src:url(/fonts/Amiri-Regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:Amiri;src:url(/fonts/Amiri-Bold.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:Garamond;src:url(/fonts/EBGaramond.woff) format("woff");font-display:swap}
+:root{--bg:#0a0c12;--card:#11141d;--brass:#c9a35d;--brass-l:#eddba0;--text:#e8e0c8;--dim:#b9b09a;--line:rgba(201,163,93,.28)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:21px/1.85 Amiri,"Noto Naskh Arabic",serif}
+.wrap{max-width:720px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+header{text-align:center;padding:10px 0 18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+header img{width:76px;height:76px;border-radius:18px}
+header .name{font-size:30px;font-weight:700;color:var(--brass-l);margin:6px 0 0}
+header .sub{color:var(--dim);font-size:15px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 0}
+nav a{color:var(--brass-l);text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:4px 14px;font-size:15px}
+nav a[aria-current]{background:#2a2416;border-color:var(--brass)}
+h1{font-size:28px;color:var(--brass-l);margin:8px 0 4px}
+h2{font-size:21px;color:var(--brass);margin:26px 0 6px}
+p,li{color:var(--text)}
+ul{padding-inline-start:22px;margin:6px 0}
+li{margin:4px 0}
+.date{color:var(--dim);font-size:17px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0}
+.box.key{border-color:var(--brass)}
+.key b{color:var(--brass-l)}
+a{color:var(--brass-l)}
+.en{direction:ltr;text-align:left;font-family:Garamond,Georgia,serif;font-size:20px;line-height:1.7;border-top:1px solid var(--line);margin-top:34px;padding-top:12px}
+.en h1{font-size:26px}.en h2{font-size:20px}
+.part{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 16px 12px;margin:18px 0}
+h2.pt{font-size:27px;color:var(--brass-l);margin:12px 0 2px;line-height:1.5}
+.lead{color:var(--dim);font-size:16px;margin:0 0 4px}
+h3{font-size:20px;color:var(--brass);margin:16px 0 2px}
+.www{display:flex;align-items:center;gap:14px;margin:26px 0;color:var(--brass);font:700 24px Garamond,Georgia,serif;letter-spacing:8px;direction:ltr}
+.www:before,.www:after{content:"";flex:1;height:1px;background:var(--line)}
+.en h2.pt{font-size:25px}.en h3{font-size:19px}
+footer{text-align:center;color:var(--dim);font-size:14px;border-top:1px solid var(--line);margin-top:30px;padding-top:14px}
+
+.simple{margin:14px 0}.si{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.si:last-of-type{border-bottom:0}
+.si h3{margin:0 0 2px;font-size:23px;color:var(--brass-l)}.si ul{margin:0}.ic{flex:0 0 34px;width:34px;height:34px;margin-top:4px;fill:none;stroke:var(--brass);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.note{color:var(--dim);font-size:17px}details.full{margin:18px 0}details.full>summary{cursor:pointer;color:var(--brass-l);font-size:20px;border:1px solid var(--line);border-radius:14px;padding:8px 14px;list-style:none;text-align:center}
+details.full>summary::-webkit-details-marker{display:none}details.full[open]>summary{margin-bottom:6px}
+
+table.g{width:100%;border-collapse:collapse;margin:10px 0}
+table.g th{text-align:start;vertical-align:top;color:var(--brass-l);white-space:nowrap;padding:10px 6px 10px 10px;border-bottom:1px solid var(--line);font-weight:700}
+table.g td{padding:10px 6px;border-bottom:1px solid var(--line)}
+.en table.g th{padding:10px 10px 10px 6px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-inline-end:8px;vertical-align:-1px;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.sw.bar{width:36px;height:11px;border-radius:6px;vertical-align:1px}
+details.more summary{cursor:pointer;color:var(--brass-l);font-size:17px;list-style:none;margin-top:4px}
+details.more summary::-webkit-details-marker{display:none}
+details.more p{color:var(--dim);font-size:18px;margin:4px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a href="/"><img src="/icons/icon-192.png" alt="شعار الزيج: هلال ذهبي على شكل بوصلة، في قلبه نجمة ثمانية، وإبرته الحمراء تشير إلى القبلة. — The Al-Zij logo: a golden crescent shaped as a compass, an eight-pointed star at its heart, and a red needle pointing to the Qibla."></a>
+  <div class="name">الزيج</div>
+  <div class="sub">مواقيت الصلاة والأذان والقبلة والتقويم الهجري — مجاني</div>
+  <nav><a href="/">افتح الزيج</a><a href="/about/">عن الزيج</a><a href="/guide/" aria-current="page">دليل الساعة</a><a href="/mawaqit/">مواقيت المدن</a><a href="/privacy/">الخصوصية</a><a href="/support/">الدعم الفني</a><a href="#en">English</a></nav>
+</header>
+
+<h1>دليل الساعة</h1>
+<p class="note">ماذا يعني كل شيء تراه في ساعة الزيج، من وسطها إلى خارجها.</p>
+<table class="g"><tr><th><i class="sw" style="background:#f5e6b4"></i>العقارب</th><td>الساعات والدقائق، والخيط الذهبي الرفيع للثواني.</td></tr><tr><th><i class="sw" style="background:#c9a764"></i>الحلقة</th><td>الاثنتا عشرة ساعة القادمة، تبدأ من عقرب الساعات وتنتهي عنده. والخط الذهبي مكان بدايتها.</td></tr><tr><th><i class="sw bar" style="background:linear-gradient(90deg,#f1dc9e,#2f3b78,#5a6cc4)"></i>لون الحلقة</th><td>ذهبي للنهار، وكحلي لليل، وأزرق مضيء في الثلث الأخير.</td></tr><tr><th><i class="sw" style="background:#fbf4e2"></i>الصلوات</th><td>علامة على حافة الحلقة عند وقت كل صلاة، ومعها اسمها ووقتها. ولا يظهر إلا ما في الساعات القادمة.</td></tr><tr><th><i class="sw" style="background:#e6c287"></i>الصلاة المضيئة</th><td>بالذهبي، وهي نفس صلاة البطاقة، وتبقى مضيئة حتى ربع ساعة بعد الإقامة.</td></tr><tr><th><i class="sw" style="background:#f7d978"></i>الشمس</th><td>خارج الحلقة على خط عقرب الساعات، من الشروق إلى المغرب.</td></tr><tr><th><i class="sw" style="background:#202a5c"></i>الليل</th><td>منتصف الليل يظهر من المغرب، والثلث الأخير من منتصف الليل.<details class="more"><summary>اعرف أكثر ▾</summary><p>الليل من المغرب إلى الفجر. منتصفه آخر الوقت المختار للعشاء، وثلثه الأخير وقت القيام والدعاء. ولأن الليل يطول ويقصر، فمنتصفه ليس الساعة 12. وهو القول الذي اختاره ابن عثيمين وأفتت به اللجنة الدائمة.</p></details></td></tr><tr><th><i class="sw" style="background:#c9a35d"></i>الجمعة</th><td>تُكتب «الجمعة» مكان «الظهر».</td></tr></table>
+
+<section class="en" id="en" lang="en">
+<h1>Clock guide</h1>
+<p class="note">What everything on the Al-Zij clock means, from its middle outward.</p>
+<table class="g"><tr><th><i class="sw" style="background:#f5e6b4"></i>Hands</th><td>Hours and minutes; the thin gold line is the seconds.</td></tr><tr><th><i class="sw" style="background:#c9a764"></i>The ring</th><td>The coming 12 hours, starting and ending at the hour hand; the gold line marks where they begin.</td></tr><tr><th><i class="sw bar" style="background:linear-gradient(90deg,#f1dc9e,#2f3b78,#5a6cc4)"></i>Ring colour</th><td>Gold for day, navy for night, lit blue in the last third.</td></tr><tr><th><i class="sw" style="background:#fbf4e2"></i>The prayers</th><td>A mark on the ring’s edge at each prayer’s time, with its name and time; only what lies in the coming hours.</td></tr><tr><th><i class="sw" style="background:#e6c287"></i>The lit prayer</th><td>In gold — the same prayer as the card — lit until a quarter of an hour after the iqamah.</td></tr><tr><th><i class="sw" style="background:#f7d978"></i>The Sun</th><td>Outside the ring on the hour hand’s line, from sunrise to Maghrib.</td></tr><tr><th><i class="sw" style="background:#202a5c"></i>The night</th><td>Midnight shows from Maghrib, the last third from midnight.<details class="more"><summary>Learn more ▾</summary><p>The night runs from Maghrib to Fajr. Its middle is the end of the preferred time for Isha, and its last third is the time for night prayer and supplication. As the night lengthens and shortens, its middle is not 12 o’clock. This is the view chosen by Ibn Uthaymeen and the Permanent Committee.</p></details></td></tr><tr><th><i class="sw" style="background:#c9a35d"></i>Friday</th><td>“Jumu’ah” is written instead of Dhuhr.</td></tr></table>
+</section>
+
+<footer>الزيج — Al-Zij · مجاني · <a href="https://alzijapp.com">alzijapp.com</a></footer>
+</div>
+</body>
+</html>
