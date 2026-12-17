@@ -177,6 +177,28 @@
     /* one rule for the big digits: Arabic-Indic digits sit a little tighter so «١٠:٠٠» reads as one number */
     'html:not([data-lang=en]) body.zv-k #zToday .tm{letter-spacing:-1px}'
   ].join('\n');
+  /* 17 Dec 2026 — «الأصل» with the one clock of every layout (Hassan: «نفذ ننتهي منه»): the day, the Hijri and the
+     Gregorian dates on the right, the Moon's shape on the left; the time 76px with the period word in front of it and the
+     seconds 29px; the countdown card and the Friday box stay; the two quick buttons leave this page only (the calendar
+     lives in «الصلاة», the Moon in «السماء»). Scoped to «الأصل» alone (body.zv-orig without a home design). */
+  css.textContent += [
+    'body.zv-orig:not(.zhd) #hClock,body.zv-orig:not(.zhd) nav.glance{display:none!important}',
+    'body.zv-orig:not(.zhd) #hDate>*:not(#oTop){display:none!important}',
+    '#oTop,#oBig{display:none}',
+    'body.zv-orig:not(.zhd) #oTop{display:flex;align-items:center;justify-content:space-between;gap:12px;direction:rtl;margin:2px 16px 0}',
+    '#oTop .r{flex:1;text-align:right;font-family:Amiri,serif;line-height:1.3}',
+    '#oTop .wd{font-size:29px;font-weight:700;color:#f1dc9e}',
+    '#oTop .hj,#oTop .gr{font-size:18px;color:#d8ccaa}',
+    '#oTop .hj{cursor:pointer;text-decoration:underline dotted rgba(201,163,93,.6);text-underline-offset:4px}',
+    '#oMn{flex:none;width:96px;text-align:center;font-family:Amiri,serif;font-size:16px;color:#e6dcbd;line-height:1.25;cursor:pointer}',
+    '#oMn img,#oMn svg{width:58px;height:58px;display:block;margin:0 auto 2px;border-radius:50%}',
+    '#oMn .pp,#oMn .ev{display:none}',   // the shape and its name only — the rest lives in «السماء»
+    'body.zv-orig:not(.zhd) #oBig{display:flex;justify-content:center;align-items:baseline;gap:10px;direction:ltr;line-height:1;margin:6px 0 8px}',
+    '#oBig .pd{font-family:Amiri,serif;font-size:29px;color:#f5e6b4}',
+    '#oBig .tm{font-family:"EB Garamond",serif;font-size:76px;font-weight:700;color:#fbf4e2}',
+    '#oBig .sc{font-family:"EB Garamond",serif;font-size:29px;color:#d8ccaa;margin-left:4px}',
+    'body.zv-orig:not(.zhd) #zDial>svg{transform-origin:50% 0;transition:transform .2s}'
+  ].join('');
   document.head.appendChild(css);
 
   function L(a) { return a; }
@@ -292,9 +314,57 @@
     var hs = h ? w(h, 'ساعة', 'ساعتين', 'ساعات') : '', ms = m ? w(m, 'دقيقة', 'دقيقتين', 'دقائق') : '';
     return hs && ms ? hs + ' و' + ms : hs || ms;
   }
+  function origEls() {
+    var hd = document.getElementById('hDate'), hero = document.getElementById('hHero');
+    if (hd && !document.getElementById('oTop')) {
+      var top = document.createElement('div'); top.id = 'oTop';   // translated like the page (the Moon's name)
+      top.innerHTML = '<div class="r"><div class="wd" id="oWd"></div><div class="hj" id="oHj" role="button" tabindex="0"></div><div class="gr" id="oGr"></div></div><div id="oMn" role="button" tabindex="0"></div>';
+      hd.appendChild(top);
+      top.querySelector('#oHj').addEventListener('click', function () { var h = document.getElementById('hHijri'); if (h) h.click(); });   // the month's meaning, as before
+      top.querySelector('#oMn').addEventListener('click', function () { var x = document.querySelector('[data-go="sky"]'); if (x) x.click(); });
+    }
+    if (hero && !document.getElementById('oBig')) {
+      var big = document.createElement('div'); big.id = 'oBig'; big.setAttribute('data-notr', '');
+      big.innerHTML = '<span class="pd" id="oPd"></span><span><span class="tm" id="oTm"></span><span class="sc" id="oSc"></span></span>';
+      hero.parentNode.insertBefore(big, hero);
+    }
+  }
+  var oScale = 1;
+  // Friday only (Hassan: «يوم الجمعة فقط صمم الكود والقياس كامل… لتظهر كاملًا»): the Friday box takes room, so the dial is
+  // made just small enough that the prayers' row ends above the tab bar; every other day the dial stays at its full size
+  function origFit() {
+    var dial = document.querySelector('#zDial>svg'), row = document.getElementById('hRow'), note = document.getElementById('hNote');
+    var tab = document.querySelector('.htab [data-go="clock"]'); var bar = tab && tab.closest('nav,div');
+    if (!dial || !row || !bar) return;
+    var friday = !!(note && !note.hidden && note.offsetParent && /الكهف|Kahf/.test(note.textContent || ''));
+    var want = 1;
+    if (friday) {
+      dial.style.transform = ''; dial.style.marginBottom = '';
+      var h = dial.getBoundingClientRect().height, over = row.getBoundingClientRect().bottom + 6 - bar.getBoundingClientRect().top;
+      if (over > 0 && h > 0) want = Math.max(0.8, Math.floor((1 - over / h) * 100) / 100);
+    }
+    if (want !== oScale || friday) { oScale = want;
+      dial.style.transform = want < 1 ? 'scale(' + want + ')' : '';
+      dial.style.marginBottom = want < 1 ? (-(1 - want) * dial.getBoundingClientRect().height / want) + 'px' : ''; }
+  }
+  function origTick() {
+    origEls();
+    var $ = function (i) { return document.getElementById(i); }, EN = window.ZIJ_LANG === 'en';
+    var wd = $('hWd'), hj = $('hHijri'), gr = $('hGreg');
+    setTxt('oWd', wd ? String(wd.textContent || '').replace(/^\s*(اليومَ|اليوم|Today)\s*/,'').trim() : '');
+    setTxt('oHj', hj ? hj.textContent : ''); setTxt('oGr', gr ? gr.textContent : '');
+    var d = new Date(), h = d.getHours();
+    setTxt('oTm', dgt(h % 12 || 12) + ':' + dgt(String(d.getMinutes()).padStart(2, '0')));
+    setTxt('oSc', ':' + dgt(String(d.getSeconds()).padStart(2, '0')));
+    setTxt('oPd', period());
+    try { if ($('oMn') && typeof Ephemeris !== 'undefined' && Ephemeris.moonPhase) { var ph = Ephemeris.moonPhase(d), f = ph.illum != null ? ph.illum : 0.5; if (f > 1) f = f / 100;
+        var mh = moonHtml(ph, f); if (mh !== null) $('oMn').innerHTML = mh; } } catch (e) {}
+    if (d.getSeconds() % 5 === 0 || oScale === 1) origFit();
+  }
   function tick() {
     var v = get();
     if (v === 'h' && !document.body.classList.contains('simple-view') && !document.fullscreenElement) document.body.classList.add('simple-view');   // «ساعة ٢٤» is a simple clock too
+    if (v === 'orig' && !document.body.classList.contains('zhd')) { origTick(); return; }
     if (v !== 'a' && v !== 'b' && v !== 'c' && !KV(v)) return;
     var $ = function (i) { return document.getElementById(i); };
     // 22 Nov (beta2 on the phone showed the grand Zij): this screen is built around the simple clock — always
@@ -378,7 +448,8 @@
     V.forEach(function (x) { document.body.classList.remove('zv-' + x); });
     document.body.classList.remove('zv-clock', 'zk-night');
     if (v === 'l') document.body.classList.add('zv-k');
-    if (v !== 'orig') document.body.classList.add('zv-' + v);
+    document.body.classList.add('zv-' + v);   // «الأصل» too (17 Dec): its own clock block is scoped to body.zv-orig
+    if (v !== 'orig') { var dl = document.querySelector('#zDial>svg'); if (dl) { dl.style.transform = ''; dl.style.marginBottom = ''; } oScale = 1; }
     try { document.body.dataset.kc = localStorage.getItem('zijKComp') || 'C'; } catch (e) {}   // the composition being tried (design branch only)
     var bar = document.getElementById('zVarBar');
     if (bar) bar.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); });
