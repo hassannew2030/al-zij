@@ -4394,7 +4394,7 @@ class ClockRenderer {
     const remH = Math.floor(remainMin/60), remM = Math.floor(remainMin%60);
     set('dataPrayerCountdown', '⏳ المتبقي على '+prayerNames[nextId]+': '+(remH>0? remH+' س ':'')+remM+' د');
     // ===== بطاقة النظرة الأولى — نفس القيم بالظبط بس معروضة مختصرة ومرتبة =====
-    const glanceH12 = now.getHours()%12 || 12, glanceAmpm = now.getHours() < 12 ? 'صباحًا' : 'مساءً';
+    const glanceH12 = now.getHours()%12 || 12, glanceAmpm = (window.zijPeriod && zijPeriod()) || (now.getHours() < 12 ? 'صباحًا' : 'مساءً');   // 17 Dec: the same period word as the home screen (Isha → Fajr «ليلًا»)
     set('glanceTime', glanceAmpm+' '+AstroMath.pad(glanceH12)+':'+AstroMath.pad(now.getMinutes())+':'+AstroMath.pad(now.getSeconds()));
     // الترتيب: اسم اليوم بارز، وتحته الهجري والميلادي مع بعض بخط أصغر
     const gregShort = now.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});

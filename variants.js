@@ -228,6 +228,7 @@
     if (now < M[0]) return 'ليلًا'; if (now < M[1]) return 'فجرًا'; if (now < M[2]) return 'صباحًا'; if (now < M[3]) return 'ظهرًا';
     if (now < M[4]) return 'عصرًا'; if (now < M[5]) return 'مساءً'; return 'ليلًا';
   }
+  window.zijPeriod = period;   // 17 Dec 2026: one rule for the period word on every screen («وحّدها على كل الشاشات»)
   function build() {
     if (document.getElementById('zToday')) return;
     var t = document.createElement('section'); t.id = 'zToday'; t.innerHTML = '<div class="c"><div class="l"><div class="wd" id="zWd">—</div><div class="wp" id="zWp"></div><div class="tr"><span class="tw"><span class="tm" id="zTm">—</span><span class="sc" id="zSc"></span><span class="ap" id="zAp"></span></span><span class="pd" id="zPd"></span></div><div class="dt"><div id="zHj">—</div><div id="zGr">—</div><div class="hj2" id="zHj2"><span id="zHjA"></span><span id="zHjB"></span></div><div class="gr2" id="zGr2"><span id="zGrA"></span><span id="zGrB"></span></div></div><div class="rm" id="zRm"></div></div><div class="mn" id="zMn"></div></div>';
