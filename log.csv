@@ -28,3 +28,4 @@ utc,verdict,alzijapp_minus_true_lo_s,alzijapp_minus_true_hi_s,reference,rtt_min_
 2026-12-17 02:33:09,ok,-0.123,0.026,NTP (time.apple.com; time.google.com),0.009,12
 2026-12-17 10:05:27,ok,-0.017,0.111,NTP (time.apple.com; time.google.com),0.018,12
 2026-12-17 16:42:04,ok,-0.061,0.075,NTP (time.apple.com; time.google.com),0.006,12
+2026-12-17 21:20:24,ok,-0.017,0.024,NTP (time.apple.com; time.google.com),0.006,12
