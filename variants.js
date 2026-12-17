@@ -194,9 +194,9 @@
     '#oMn img,#oMn svg{width:58px;height:58px;display:block;margin:0 auto 2px;border-radius:50%}',
     '#oMn .pp,#oMn .ev{display:none}',   // the shape and its name only — the rest lives in «السماء»
     'body.zv-orig:not(.zhd) #oBig{display:flex;justify-content:center;align-items:baseline;gap:10px;direction:ltr;line-height:1;margin:6px 0 8px}',
-    '#oBig .pd{font-family:Amiri,serif;font-size:29px;color:#f5e6b4}',
-    '#oBig .tm{font-family:"EB Garamond",serif;font-size:76px;font-weight:700;color:#fbf4e2}',
-    '#oBig .sc{font-family:"EB Garamond",serif;font-size:29px;color:#d8ccaa;margin-left:4px}',
+    '#oBig .pd{font-family:Amiri,serif;font-size:calc(29px*var(--oz,1));color:#f5e6b4}',
+    '#oBig .tm{font-family:"EB Garamond",serif;font-size:calc(76px*var(--oz,1));font-weight:700;color:#fbf4e2}',
+    '#oBig .sc{font-family:"EB Garamond",serif;font-size:calc(29px*var(--oz,1));color:#d8ccaa;margin-left:4px}',
     'body.zv-orig:not(.zhd) #zDial>svg{transform-origin:50% 0;transition:transform .2s}'
   ].join('');
   document.head.appendChild(css);
@@ -329,23 +329,32 @@
       hero.parentNode.insertBefore(big, hero);
     }
   }
-  var oScale = 1;
-  // Friday only (Hassan: «يوم الجمعة فقط صمم الكود والقياس كامل… لتظهر كاملًا»): the Friday box takes room, so the dial is
-  // made just small enough that the prayers' row ends above the tab bar; every other day the dial stays at its full size
+  var oScale = 1, oZ = 1, oFitWired = false;
+  // Fitted to each user's own phone (Hassan 17 Dec: «الكود يتغير… على حسب مقاس شاشة جوال المستخدم», option ٢): on every day,
+  // the room left between the content above and the tab bar decides the dial's size — never larger than full size; only when
+  // the dial would go under 80% (small phones) does the time take part of the cut, down to 79% (76px → 60px)
   function origFit() {
-    var dial = document.querySelector('#zDial>svg'), row = document.getElementById('hRow'), note = document.getElementById('hNote');
+    var dial = document.querySelector('#zDial>svg'), row = document.getElementById('hRow'), big = document.getElementById('oBig');
     var tab = document.querySelector('.htab [data-go="clock"]'); var bar = tab && tab.closest('nav,div');
-    if (!dial || !row || !bar) return;
-    var friday = !!(note && !note.hidden && note.offsetParent && /الكهف|Kahf/.test(note.textContent || ''));
-    var want = 1;
-    if (friday) {
-      dial.style.transform = ''; dial.style.marginBottom = '';
-      var h = dial.getBoundingClientRect().height, over = row.getBoundingClientRect().bottom + 6 - bar.getBoundingClientRect().top;
-      if (over > 0 && h > 0) want = Math.max(0.8, Math.floor((1 - over / h) * 100) / 100);
+    if (!dial || !row || !bar || !big) return;
+    var over = function () { return row.getBoundingClientRect().bottom + 6 - bar.getBoundingClientRect().top; };
+    dial.style.transform = ''; dial.style.marginBottom = ''; big.style.removeProperty('--oz');
+    var h = dial.getBoundingClientRect().height, o = over(), want = 1, z = 1;
+    if (o > 0 && h > 0) {
+      want = 1 - o / h;
+      if (want < 0.8) { z = 0.79; big.style.setProperty('--oz', z); want = 1 - over() / h; }
+      want = Math.min(1, Math.max(0.4, Math.floor(want * 100) / 100));
     }
-    if (want !== oScale || friday) { oScale = want;
-      dial.style.transform = want < 1 ? 'scale(' + want + ')' : '';
-      dial.style.marginBottom = want < 1 ? (-(1 - want) * dial.getBoundingClientRect().height / want) + 'px' : ''; }
+    oScale = want; oZ = z;
+    dial.style.transform = want < 1 ? 'scale(' + want + ')' : '';
+    dial.style.marginBottom = want < 1 ? (-(1 - want) * h) + 'px' : '';
+    if (z === 1) big.style.removeProperty('--oz');
+  }
+  function origFitWire() {
+    if (oFitWired) return; oFitWired = true;
+    var later = function () { setTimeout(function () { if (document.body.classList.contains('zv-orig') && !document.body.classList.contains('zhd')) origFit(); }, 120); };
+    window.addEventListener('resize', later); window.addEventListener('orientationchange', later);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
   }
   function origTick() {
     origEls();
@@ -359,7 +368,7 @@
     setTxt('oPd', period());
     try { if ($('oMn') && typeof Ephemeris !== 'undefined' && Ephemeris.moonPhase) { var ph = Ephemeris.moonPhase(d), f = ph.illum != null ? ph.illum : 0.5; if (f > 1) f = f / 100;
         var mh = moonHtml(ph, f); if (mh !== null) $('oMn').innerHTML = mh; } } catch (e) {}
-    if (d.getSeconds() % 5 === 0 || oScale === 1) origFit();
+    origFitWire(); if (d.getSeconds() % 5 === 0 || !origTick.done) { origTick.done = true; origFit(); }
   }
   function tick() {
     var v = get();
