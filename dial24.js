@@ -5,7 +5,7 @@
 /* #53 — الساعة الجديدة في الرئيسية. القانون: كل حلقة = فَلَك له بداية ونهاية، والكتابة داخل الحلقة.
    من الداخل للخارج: ① فلك أرقام الساعة ② فلك الليل والنهار والشمس تسير عليه بحسابها ③ فلك القمر: ليالي الشهر والقمر بطوره على ليلته
    ④ فلك الصلاة: الصلوات قطع بطول وقتها. وفي الوسط العقارب الثلاثة فقط. ثابتة بلا زوم.
-   ملاحظة: الكتابة العربية لا تُكتب على مسار (textPath) لأن سفاري يفكّك الحروف — كل كلمة نص عادي مُدار. الساعة القديمة كلها في «الزيج الكبرى». */
+   ملاحظة: الكتابة العربية لا تُكتب على مسار (textPath) لأن سفاري يفكّك الحروف — كل كلمة نص عادي مُدار. الساعة القديمة كلها في «الزيج الأكبر». */
 (function(){
   const EN=()=>window.ZIJ_LANG==='en';
   const AR='٠١٢٣٤٥٦٧٨٩';
@@ -114,7 +114,7 @@ ${clipDefs}<clipPath id="zqMoonClip"><circle r="13"/></clipPath></defs><g id="zq
     {const zl=box.querySelector('#zqLen');if(zl){const hm=v=>{v=Math.max(0,Math.round(v));const h=Math.floor(v/60),m=v%60;
         return en?`${h} h ${m} min`:`${dg(h)} س ${dg(m)} د`;};
       const dayL=p.maghrib-p.fajr,nightL=fN-mN;   // 13 Nov: the shar'i day, Fajr → Maghrib, so day + night = 24 h
-      zl.innerHTML=en?`Day <b>${hm(dayL)}</b> · Night <b>${hm(nightL)}</b>`:`النهار <b>${hm(dayL)}</b> · الليل <b>${hm(nightL)}</b>`;
+      zl.innerHTML=en?`Fajr to Maghrib <b>${hm(dayL)}</b> · Night <b>${hm(nightL)}</b>`:`من الفجر إلى المغرب <b>${hm(dayL)}</b> · الليل <b>${hm(nightL)}</b>`;
       zl.setAttribute('aria-label',zl.textContent);}}
     // the band: outer gold rim, then the coloured periods
     s+=`<circle cx="${C}" cy="${C}" r="${RB[1]+5}" fill="url(#zqGold)"/><circle cx="${C}" cy="${C}" r="${RB[1]+1.5}" fill="#080b13"/>`;
