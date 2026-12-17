@@ -223,8 +223,9 @@
     if (window.ZIJ_LANG === 'en') return new Date().getHours() < 12 ? 'AM' : 'PM';   // the Arabic period words have no English twin
     var d = new Date(), now = d.getHours() * 60 + d.getMinutes(), M = sixMin();
     if (!M) return '';
-    // 23 Nov: from 12:00:01 it is «صباحًا», not «ليلًا»
-    if (now < M[0]) return 'صباحًا'; if (now < M[1]) return 'فجرًا'; if (now < M[2]) return 'صباحًا'; if (now < M[3]) return 'ظهرًا';
+    // 17 Dec 2026 (Hassan, «مية في المية»): Isha → Fajr is «ليلًا» — every Arabic source (Lisan, al-Mughrib, al-Tha'alibi, CLDR ar)
+    // starts the morning at Fajr; «صباحًا» after midnight was the English AM (the 23 Nov rule is withdrawn)
+    if (now < M[0]) return 'ليلًا'; if (now < M[1]) return 'فجرًا'; if (now < M[2]) return 'صباحًا'; if (now < M[3]) return 'ظهرًا';
     if (now < M[4]) return 'عصرًا'; if (now < M[5]) return 'مساءً'; return 'ليلًا';
   }
   function build() {
