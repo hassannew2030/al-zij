@@ -8206,7 +8206,7 @@ body:not(.zhd) #zhdBar{top:calc(10px + env(safe-area-inset-top,0px))!important;g
 body:not(.zhd) #zhdBar:not(.open) button{padding:3px;min-width:0;font-size:14px}
 #zDial svg{display:block;width:100%;height:auto}
 /* item 4 (12 Nov, the lesson of Al-Harameen's «يومك» dial): the length of the day and of the night, one quiet line under the dial */
-#zdLen{margin:-2px 0 2px;text-align:center;font:400 15px/1.35 Amiri,'EB Garamond',serif;color:#d8ccaa;letter-spacing:.2px}
+#zdLen{margin:-2px 0 2px;text-align:center;font:400 15px/1.35 Amiri,'EB Garamond',serif;color:#d8ccaa;letter-spacing:.2px;white-space:nowrap}
 #zdLen b{font-weight:700;color:#f5e6b4}
 body:not(.simple-view) #zDial{display:none!important}
 body.simple-view .wrap{display:none!important}`;
@@ -8265,7 +8265,7 @@ ${clipDefs}<clipPath id="zdMoonClip"><circle r="13"/></clipPath></defs><g id="zd
         return en?`${h} h ${m} min`:`${dg(h)} س ${dg(m)} د`;};
       const dayL=p.maghrib-p.fajr,nightL=fN-mN;   // 13 Nov: the shar'i day, Fajr → Maghrib, so day + night = 24 h
       zl.innerHTML=en?`Fajr to Maghrib <b>${hm(dayL)}</b> · Night <b>${hm(nightL)}</b>`:`من الفجر إلى المغرب <b>${hm(dayL)}</b> · الليل <b>${hm(nightL)}</b>`;
-      zl.setAttribute('aria-label',zl.textContent);}}
+      zl.setAttribute('aria-label',zl.textContent);if(!window.zijFitLen){window.zijFitLen=function(){document.querySelectorAll('#zdLen,#zqLen').forEach(function(z){z.style.fontSize='';var w=z.clientWidth,sw=z.scrollWidth;if(w>0&&sw>w)z.style.fontSize=(parseFloat(getComputedStyle(z).fontSize)*w/sw*0.97).toFixed(2)+'px';});};var zfl=function(){setTimeout(window.zijFitLen,150);};window.addEventListener('resize',zfl);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(zfl);document.addEventListener('visibilitychange',zfl);}window.zijFitLen();   /* 18 Dec (Hassan's phone, Friday): always one line — the type shrinks only as much as this phone needs, measured again when the fonts arrive, on resize and on return */}}
     // the band: outer gold rim, then the coloured periods
     s+=`<circle cx="${C}" cy="${C}" r="${RB[1]+5}" fill="url(#zdGold)"/><circle cx="${C}" cy="${C}" r="${RB[1]+1.5}" fill="#080b13"/>`;
     const COL=['#5d4f9a','#e9dcae','#d9b45e','#d98a4c','#a9566a','#1f2a55'];   // from each prayer to the next: dawn violet · morning cream · noon gold · Asr amber · Maghrib rose · night navy
