@@ -185,7 +185,7 @@ window.zijPrIcon=function(k){
 .pc.cur .pri,.pl li.cur .pri{color:var(--h-brass-l)}
 </style>
 </head>
-<body>
+<body class="simple-view">   <!-- 18 Dec: the simple clock from the first paint — «الزيج الأكبر» no longer flashes for a split second while the page loads (it opens only from المزيد) -->
 <noscript><div style="padding:24px;font:18px/1.8 serif;color:#e8e0c8;background:#0a0c12"><div dir="rtl" lang="ar"><h1>الزيج — مواقيت الصلاة والأذان والقبلة والتقويم الهجري</h1><p>الزيج تطبيق وموقع (alzijapp.com) لمواقيت الصلاة: مواقيت مطابقة لتقويم أم القرى الرسمي في السعودية، ومحسوبة بطريقة كل بلد الرسمية خارجها · تنبيه قبل الأذان والأذان والإقامة · تحديد اتجاه القبلة بالبوصلة · التقويم الهجري والميلادي مع محوّل التاريخ ومواقيت الشهر كاملًا · القمر والشمس.</p><p>كل ذلك بحساب فلكي دقيق على جوالك، ويعمل مع الإنترنت ودونه. بالعربية والإنجليزية، على الآيفون والأندرويد والكمبيوتر.</p><p>خصوصيتك كاملة: لا حساب ولا تسجيل، ولا تتبّع ولا إعلانات، ولا نسألك عن اسمك أو عمرك. كل الحساب يتم على جوالك، وموقعك لا يُرسَل إلينا، ولا نجمع أي بيانات ولا نبيعها.</p><p>للتواصل: alzijapp@gmail.com — مجاني بالكامل.</p></div><div dir="ltr" lang="en"><h2>Al-Zij — Prayer times, adhan, Qibla and Hijri calendar</h2><p>Al-Zij is a prayer-times app and website (alzijapp.com): prayer times matching the official Umm al-Qura calendar in Saudi Arabia, and calculated with each country&#x27;s official method elsewhere · alerts before the adhan, at the adhan and for the iqamah · Qibla direction by compass · Hijri and Gregorian calendars with a date converter and full monthly timetables · the Moon and the Sun.</p><p>All computed with precise astronomy on your phone, working online and offline. In Arabic and English, on iPhone, Android and computer.</p><p>Your privacy is complete: no account, no sign-up, no tracking, no ads, and we never ask your name or age. Every calculation happens on your phone, your location is never sent to us, and we collect and sell no data.</p><p>Contact: alzijapp@gmail.com — completely free.</p></div><p><a href="/about/">عن الزيج — About</a> · <a href="/mawaqit/">مواقيت المدن — City prayer times</a> · <a href="/support/">الدعم الفني — Support</a> · <a href="/privacy/">الخصوصية — Privacy</a></p></div></noscript>
 <script id="countJs">/* Arabic counting (العدد والمعدود), one helper for every counted noun on screen. The last two digits decide:
    1 → f[0] (e.g. «يوم واحد») · 2 → dual, f[1] nominative / f[2] accusative-genitive · 3–10 → f[3] plural · 11–99 → f[4] singular
@@ -2404,6 +2404,7 @@ section.philosophy p{font-size:17px;line-height:1.85;color:var(--ink);margin:0 0
 
 /* earth-spin now driven by real time in JS */
 .simple-view .detail-only{display:none;}
+body.simple-view .wrap{display:none!important}   /* 18 Dec: hidden from the first paint, not only once the clock script runs — the grand dial no longer flashes while the page loads */
 @keyframes prayerFlash{0%,100%{background:linear-gradient(90deg,#c0453a,#e8574a);}50%{background:#ffffff;}}
 .prayer-flash{animation:prayerFlash 0.5s ease-in-out 20;}
 /* 25 Nov 20:27: not in the iPhone app; the website keeps both */
@@ -9426,7 +9427,7 @@ ${openCell?'<div id="zAlSheetBg"></div>':''}${rowsK.map(k=>KS.map(kind=>sheet(k,
   try{const L=localStorage,hd=L.getItem('zijHomeDesign'),bv=L.getItem('zijBetaVariant');
     /* 23 Nov 01:23: the entry screen is «الساعة والقمر» (k) — for a first visit, and
        once for everyone already here; after that a pick in المزيد is kept («القائمة» and the others stay in the list) */
-    const toToday=()=>{L.setItem('zijHomeDesign','off');L.setItem('zijBetaVariant','k');};   // before the layout scripts start
+    const toToday=()=>{L.setItem('zijHomeDesign','off');L.setItem('zijBetaVariant','orig');};   // before the layout scripts start — 18 Dec (approved): a first visit lands on «الأصل», no longer «الساعة والقمر»; an existing pick is kept
     if(!L.getItem('zijEntryK')){L.setItem('zijEntryK','1');toToday();}           // first visit, or the first open after 23 Nov
     else if(/^[dh]$/.test(hd||''))toToday();                                     // a removed layout → the entry screen
     else if(bv==='l')toToday();   // 25 Nov: «الساعة والقمر فقط» removed (a duplicate) → «الساعة والقمر»
