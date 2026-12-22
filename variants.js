@@ -368,7 +368,7 @@
     setTxt('oPd', period());
     try { if ($('oMn') && typeof Ephemeris !== 'undefined' && Ephemeris.moonPhase) { var ph = Ephemeris.moonPhase(d), f = ph.illum != null ? ph.illum : 0.5; if (f > 1) f = f / 100;
         var mh = moonHtml(ph, f); if (mh !== null) $('oMn').innerHTML = mh; } } catch (e) {}
-    origFitWire(); if (d.getSeconds() % 5 === 0 || !origTick.done) { origTick.done = true; origFit(); }
+    origFitWire(); if (d.getSeconds() % 5 === 0 || !origTick.done) { origTick.done = true; origFit(); if (window.zijFitLen) window.zijFitLen(); }
   }
   function tick() {
     var v = get();
