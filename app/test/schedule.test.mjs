@@ -93,6 +93,20 @@ test('never more than 64 pending: 63 alerts + 1 reminder, sorted, unique ids', (
 });
 
 /* ---- the adhan first (table #71, the owner's design of 31 Oct) ---- */
+test('all three alerts on, opened just after an adhan: still 40 adhans — eight whole days of every prayer (22 Dec 2026)', () => {
+  // December: every prayer comes a little later each day, so the same prayer eight days on falls just past «now + 8 × 24 h»
+  const days = uqDays(74, 2026, 12, 22, 16);
+  const d0 = days[0], dh = Z.localToEpoch(d0.y, d0.m, d0.d, Math.round(d0.times.dhuhr), d0.off);
+  for (const after of [20e3, 60e3, 5 * 60e3]) {                      // 20 s, 1 min, 5 min after today's Dhuhr
+    const r = Z.plan({ days, settings: settings(allOn), now: dh + after, lang: 'ar' });
+    const adhan = r.notifications.filter(n => n.kind === 'adhan');
+    assert.ok(adhan.length >= 40 && adhan.length <= 41, after + ' ms after Dhuhr: ' + adhan.length + ' adhans');
+    const dh8 = adhan.filter(n => n.prayer === 'dhuhr');
+    assert.ok(dh8.length >= 8, 'Dhuhr kept on ' + dh8.length + ' days');
+    assert.equal(r.notifications.length, 64);
+  }
+});
+
 test('all three alerts on: every adhan of the next 8 days is kept, the other slots go to the nearest before/iqamah alerts', () => {
   const days = uqDays(74, 2026, 10, 25, 16);
   const now = Date.UTC(2026, 9, 24, 21, 0);             // 25 Oct 00:00 Jeddah

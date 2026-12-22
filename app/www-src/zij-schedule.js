@@ -106,7 +106,10 @@
     var wantReminder = o.reminder !== false && all.length > 0;
     var room = wantReminder && limit > 1 ? limit - 1 : limit;
     // 1 · the adhan first: every main alert of the next gDays days (at most 5 a day × 8 = 40, always fits in 63)
-    var horizon = now + gDays * DAY, taken = [];
+    // + 2 h (22 Dec 2026): prayers move a little later each day, so «exactly 8 × 24 h» could stop one minute short of the
+    // same prayer eight days on and keep 39 adhans instead of 40 (found by the e2e check right after Dhuhr) — the margin
+    // keeps eight whole days of every prayer, and never more than one extra adhan
+    var horizon = now + gDays * DAY + 2 * HOUR, taken = [];
     all.forEach(function (a, i) { if (a.main && a.at <= horizon && taken.length < room) { a.keep = true; taken.push(i); } });
     // 2 · the remaining slots: the nearest of everything else — the other alerts of the coming days, then later adhans
     for (var i = 0; i < all.length && taken.length < room; i++) if (!all[i].keep) { all[i].keep = true; taken.push(i); }
