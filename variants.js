@@ -335,11 +335,13 @@
   // the dial would go under 80% (small phones) does the time take part of the cut, down to 79% (76px → 60px)
   function origFit() {
     var dial = document.querySelector('#zDial>svg'), row = document.getElementById('hRow'), big = document.getElementById('oBig');
-    var tab = document.querySelector('.htab [data-go="clock"]'); var bar = tab && tab.closest('nav,div');
+    var tab = document.querySelector('.htab [data-go="clock"]'); var bar = tab && (tab.closest('nav') || tab.closest('div'));   // the tab bar itself (its inner row starts lower)
     if (!dial || !row || !bar || !big) return;
     var over = function () { return row.getBoundingClientRect().bottom + 6 - bar.getBoundingClientRect().top; };
     dial.style.transform = ''; dial.style.marginBottom = ''; big.style.removeProperty('--oz');
-    var h = dial.getBoundingClientRect().height, o = over(), want = 1, z = 1;
+    // 22 Dec (the SE gap): the dial's own layout height, which a transform never changes — the height on screen could be
+    // an older, smaller size, and then the space under the dial stayed reserved (an empty gap) and the prayer row fell under the tab bar
+    var h = parseFloat(getComputedStyle(dial).height) || dial.getBoundingClientRect().height, o = over(), want = 1, z = 1;
     if (o > 0 && h > 0) {
       want = 1 - o / h;
       if (want < 0.8) { z = 0.79; big.style.setProperty('--oz', z); want = 1 - over() / h; }
@@ -354,6 +356,8 @@
     if (oFitWired) return; oFitWired = true;
     var later = function () { setTimeout(function () { if (document.body.classList.contains('zv-orig') && !document.body.classList.contains('zhd')) origFit(); }, 120); };
     window.addEventListener('resize', later); window.addEventListener('orientationchange', later);
+    // the dial box's size can still change after a fit (fonts, the other fit rules) — fit again when it does
+    try { var lastW = 0; new ResizeObserver(function () { var d = document.querySelector('#zDial>svg'); if (!d) return; var w = Math.round(parseFloat(getComputedStyle(d).width) || 0); if (w && Math.abs(w - lastW) > 1) { lastW = w; later(); } }).observe(document.getElementById('zDial')); } catch (e) {}
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
   }
   function origTick() {
