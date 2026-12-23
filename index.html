@@ -6937,7 +6937,7 @@ zijLocInfo();
     const ok=()=>last.getBoundingClientRect().bottom<=navTop()-6;
     if(ok())return;s.classList.add('fit1');if(ok())return;s.classList.add('fit2');}
   function fitHome(){const d=zq('zDial');if(!d)return;d.style.width='';
-    if(document.body.dataset.scr!=='clock'||!shown(d))return;
+    if(document.body.dataset.scr!=='clock'||!shown(d)||document.body.classList.contains('zv-orig'))return;   // «الأصل» fits its own dial (variants.js origFit) — two rules shrinking the same dial left a gap on small phones (22 Dec)
     for(let i=0;i<3;i++){let bottom=0;[...document.body.children].forEach(e=>{if(shown(e))bottom=Math.max(bottom,e.getBoundingClientRect().bottom);});
       const over=bottom-(navTop()-6);if(over<=0)return;
       const w=d.getBoundingClientRect().width;d.style.width=Math.max(260,Math.floor(w-over*1.05))+'px';}}
@@ -8491,7 +8491,7 @@ ${clipDefs}<clipPath id="zdMoonClip"><circle r="13"/></clipPath></defs><g id="zd
      the dial alone gets smaller — just enough, never below 250 px — so the whole home fits one screen without scrolling.
      Nothing is hidden or moved; on a tall enough screen the size is exactly as before. */
   function fitDial(){
-    try{box.style.width='';if(!document.body.classList.contains('simple-view'))return;
+    try{box.style.width='';if(!document.body.classList.contains('simple-view')||document.body.classList.contains('zv-orig'))return;   // «الأصل»: its own fit (22 Dec)
       const r=box.getBoundingClientRect(),tab=document.querySelector('nav.htab');if(!r.width||!tab)return;
       const tb=tab.getBoundingClientRect();if(!tb.height)return;
       const y=window.scrollY||0;let low=r.bottom+y;
