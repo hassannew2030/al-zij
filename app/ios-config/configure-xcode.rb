@@ -19,7 +19,7 @@ swift.each do |name|
   target.source_build_phase.add_file_reference(ref, true)
 end
 files += swift
-version = ENV['ZIJ_MARKETING_VERSION'] || '1.0.0'
+version = ENV['ZIJ_MARKETING_VERSION'] || '1.1'
 build = ENV['ZIJ_BUILD_NUMBER'] || '1'
 target.build_configurations.each do |c|
   c.build_settings['TARGETED_DEVICE_FAMILY'] = '1'           # iPhone only: no iPad screenshots needed for review
