@@ -2,7 +2,7 @@
 /* ===== The two clocks, drawn from zero =====
    «الساعة البسيطة» — a day dial: the whole day on one ring (noon on top, midnight at the bottom), every prayer a coloured period,
      the Sun riding the ring where it is now, the Moon on tonight's night of the Hijri month, the sky window and three hands.
-   «الزيج الكبرى» — the full astronomical clock: world time in 24 cities, the Hijri and Gregorian years, the zodiac and the 28 lunar
+   «الزيج الأكبر» — the full astronomical clock: world time in 24 cities, the Hijri and Gregorian years, the zodiac and the 28 lunar
      mansions, the day and night with the prayers, the Moon and the five planets at their true places, the stars and the qibla round a
      live Earth, and four complications (equation of time, moonlight, the weekday, a tourbillon).
    All numbers come from the engine (engine.js, beta's code). The drawing is redone once a minute; the hands move every second. */
@@ -255,7 +255,7 @@ const SimpleDial = (()=>{
 })();
 
 /* ====================================================================== */
-/* «الزيج الكبرى» */
+/* «الزيج الأكبر» */
 const WORLD = [['مكة المكرمة','Makkah'],['دبي','Dubai'],['كراتشي','Karachi'],['دكا','Dhaka'],['بانكوك','Bangkok'],['بكين','Beijing'],['طوكيو','Tokyo'],['سيدني','Sydney'],
   ['نوميا','Nouméa'],['أوكلاند','Auckland'],['ميدواي','Midway'],['هاواي','Honolulu'],['أنكوريج','Anchorage'],['لوس أنجلوس','Los Angeles'],['دنفر','Denver'],['المكسيك','Mexico City'],
   ['نيويورك','New York'],['لاباز','La Paz'],['بوينس آيرس','Buenos Aires'],['ج. الجنوبية','S. Georgia'],['آزوريس','Azores'],['لندن','London'],['باريس','Paris'],['القاهرة','Cairo']];
@@ -497,7 +497,7 @@ const GrandZij = (()=>{
         w+=g; }
       s+=lay('corners',w); }
     svg.querySelector('#gzS').innerHTML=`<defs><linearGradient id="gDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset="1" stop-color="#7fb2ff"/></linearGradient></defs>`+s;
-    svg.setAttribute('aria-label',T('الزيج الكبرى — ','The Grand Zij — ')+fmt(nm));
+    svg.setAttribute('aria-label',T('الزيج الأكبر — ','The Grand Zij — ')+fmt(nm));
   }
   function hands(now,smooth){
     if(!svg) return;

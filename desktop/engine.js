@@ -462,6 +462,8 @@ try{ if(localStorage.getItem('zijAutoFix1')!=='1'){ const was=['zijCalcMethod','
   if(was.length) setTimeout(()=>{ try{ window.zijLog&&zijLog('طريقة الحساب','رجعت تلقائية حسب البلد (كانت: '+was.map(x=>x.join('=')).join('، ')+')'); }catch(e){} },0); } }catch(e){}
 function zijHighLatRule(){ try{ const r=localStorage.getItem('zijHighLat'); if (r==='seventh'||r==='middle') return r; }catch(e){} return 'angle'; }
 function zijAutoMethod(){ return ZIJ_COUNTRY_METHOD[zijCountry()] || 'MWL'; }
+// Australia: a city with its own known table gets its own rule (au.js — Australia's file); elsewhere the default stays
+function zijAUMethod(lat, lon){ const a = window.zijAU && zijAU.at(lat, lon); if (!a) return ''; if (!ZIJ_METHODS[a.key]) ZIJ_METHODS[a.key] = a.m; return a.key; }
 // Malaysia: «منطقة JAKIM» — the zone in use and a list to pick another (kept on this phone; «تلقائي» goes back to the automatic choice)
 function zijMyZoneUI(box){
   if(!window.zijMY)return; const en=window.ZIJ_LANG==='en';
@@ -695,7 +697,7 @@ class Observer {
     });
   }
   // which calculation applies here: the country's (a fixed method is set only on the world-times screen's own observers)
-  activeMethod(){ return (this.calcMethod && this.calcMethod!=='AUTO') ? this.calcMethod : zijAutoMethod(); }
+  activeMethod(){ return (this.calcMethod && this.calcMethod!=='AUTO') ? this.calcMethod : (zijAUMethod(this.lat, this.lon) || zijAutoMethod()); }
   realPrayerTimes(d, hDate){
     const _off = (()=>{ try{ return JSON.parse(localStorage.getItem('zijAdhanOffsets')||'{}'); }catch(e){ return {}; } })();
     const M = ZIJ_METHODS[this.activeMethod()] || ZIJ_METHODS.MWL;
@@ -905,7 +907,7 @@ class TrueSkyEngine {
 const MANSION_NAMES = ["الشرطين","البطين","الثريا","الدبران","الهقعة","الهنعة","الذراع","النثرة","الطرف","الجبهة","الزبرة","الصرفة","العواء","السماك","الغفر","الزبانا","الإكليل","القلب","الشولة","النعائم","البلدة","سعد الذابح","سعد بلع","سعد السعود","سعد الأخبية","الفرغ المقدم","الفرغ المؤخر","الرشاء"];
 
 /* ===== CALC_NAMES / CALC_NOTES · sha256 06badbecc087 ===== */
-const CALC_NAMES = { AUTO:'تلقائي حسب البلد', UMM_AL_QURA:'أم القرى', EGYPT:'الهيئة المصرية', MWL:'رابطة العالم الإسلامي', ISNA:'أمريكا الشمالية', KARACHI:'كراتشي', DUBAI:'دبي', KUWAIT:'الكويت', QATAR:'قطر', RUSSIA:'روسيا', SINGAPORE:'سنغافورة وماليزيا وإندونيسيا', JAKIM:'ماليزيا (JAKIM)', MOROCCO:'المملكة المغربية', TUNISIA:'تونس', TURKEY:'تركيا (ديانت)', JORDAN:'الأردن', FRANCE:'فرنسا (اتحاد المنظمات الإسلامية)' };
+const CALC_NAMES = { AUTO:'تلقائي حسب البلد', UMM_AL_QURA:'أم القرى', EGYPT:'الهيئة المصرية', MWL:'رابطة العالم الإسلامي', ISNA:'أمريكا الشمالية', KARACHI:'كراتشي', DUBAI:'دبي', KUWAIT:'الكويت', QATAR:'قطر', RUSSIA:'روسيا', SINGAPORE:'سنغافورة وماليزيا وإندونيسيا', JAKIM:'ماليزيا (JAKIM)', MOROCCO:'المملكة المغربية', TUNISIA:'تونس', TURKEY:'تركيا (ديانت)', JORDAN:'الأردن', FRANCE:'فرنسا (اتحاد المنظمات الإسلامية)', AU_CANBERRA:'كانبرا — جمعية مسجد كانبرا', AU_SYDNEY:'سيدني — دار الفتوى' };
 const CALC_NOTES_X = {
   KARACHI:'كراتشي: الفجر 18° والعشاء 18°، والعصر بالمذهب الحنفي (ظل = ضعف الجسم).', DUBAI:'دبي: الفجر 18.2° والعشاء 18.2°.', KUWAIT:'الكويت: الفجر 18° والعشاء 17.5°.',
   QATAR:'قطر: الفجر 18°، والعشاء بعد المغرب بـ90 دقيقة.', RUSSIA:'الإدارة الدينية لمسلمي روسيا: الفجر 16° والعشاء 15°.', SINGAPORE:'سنغافورة وماليزيا وإندونيسيا: الفجر 20° والعشاء 18°.', JAKIM:'ماليزيا، JAKIM: من جدول JAKIM الرسمي لمنطقتك (٦٠ منطقة، ٢٠٢٦–٢٠٢٧). إن لم يوجد جدول: الفجر 18° والعشاء 18° مع دقائق الاحتياط.',

@@ -220,7 +220,8 @@
       var pn = c.querySelector('.pn'), pt = c.querySelector('.pt'), x = hm(pt ? pt.textContent : ''), v = null;
       if (x) { v = (x[0] % 12) * 60 + x[1]; if (i > 0) { var k = 0; while (v < prev && k++ < 3) v += 720; } prev = v; }
       var ic = c.querySelector('svg.pri');
-      return { name: pn ? pn.textContent.trim() : '', time: pt ? norm(pt.textContent.trim()) : '', min: v,
+      // 16 Dec 2026: name = the full words («أذان الظهر») for the lists; short = the bare name for the curves, where space is tight
+      return { name: pn ? pn.textContent.trim() : '', short: pn ? (EN() ? ({'الفجر':'Fajr','الشروق':'Sunrise','الظهر':'Dhuhr','الجمعة':"Jumu'ah",'العصر':'Asr','المغرب':'Maghrib','العشاء':'Isha'}[pn.dataset.n] || pn.textContent.trim()) : (pn.dataset.n || pn.textContent.trim())) : '', time: pt ? norm(pt.textContent.trim()) : '', min: v,
         foc: c.classList.contains('cur'), minor: c.classList.contains('minor'), ic: ic ? ic.outerHTML : '' };
     });
     D.wd = txt('hWd'); D.hj = txt('hHijri'); D.gr = txt('hGreg'); D.city = txt('hCityName');
@@ -269,7 +270,7 @@
   function drawHorizon(box, D) {
     var p = D.pr; if (!box || !p || p.length < 6 || D.now == null || p.some(function (x) { return x.min == null; })) return;
     var W = Math.max(280, Math.round(box.clientWidth || 358)), night = document.body.classList.contains('zhd-night');
-    var key = [cur, W, Math.floor(D.now), p.map(function (x) { return x.min + x.name + x.foc; }).join(), digitsEn(), night].join('|');
+    var key = [cur, W, Math.floor(D.now), p.map(function (x) { return x.min + (x.short || x.name) + x.foc; }).join(), digitsEn(), night].join('|');
     if (key === hzKey) return; hzKey = key;
     var rtl = !EN(), cx = W / 2, now = D.now;
     var noon = p[2].min, rise = p[1].min, set = p[4].min;
@@ -308,8 +309,8 @@
     // (day prayers above the arc, night-side prayers below), pushed apart so they never overlap, with a thin leader to the dot
     var lab = p.map(function (x, j) {
       var t = x.min; while (t < now - 720) t += 1440; while (t >= now + 720) t -= 1440;
-      return { j: j, x: X(t), y: Y(t), t: t, name: x.name, time: dg(x.time), foc: x.foc, past: t < now && !x.foc, top: j >= 1 && j <= 3,
-        w: Math.max(x.name.length, x.time.length) * 9.5 + 12 };
+      return { j: j, x: X(t), y: Y(t), t: t, name: x.short || x.name, time: dg(x.time), foc: x.foc, past: t < now && !x.foc, top: j >= 1 && j <= 3,
+        w: Math.max((x.short || x.name).length, x.time.length) * 9.5 + 12 };
     });
     [true, false].forEach(function (top) {
       var row = lab.filter(function (L) { return L.top === top; }).sort(function (u, v) { return u.x - v.x; }), k;
@@ -373,7 +374,7 @@
       var word = function (a) { var n = dg(Math.abs(Math.round(a))) + '°'; return a >= 0 ? T(n + ' فوق الأفق', n + ' above the horizon') : T(n + ' تحت الأفق', n + ' below the horizon'); };
       // 4 Dec: two lines, each kept whole (fitAlts): where the Sun and the Moon stand · what the Moon looks like
       altsLine = [T('الشمس ', 'Sun ') + word(sa) + ' · ' + T('القمر ', 'Moon ') + word(ma),
-        EN() ? 'Moon ' + dg(pct2) + '% lit' : (nm2 ? nm2 + ' · ' : '') + 'مضاء ' + dg(pct2) + '٪'];
+        EN() ? (nm2 && window.zijTr ? zijTr(nm2) + ' · ' : '') + dg(pct2) + '% lit' : (nm2 ? nm2 + ' · ' : '') + 'مضاء ' + dg(pct2) + '٪'];
     } catch (e) {}
     // the Moon with its real phase, in the empty sky on the side away from the upper labels (tap → Sky ▸ Moon)
     if (!real) try {
@@ -398,7 +399,7 @@
           '<circle r="' + R + '" fill="#e9e2cf"/>' +
           (pct >= 99 ? '' : '<path d="' + dk.d + '" fill="' + C.bg + '" fill-opacity=".92"' + (dk.flip ? ' transform="scale(-1,1)"' : '') + '/>') +
           '<circle r="' + R + '" fill="none" stroke="' + C.brass + '" stroke-opacity=".5" stroke-width="1"/>' +
-          '<text y="' + (R + 22) + '" text-anchor="middle" fill="' + C.ink + '" stroke="' + C.bg + '" stroke-width="5" paint-order="stroke">' + esc(T('القمر', 'Moon') + (nm && !EN() ? ' · ' + nm : '')) + '</text>' +
+          '<text y="' + (R + 22) + '" text-anchor="middle" fill="' + C.ink + '" stroke="' + C.bg + '" stroke-width="5" paint-order="stroke">' + esc(T('القمر', 'Moon') + (nm ? ' · ' + (EN() ? (window.zijTr ? zijTr(nm) : '') : nm) : '').replace(/ · $/, '')) + '</text>' +
           '<text class="t" y="' + (R + 42) + '" text-anchor="middle" fill="' + C.past + '" stroke="' + C.bg + '" stroke-width="5" paint-order="stroke">' + esc(dg(pct) + '٪') + '</text>' +
           '</g>';
       }
@@ -543,7 +544,7 @@
           var past = D.now != null && x.min != null && x.min <= D.now && !x.foc; // after Isha only tomorrow's Fajr is ahead
           var cls = (x.foc ? ' foc' : '') + (past ? ' past' : '');
           if (cur === 'd') return '<div class="r' + cls + '"><span>' + esc(x.name) + '</span><span class="ld"></span><span class="n">' + esc(dg(x.time)) + '</span></div>';
-          return '<div class="c' + cls + '">' + x.ic + '<span class="nm">' + esc(x.name) + '</span><span class="n">' + esc(dg(x.time)) + '</span></div>';
+          return '<div class="c' + cls + '">' + x.ic + '<span class="nm">' + esc(x.short || x.name) + '</span><span class="n">' + esc(dg(x.time)) + '</span></div>';
         }).join('');
       }
     }

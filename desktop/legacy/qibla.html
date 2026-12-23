@@ -639,7 +639,7 @@ function aimRender(info){
     S.textContent=(nx?'سيشرق الساعة '+nx+' نحو '+dirWord(info.nextAz[t])+'.':'')+(t==='moon'&&info.sun.alt>0?' جرّب الشمس.':t==='sun'&&info.moon.alt>0?' القمر فوق الأفق، جرّبه.':'');
   }else if(Aim.el==null){ // no tilt sensor (preview / desktop)
     V.textContent=nm+' نحو '+dirWord(b.az)+'، على ارتفاع '+ar(Math.round(b.alt))+'°\u200f';
-    S.textContent='ارفع الجوال ووجّه ظهره نحوه، وسيرن الجرس عندما تكون عليه تمامًا.';
+    S.textContent='ارفع الجوال ووجّه ظهره نحوه، وتُسمع نغمة عندما تكون عليه تمامًا.';
   }else{
     const flat=Aim.el<-55; // phone lying flat: steer with the top edge first, then raise
     const az=flat?Aim.flatAz:Aim.az,dAz=sdiff(b.az,az),dEl=b.alt-Aim.el;
