@@ -65,7 +65,31 @@ private struct Bar: View {
     }
 }
 
-/// Lock Screen (and the banner on iPhones without the Dynamic Island, and StandBy)
+/// the day's five prayers in a row (owner, 23 Dec 2026): the next one gold on a soft gold pill, the ones already past dim.
+/// In Arabic the row runs right to left, so the Fajr is on the right, as the day is read.
+private struct FiveRow: View {
+    let s: ZijPrayerAttributes.ContentState
+    var compact = false
+    var body: some View {
+        let now = Date()
+        HStack(spacing: 4) {
+            ForEach(s.five, id: \.prayer) { slot in
+                let next = slot.prayer == s.prayer
+                let past = !next && slot.at < now
+                VStack(spacing: 1) {
+                    Text(slot.name).font((compact ? Font.caption2 : Font.caption).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(slot.time).font((compact ? Font.caption : Font.subheadline).weight(.semibold)).monospacedDigit().lineLimit(1)
+                }
+                .foregroundColor(next ? zijGold : past ? zijDim : zijInk)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, compact ? 3 : 4)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(next ? zijGold.opacity(0.16) : Color.clear))
+            }
+        }
+    }
+}
+
+/// Lock Screen (and the banner on iPhones without the Dynamic Island, and StandBy) — about 140 pt tall (Apple: 84–160)
 private struct LockView: View {
     let s: ZijPrayerAttributes.ContentState
     let stale: Bool          // read so the view is drawn again at the stale date
@@ -73,29 +97,27 @@ private struct LockView: View {
         let p = s.phase()
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 1) {
                     Text(s.brand).font(.caption2.weight(.semibold)).foregroundColor(zijDim)
                     Text(s.name).font(.title2.weight(.bold)).foregroundColor(zijGold)
-                    Text(s.adhanLine).font(.subheadline.weight(.medium)).foregroundColor(p == .adhan ? zijInk : zijDim)
-                    if let iq = s.iqamaLine {
-                        Text(iq).font(.subheadline.weight(.medium)).foregroundColor(p == .iqama ? zijInk : zijDim)
-                    }
+                    Text(s.iqamaLine ?? s.adhanLine).font(.footnote.weight(.medium)).foregroundColor(p == .iqama ? zijInk : zijDim)
                 }
                 Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 2) {
+                VStack(alignment: .trailing, spacing: 1) {
                     Text(s.label(p)).font(.caption.weight(.semibold)).foregroundColor(zijDim)
                     if p == .done {
-                        Text(s.name).font(.title.weight(.semibold)).foregroundColor(zijGold)
+                        Text(s.name).font(.title2.weight(.semibold)).foregroundColor(zijGold)
                     } else {
                         Countdown(to: s.target(p))
-                            .font(.system(size: 34, weight: .semibold))
+                            .font(.system(size: 32, weight: .semibold))
                             .foregroundColor(zijGold)
                             .multilineTextAlignment(.trailing)
                             .frame(maxWidth: 150, alignment: .trailing)
                     }
                 }
             }
-            if p != .done { Bar(from: s.ringFrom(p), to: s.target(p)).frame(height: 4) }
+            if p != .done { Bar(from: s.ringFrom(p), to: s.target(p)).frame(height: 3) }
+            FiveRow(s: s)
         }
         .padding(14)                                   // HIG: standard Lock Screen margin 14 pt
         .environment(\.layoutDirection, s.direction)
@@ -114,14 +136,14 @@ struct ZijPrayerLiveActivity: Widget {
             let p = s.phase()
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 1) {
                         Text(s.name).font(.title3.weight(.bold)).foregroundColor(zijGold)
-                        Text(s.adhanLine).font(.caption.weight(.medium)).foregroundColor(zijInk)
+                        Text(s.iqamaLine ?? s.adhanLine).font(.caption.weight(.medium)).foregroundColor(p == .iqama ? zijInk : zijDim)
                     }
                     .environment(\.layoutDirection, s.direction).environment(\.locale, s.locale)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    VStack(alignment: .trailing, spacing: 2) {
+                    VStack(alignment: .trailing, spacing: 1) {
                         Text(s.label(p)).font(.caption2.weight(.semibold)).foregroundColor(zijDim)
                         if p != .done {
                             Countdown(to: s.target(p)).font(.title3.weight(.semibold)).foregroundColor(zijGold)
@@ -131,14 +153,8 @@ struct ZijPrayerLiveActivity: Widget {
                     .environment(\.layoutDirection, s.direction).environment(\.locale, s.locale)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(spacing: 6) {
-                        if p != .done { Bar(from: s.ringFrom(p), to: s.target(p)).frame(height: 4) }
-                        if let iq = s.iqamaLine {
-                            Text(iq).font(.caption.weight(.medium)).foregroundColor(p == .iqama ? zijInk : zijDim)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                    }
-                    .environment(\.layoutDirection, s.direction).environment(\.locale, s.locale)
+                    FiveRow(s: s, compact: true)
+                        .environment(\.layoutDirection, s.direction).environment(\.locale, s.locale)
                 }
             } compactLeading: {
                 Text(s.name).font(.caption.weight(.bold)).foregroundColor(zijGold)

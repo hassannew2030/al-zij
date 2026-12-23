@@ -94,6 +94,8 @@ async function open(withLive) {
   check(r.n === 1 && r.on === 'true' && r.ls === '1', 'turned on: one activity started');
   check(r.s && r.s.prayer === 'dhuhr' && r.s.adhanAt > r.nowAt && r.want === r.got, `next prayer ${r.s && r.s.name}: adhan ${r.got} = the screen's ${r.want} · «${r.s && r.s.adhanLine}» «${r.s && r.s.iqamaLine}»`);
   check(r.bytes < 4096, `state ${r.bytes} bytes (< 4 KB, Apple's limit)`);
+  check(r.s && r.s.five && r.s.five.length === 5 && r.s.five.map(x => x.prayer).join() === 'fajr,dhuhr,asr,maghrib,isha' && r.s.five[1].at === r.s.adhanAt,
+    'the five prayers of the day: ' + (r.s && r.s.five ? r.s.five.map(x => x.name + ' ' + x.time).join(' · ') : '—'));
 
   await p.waitForTimeout(9000);   // two watch ticks: nothing changed → no new start/update
   r = await p.evaluate(() => __nat.live.filter(x => x[0] !== 'end').length);
@@ -104,6 +106,36 @@ async function open(withLive) {
   r = await p.evaluate(() => ({ last: __nat.live[__nat.live.length - 1][0], ls: localStorage.getItem('zijLive') }));
   check(r.last === 'end' && r.ls === '0', 'turned off: the activity is ended');
   check(!out.length, 'nothing left the phone (except the app\'s own update check at alzijapp.com)' + (out.length ? ': ' + out.slice(0, 3).join(' ') : ''));
+  check(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  await ctx.close();
+}
+/* ---- the reminder sheet ---- */
+{
+  const { ctx, p, errs } = await open(true);
+  await p.waitForTimeout(3500);
+  const sheet = () => p.evaluate(() => { const e = document.getElementById('zLiveAsk'); return e ? [...e.querySelectorAll('[data-ask]')].map(b => b.dataset.ask).join(',') : ''; });
+  check(await sheet() === '', 'first launch: no reminder (zero-interaction rule)');
+  await p.reload(); await p.waitForTimeout(8000);
+  check(await sheet() === 'on,later', 'second launch: the reminder with «فعّل» and «لاحقًا»');
+  await p.evaluate(() => document.querySelector('#zLiveAsk [data-ask=later]').click());
+  check(await sheet() === '' && !(await p.evaluate(() => __nat.live.some(x => x[0] === 'start'))), '«لاحقًا»: closed, nothing started');
+  await p.reload(); await p.waitForTimeout(8000);
+  check(await sheet() === '', 'same day again: no reminder');
+  // the third time (two earlier days): «لا تسألني مرة أخرى» too
+  await p.evaluate(() => localStorage.setItem('zijLiveAsk', JSON.stringify({ last: Date.now() - 2 * 86400000, count: 2 })));
+  await p.reload(); await p.waitForTimeout(8000);
+  check(await sheet() === 'on,later,never', 'third time: «لا تسألني مرة أخرى» offered');
+  await p.evaluate(() => document.querySelector('#zLiveAsk [data-ask=never]').click());
+  await p.evaluate(() => { const a = JSON.parse(localStorage.getItem('zijLiveAsk')); a.last = Date.now() - 5 * 86400000; localStorage.setItem('zijLiveAsk', JSON.stringify(a)); });
+  await p.reload(); await p.waitForTimeout(8000);
+  check(await sheet() === '' && await p.evaluate(() => !!document.querySelector('#zLive [data-live=toggle]')), '«لا تسألني»: never again, the switch in the card still works');
+  // «فعّل» turns it on and starts it, and the reminder stops for good
+  await p.evaluate(() => localStorage.setItem('zijLiveAsk', JSON.stringify({ last: Date.now() - 86400000, count: 1 })));
+  await p.reload(); await p.waitForTimeout(8000);
+  await p.evaluate(() => document.querySelector('#zLiveAsk [data-ask=on]').click());
+  await p.waitForTimeout(1500);
+  const r = await p.evaluate(() => ({ on: localStorage.getItem('zijLive'), a: JSON.parse(localStorage.getItem('zijLiveAsk')), st: __nat.live.filter(x => x[0] === 'start').length }));
+  check(r.on === '1' && r.a.enabledOnce === true && r.st >= 1, '«فعّل»: turned on, started, and the reminder stops for good');
   check(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await ctx.close();
 }

@@ -91,3 +91,41 @@ test('the state stays far below Apple\'s 4 KB limit', () => {
   assert.ok(Buffer.byteLength(JSON.stringify(r.state)) < 1024);
   assert.equal(L.MAX_ACTIVE_MS, 8 * HOUR);
 });
+
+test('the five prayers of the next prayer\'s day, in order, with short times; Friday is «الجمعة»', () => {
+  const r = L.next({ days, now: at(2026, 12, 22, 14, 0) });
+  assert.deepEqual(r.state.five.map(x => x.prayer), ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']);
+  assert.deepEqual(r.state.five.map(x => x.time), ['٠٥:٣٣', '١٢:١٨', '٠٣:٢٥', '٠٥:٤٧', '٠٧:١٧']);
+  assert.equal(r.state.five[2].at, r.adhanAt);
+  // after Isha the next prayer is tomorrow's Fajr → tomorrow's five
+  const n = L.next({ days, now: at(2026, 12, 22, 23, 0) });
+  assert.equal(n.state.five[0].at, at(2026, 12, 23, 5, 33));
+  const f = L.next({ days: [day(2026, 12, 25)], now: at(2026, 12, 25, 11, 0) });
+  assert.equal(f.state.five[1].name, 'الجمعة');
+  const e = L.next({ days, now: at(2026, 12, 22, 14, 0), lang: 'en' });
+  assert.equal(e.state.five[2].time, '03:25');
+});
+
+test('with the five prayers the state stays far below 4 KB, also in English', () => {
+  for (const lang of ['ar', 'en']) {
+    const r = L.next({ days, now: at(2026, 12, 22, 14, 0), lang });
+    assert.ok(Buffer.byteLength(JSON.stringify(r.state)) < 1536, lang + ' ' + Buffer.byteLength(JSON.stringify(r.state)));
+  }
+});
+
+test('reminder rule: never at first launch, at most once a day, «لا تسألني» from the third time, never after enabling', () => {
+  const base = { supported: true, enabled: true, on: false, opens: 2, offMin: 180, now: at(2026, 12, 22, 9, 0) };
+  assert.equal(L.remind({ ...base, opens: 1 }).show, false, 'first launch');
+  assert.deepEqual(L.remind(base), { show: true, count: 1, offerNever: false });
+  const shown = at(2026, 12, 22, 8, 0);
+  assert.equal(L.remind({ ...base, ask: { last: shown, count: 1 } }).show, false, 'same day');
+  // the local day changes at local midnight (Jeddah), not UTC midnight
+  assert.equal(L.remind({ ...base, now: at(2026, 12, 22, 23, 59), ask: { last: shown, count: 1 } }).show, false);
+  assert.deepEqual(L.remind({ ...base, now: at(2026, 12, 23, 0, 1), ask: { last: shown, count: 1 } }), { show: true, count: 2, offerNever: false });
+  assert.deepEqual(L.remind({ ...base, now: at(2026, 12, 24, 9, 0), ask: { last: shown, count: 2 } }), { show: true, count: 3, offerNever: true });
+  assert.equal(L.remind({ ...base, ask: { never: true } }).show, false, 'never again');
+  assert.equal(L.remind({ ...base, ask: { enabledOnce: true } }).show, false, 'turned on once');
+  assert.equal(L.remind({ ...base, on: true }).show, false, 'already on');
+  assert.equal(L.remind({ ...base, enabled: false }).show, false, 'off in iPhone Settings');
+  assert.equal(L.remind({ ...base, supported: false }).show, false, 'iOS < 16.2 / no plugin');
+});

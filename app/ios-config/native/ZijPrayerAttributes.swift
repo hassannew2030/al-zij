@@ -8,6 +8,13 @@ import ActivityKit
 /// extension has no wording of its own. Apple: static + dynamic data together must stay under 4 KB (this is well under 1 KB).
 @available(iOS 16.1, *)
 public struct ZijPrayerAttributes: ActivityAttributes {
+    /// one of the day's five prayers, for the row on the Lock Screen (owner, 23 Dec 2026: the five + the countdown)
+    public struct Slot: Codable, Hashable {
+        public var prayer: String          // fajr … isha
+        public var name: String            // «الفجر» … («الجمعة» on Friday)
+        public var at: Date                // its adhan
+        public var time: String            // «٠٣:٢٦» (no ص / م: five must fit across the Lock Screen)
+    }
     public struct ContentState: Codable, Hashable {
         public var prayer: String          // fajr | dhuhr | asr | maghrib | isha
         public var name: String            // «العصر» / «الجمعة» / "Asr"
@@ -23,6 +30,7 @@ public struct ZijPrayerAttributes: ActivityAttributes {
         public var brand: String           // «الزّيج»
         public var rtl: Bool
         public var latinDigits: Bool
+        public var five: [Slot]            // the five prayers of the next prayer's day, in order
 
         /// the moment this event is over: the iqamah if shown, else the adhan
         public var endAt: Date { iqamaAt ?? adhanAt }

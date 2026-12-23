@@ -15,7 +15,7 @@ import ActivityKit
 ///   .update(state)        → updates the running one (starts it if there is none) → { id }
 ///   .end()                → ends every Al-Zij activity at once
 /// state = zij-live.js next().state: { prayer, name, fromAt, adhanAt, iqamaAt?, adhanLine, iqamaLine?, toAdhan, toIqama,
-///          adhanNow, iqamaNow, brand, rtl, latinDigits } — times in epoch milliseconds.
+///          adhanNow, iqamaNow, brand, rtl, latinDigits, five: [{ prayer, name, at, time }] } — times in epoch milliseconds.
 @objc(ZijLivePlugin)
 public class ZijLivePlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "ZijLivePlugin"
@@ -69,13 +69,18 @@ public class ZijLivePlugin: CAPPlugin, CAPBridgedPlugin {
         guard let prayer = call.getString("prayer"), let name = call.getString("name"),
               let adhanAt = date("adhanAt"), let fromAt = date("fromAt"),
               let adhanLine = call.getString("adhanLine") else { return nil }
+        let five: [ZijPrayerAttributes.Slot] = (call.getArray("five") ?? []).compactMap { v in
+            guard let o = v as? JSObject, let k = o["prayer"] as? String, let n = o["name"] as? String,
+                  let t = o["time"] as? String, let ms = (o["at"] as? NSNumber)?.doubleValue else { return nil }
+            return ZijPrayerAttributes.Slot(prayer: k, name: n, at: Date(timeIntervalSince1970: ms / 1000), time: t)
+        }
         return ZijPrayerAttributes.ContentState(
             prayer: prayer, name: name, fromAt: fromAt, adhanAt: adhanAt, iqamaAt: date("iqamaAt"),
             adhanLine: adhanLine, iqamaLine: call.getString("iqamaLine"),
             toAdhan: call.getString("toAdhan") ?? "", toIqama: call.getString("toIqama") ?? "",
             adhanNow: call.getString("adhanNow") ?? "", iqamaNow: call.getString("iqamaNow") ?? "",
             brand: call.getString("brand") ?? "",
-            rtl: call.getBool("rtl") ?? true, latinDigits: call.getBool("latinDigits") ?? false)
+            rtl: call.getBool("rtl") ?? true, latinDigits: call.getBool("latinDigits") ?? false, five: five)
     }
 }
 

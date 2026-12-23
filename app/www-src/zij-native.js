@@ -52,6 +52,12 @@
     '#zLive .sw:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:var(--h-dim,#8a8570);transition:inset-inline-start .15s}' +
     '#zLive [aria-checked=true] .sw{background:var(--h-brass-d,#7c5f30)}#zLive [aria-checked=true] .sw:after{inset-inline-start:21px;background:var(--h-brass-l,#eddba0)}' +
     '#zLive .n{margin-top:6px}' +
+    '#zLiveAsk{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}' +
+    '#zLiveAsk .sh{width:100%;max-width:480px;background:#0b1224;border:1px solid var(--h-brass-d,#7c5f30);border-bottom:0;border-radius:22px 22px 0 0;padding:20px 20px calc(18px + env(safe-area-inset-bottom));color:var(--h-ink,#cfc4a4);font-size:15px;line-height:1.7;text-align:center}' +
+    '#zLiveAsk h3{margin:0 0 6px;color:#e8c983;font-size:19px}#zLiveAsk p{margin:0 0 14px}' +
+    '#zLiveAsk button{display:block;width:100%;margin-top:8px;border-radius:22px;padding:11px 12px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}' +
+    '#zLiveAsk [data-ask=on]{background:#e8c983;color:#0b1224;border:0}#zLiveAsk [data-ask=later]{background:none;color:#e8c983;border:1px solid var(--h-brass-d,#7c5f30)}' +
+    '#zLiveAsk [data-ask=never]{background:none;border:0;color:var(--h-dim,#8a8570);font-size:14px;font-weight:400}' +
     '#zNat b{color:var(--h-brass-l,#eddba0)}#zNat button{display:block;width:100%;margin-top:8px;background:var(--h-raise,#161c2c);border:1px solid var(--h-brass-d,#7c5f30);border-radius:20px;padding:9px 12px;color:var(--h-brass-l,#eddba0);font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}';
   (document.head || document.documentElement).appendChild(css);
 
@@ -278,6 +284,10 @@
      foreground, lasts at most 8 hours, and its countdown runs without the app (zij-live.js / ZijPrayerLiveActivity.swift). */
   var live = { avail: null, key: '', sig: '', switchAt: 0, active: false, cleaned: false };
   function liveOn() { return LS.get('zijLive') === '1'; }
+  function askGet() { try { return JSON.parse(LS.get('zijLiveAsk') || '{}') || {}; } catch (e) { return {}; } }
+  function askSet(a) { LS.set('zijLiveAsk', JSON.stringify(a)); }
+  // launches, for the reminder rule (never on the first launch)
+  LS.set('zijLiveOpens', String((+LS.get('zijLiveOpens') || 0) + 1));
   function liveCheck() {
     if (!LA || !LA.available) { live.avail = { supported: false }; return Promise.resolve(live.avail); }
     return LA.available().then(function (r) { live.avail = r || { supported: false }; return live.avail; })
@@ -321,8 +331,8 @@
     var on = liveOn();
     var note = live.avail.enabled === false
       ? T('الأنشطة المباشرة مطفأة للزّيج في إعدادات الآيفون.', 'Live Activities are turned off for Al-Zij in iPhone Settings.')
-      : T('يظهر حين تفتح الزّيج، ويعدّ وحده حتى الأذان ثم الإقامة. يتجدّد للصلاة التالية كلما فتحت الزّيج.',
-          'It appears when you open Al-Zij and counts down by itself to the adhan, then the iqamah. It moves to the next prayer each time you open Al-Zij.');
+      : T('الصلوات الخمس والعدّ إلى القادمة. يظهر حين تفتح الزّيج، ويعدّ وحده حتى الأذان ثم الإقامة، ويتجدّد كلما فتحت الزّيج.',
+          'The five prayers and a countdown to the next. It appears when you open Al-Zij, counts down by itself to the adhan, then the iqamah, and moves on each time you open Al-Zij.');
     return '<button type="button" data-live="toggle" role="switch" aria-checked="' + on + '"><span class="sw"></span><span>' +
       T('العدّ التنازلي على شاشة القفل', 'Countdown on the Lock Screen') + '</span></button><div class="n">' + note + '</div>';
   }
@@ -345,10 +355,41 @@
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
     LS.set('zijLive', liveOn() ? '0' : '1');
+    if (liveOn()) { var a = askGet(); a.enabledOnce = true; askSet(a); }      // turned on once: the reminder stops for good
     live.sig = '';
     if (liveOn()) liveCheck().then(function () { liveSync('toggle'); }); else liveEnd();
     paintLive();
   }, true);
+
+  /* ---------- the reminder sheet (owner, 23 Dec 2026: «مثلهم: تذكير متكرر») — rule in zij-live.js remind() ----------
+     A sheet over the app when it opens, at most once a day; never on the clock face itself and never on the first launch. */
+  function liveAsk() {
+    if (!window.ZijLive || document.visibilityState !== 'visible' || document.getElementById('zLiveAsk')) return;
+    if (LS.get('zijWelcomed') !== '1') return;                          // the welcome screen comes first
+    var a = askGet(), now = Date.now();
+    var r = ZijLive.remind({ now: now, offMin: -new Date().getTimezoneOffset(), on: liveOn(), ask: a, opens: +LS.get('zijLiveOpens') || 0,
+                             supported: !!(live.avail && live.avail.supported), enabled: live.avail ? live.avail.enabled : false });
+    if (!r.show) return;
+    a.last = now; a.count = r.count; askSet(a);
+    var el = document.createElement('div'); el.id = 'zLiveAsk';
+    ['data-notr', 'data-nodigit'].forEach(function (x) { el.setAttribute(x, ''); });
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<div class="sh"><h3>' + T('مواقيت اليوم على شاشة القفل', 'Today\'s prayers on the Lock Screen') + '</h3><p>' +
+      T('الصلوات الخمس والعدّ التنازلي إلى القادمة، على شاشة القفل والجزيرة الديناميكية. يعمل على جوالك فقط ولا يُرسل شيئًا، وتطفئه متى شئت من بطاقة تنبيه الأذان.',
+        'The five prayers and a countdown to the next, on the Lock Screen and in the Dynamic Island. It works on your phone only and sends nothing; turn it off any time from the adhan alerts card.') +
+      '</p><button type="button" data-ask="on">' + T('فعّل', 'Turn on') + '</button><button type="button" data-ask="later">' + T('لاحقًا', 'Later') + '</button>' +
+      (r.offerNever ? '<button type="button" data-ask="never">' + T('لا تسألني مرة أخرى', 'Don\'t ask again') + '</button>' : '') + '</div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('[data-ask]');
+      if (!b && e.target !== el) return;
+      var what = b ? b.dataset.ask : 'later', x = askGet();
+      if (what === 'on') { LS.set('zijLive', '1'); x.enabledOnce = true; live.sig = ''; liveCheck().then(function () { liveSync('ask'); }); }
+      if (what === 'never') x.never = true;
+      askSet(x); el.remove(); paintLive();
+      log('live ask: ' + what);
+    });
+  }
 
   /* ---------- when to recompute ---------- */
   // a fingerprint of everything that changes the alerts: settings, place, method, Asr school, mosque offsets, language, digits, date
@@ -369,11 +410,11 @@
     else if (liveOn() && Date.now() >= live.switchAt) liveSync('next');       // the adhan / iqamah passed while Al-Zij is open
     paint();
   }
-  function resumed() { lastFp = ''; Promise.all([checkPerm(), liveCheck()]).then(watch); }
+  function resumed() { lastFp = ''; Promise.all([checkPerm(), liveCheck()]).then(watch).then(function () { setTimeout(liveAsk, 3000); }); }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') resumed(); });
   try { var APP = plugin('App'); if (APP && APP.addListener) APP.addListener('resume', resumed); } catch (e) {}
   window.addEventListener('load', function () {
-    var start = function () { if (!engineReady()) return setTimeout(start, 300); liveCheck().then(watch); setInterval(watch, 4000); };
+    var start = function () { if (!engineReady()) return setTimeout(start, 300); liveCheck().then(watch).then(function () { setTimeout(liveAsk, 3000); }); setInterval(watch, 4000); };
     start();
     var mo = new MutationObserver(function () { paint(); });
     var tryObs = function () { var b = document.getElementById('pAlert'); if (b) mo.observe(b, { childList: true }); else setTimeout(tryObs, 500); };

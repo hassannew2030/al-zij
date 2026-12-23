@@ -30,6 +30,11 @@
         for (var i = 0; i < PRAYERS.length; i++) if (PRAYERS[i][0] === k) return EN ? PRAYERS[i][2] : PRAYERS[i][1];
         return k;
       },
+      // epoch ms → «٠٣:١٢» (the row of the five prayers: no ص / م, to fit five in the Lock Screen's width)
+      short: function (at, offMin) {
+        var t = new Date(at + offMin * MIN), h = t.getUTCHours(), m = t.getUTCMinutes();
+        return D(pad(h % 12 || 12) + ':' + pad(m));
+      },
       // epoch ms → «٠٣:١٢ م» on that day's own clock (offMin = minutes east of UTC)
       clock: function (at, offMin) {
         var t = new Date(at + offMin * MIN), h = t.getUTCHours(), m = t.getUTCMinutes();
@@ -75,7 +80,7 @@
           } else if (day.iq && isFinite(day.iq[k]) && +day.iq[k] > 0) iqMin = +day.iq[k];
           else if (P[k] && P[k].iqama && +P[k].iqama.min > 0) iqMin = +P[k].iqama.min;
         }
-        ev.push({ k: k, friday: friday, off: day.off, adhanAt: adhanAt, iqamaAt: iqMin ? adhanAt + iqMin * MIN : null });
+        ev.push({ k: k, friday: friday, off: day.off, day: day.y + '-' + day.m + '-' + day.d, adhanAt: adhanAt, iqamaAt: iqMin ? adhanAt + iqMin * MIN : null });
       });
     });
     ev.sort(function (a, b) { return a.adhanAt - b.adhanAt; });
@@ -100,14 +105,38 @@
         adhanLine: W.adhan + ' ' + W.clock(e.adhanAt, e.off),
         iqamaLine: e.iqamaAt ? W.iqama + ' ' + W.clock(e.iqamaAt, e.off) : null,
         toAdhan: W.toAdhan, toIqama: W.toIqama, adhanNow: W.adhanNow, iqamaNow: W.iqamaNow, brand: W.brand,
-        rtl: !W.EN, latinDigits: W.latin
+        rtl: !W.EN, latinDigits: W.latin,
+        // the five prayers of that day (owner, 23 Dec 2026: «الخمس كلها + عدّ القادمة»); the next one is `prayer`
+        five: ev.filter(function (x) { return x.day === e.day; }).map(function (x) {
+          return { prayer: x.k, name: W.name(x.k, x.friday), at: x.adhanAt, time: W.short(x.adhanAt, x.off) };
+        })
       };
       return r;
     }
     return null;
   }
 
-  var api = { next: next, words: words, MAX_ACTIVE_MS: MAX_ACTIVE_MS };
+  /* ---------- the in-app reminder to turn the Lock Screen countdown on (owner, 23 Dec 2026: «مثلهم: تذكير متكرر») ----------
+     Proposal, waiting for the owner's approval:
+       - never on the first launch (the owner's zero-interaction rule), never when it is already on, never where the iPhone
+         cannot show it (iOS < 16.2) or where Live Activities are off in iPhone Settings;
+       - at most once a local day, when Al-Zij is opened;
+       - stops for good once the user turns it on (even if later turned off from the card: that is a deliberate choice);
+       - from the third time on, the sheet also offers «لا تسألني مرة أخرى», and after that choice it never comes back.
+     ask = what the app keeps in localStorage zijLiveAsk: { last: epoch ms of the last showing, count, never, enabledOnce } */
+  var NEVER_FROM = 3;
+  function remind(o) {
+    var a = o.ask || {};
+    if (!o.supported || o.enabled === false || o.on || a.never || a.enabledOnce) return { show: false };
+    if ((o.opens || 0) < 2) return { show: false };
+    var off = (o.offMin || 0) * MIN;
+    var dayOf = function (t) { return Math.floor((t + off) / 86400000); };
+    if (a.last && dayOf(a.last) === dayOf(o.now)) return { show: false };
+    var count = (a.count || 0) + 1;
+    return { show: true, count: count, offerNever: count >= NEVER_FROM };
+  }
+
+  var api = { next: next, words: words, remind: remind, NEVER_FROM: NEVER_FROM, MAX_ACTIVE_MS: MAX_ACTIVE_MS };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.ZijLive = api;
 })(typeof window !== 'undefined' ? window : this);
