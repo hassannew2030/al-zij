@@ -88,6 +88,14 @@ npx cap add ios && bash ios-config/configure-ios.sh && npx cap sync ios && npx c
    - **A real muezzin recording (table #30)** needs written permission and must be at most 30 s, for example the takbir only.
    - To add one, replace `www-src/sounds/zij-brass.wav`, or add a new key to `SOUND_FILES` together with a choice in the web app's sound list.
 
+## Prayer countdown on the Lock Screen (Live Activity) — branch `pending/live-activities`, not approved yet
+
+- **What**: the next prayer's name, adhan and iqamah times, and a countdown, on the Lock Screen and in the Dynamic Island. Mockups for the owner's approval were made outside the repo. Nothing is added to the clock face.
+- **Off by default.** A switch in the alerts card («العدّ التنازلي على شاشة القفل», `localStorage zijLive = '1'`).
+- **Local only, no server, nothing sent.** Apple lets an app start a Live Activity only while it is in the foreground; push-to-start (iOS 17.2+) needs a server and APNs. So it starts (or moves to the next prayer) whenever Al-Zij is open. The countdown runs by itself (`Text(timerInterval:)`). At the adhan, the stale date makes the system draw it again, and it moves on to the iqamah countdown. After the iqamah it stays until the next open, or until Apple's limit (8 h active, then up to 4 h on the Lock Screen). If the next event is more than 8 h away (after Isha), nothing is started.
+- **Files**: `www-src/zij-live.js` (pure planner, `test/live.test.mjs`) · `zij-native.js` §6 (switch + sync) · `ios-config/native/ZijLivePlugin.swift` (start / update / end) · `ios-config/native/ZijPrayerAttributes.swift` (in both targets) · `ios-config/live/ZijLive/` (widget extension: SwiftUI views + Info.plist) · `configure-ios.sh` (`NSSupportsLiveActivities`, copies the extension) · `configure-xcode.rb` (extension target `ZijLive`, iOS 16.2+, embedded) · `fastlane/Fastfile` (registers `<app id>.ZijLive` and signs it) · `test/live.e2e.mjs`.
+- **Not compiled yet**: the Swift code has never been built (no Mac here). The first simulator build on GitHub's Mac runner is the first real check.
+
 ## Other bridge duties
 
 - **Hides the «add to home screen» banner and button (#48)** using CSS and `zijInstallHide=1`. `index.html` is not edited.

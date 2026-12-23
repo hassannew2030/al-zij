@@ -36,6 +36,9 @@ $PB -c "Delete :UIBackgroundModes" "$PLIST" >/dev/null 2>&1 || true
 $PB -c "Add :UIBackgroundModes array" "$PLIST"
 $PB -c "Add :UIBackgroundModes:0 string audio" "$PLIST"
 [ "$($PB -c "Print :UIBackgroundModes:0" "$PLIST")" = audio ] || { echo "::error::UIBackgroundModes audio was not set"; exit 1; }
+# the prayer countdown on the Lock Screen / Dynamic Island (Live Activity, branch pending/live-activities — owner's approval pending)
+# Apple: «add the Supports Live Activities entry … set its Boolean value to YES» (NSSupportsLiveActivities, iOS 16.1+)
+set_key NSSupportsLiveActivities bool true
 set_key UIUserInterfaceStyle string Dark
 set_key UIStatusBarStyle string UIStatusBarStyleLightContent
 
@@ -63,6 +66,10 @@ if ! grep -q 'customClass="ZijViewController"' "$SB"; then
   sed -i '' -E 's/customClass="CAPBridgeViewController"( customModule="Capacitor")?/customClass="ZijViewController" customModule="App" customModuleProvider="target"/' "$SB"
 fi
 grep -q 'customClass="ZijViewController" customModule="App"' "$SB" || { echo "::error::Main.storyboard: CAPBridgeViewController not found — the app would start without its own plugins"; exit 1; }
+
+# the widget extension that draws the Live Activity (its own folder next to App/; configure-xcode.rb makes the target)
+rm -rf ios/App/ZijLive && cp -R ios-config/live/ZijLive ios/App/ZijLive
+plutil -lint ios/App/ZijLive/Info.plist
 
 # add the new files to the Xcode target, iPhone only, version numbers
 gem list -i xcodeproj >/dev/null 2>&1 || gem install --user-install xcodeproj >/dev/null

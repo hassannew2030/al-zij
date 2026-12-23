@@ -94,6 +94,15 @@ jobs:
           plutil -lint ios/App/App/App.entitlements
           grep -q 'CODE_SIGN_ENTITLEMENTS = App/App.entitlements' ios/App/App.xcodeproj/project.pbxproj
           /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APPB/Info.plist"
+          # Live Activity (branch pending/live-activities): the key in the app, the widget extension inside it, the plugin compiled in
+          if [ -d ios-config/live/ZijLive ]; then
+            [ "$(/usr/libexec/PlistBuddy -c 'Print :NSSupportsLiveActivities' "$APPB/Info.plist")" = true ] || { echo "::error::NSSupportsLiveActivities is not in the app's Info.plist"; exit 1; }
+            test -d "$APPB/PlugIns/ZijLive.appex" || { echo "::error::PlugIns/ZijLive.appex is missing"; ls "$APPB/PlugIns" 2>/dev/null; exit 1; }
+            /usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' "$APPB/PlugIns/ZijLive.appex/Info.plist" | grep -q com.apple.widgetkit-extension
+            [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APPB/PlugIns/ZijLive.appex/Info.plist")" = "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APPB/Info.plist")" ] || { echo "::error::the extension's build number differs from the app's"; exit 1; }
+            grep -aq ZijLivePlugin "$APPB/App" || { echo "::error::ZijLivePlugin is not in the binary"; exit 1; }
+            echo "Live Activity extension: OK"
+          fi
           du -sh "$APPB"
       - name: Open the app in an iPhone simulator (Jeddah) and take screenshots
         run: |

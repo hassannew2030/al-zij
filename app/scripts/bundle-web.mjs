@@ -88,7 +88,7 @@ for (const [spec, file, name] of natives) {
   try { fs.copyFileSync(nodeModule(spec, file), path.join(OUT, 'native', name)); }
   catch (e) { missing.push(spec); fs.writeFileSync(path.join(OUT, 'native', name), `/* ${spec} not installed — run npm install in app/ */\n`); }
 }
-for (const f of ['zij-privacy.js', 'zij-schedule.js', 'zij-native.js', 'zij-live-update.js', 'zij-inject.js']) fs.copyFileSync(path.join(SRC, f), path.join(OUT, 'native', f));
+for (const f of ['zij-privacy.js', 'zij-schedule.js', 'zij-live.js', 'zij-native.js', 'zij-live-update.js', 'zij-inject.js']) fs.copyFileSync(path.join(SRC, f), path.join(OUT, 'native', f));
 fs.mkdirSync(path.join(OUT, 'sounds'), { recursive: true });
 for (const f of fs.readdirSync(path.join(SRC, 'sounds'))) if (/\.(wav|caf|aiff)$/.test(f)) fs.copyFileSync(path.join(SRC, 'sounds', f), path.join(OUT, 'sounds', f));
 

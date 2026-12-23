@@ -12,7 +12,11 @@
    2. Notification permission is asked only from the alerts settings (a tap there), never on first launch.
    3. The web-only «add Al-Zij to your home screen» banner and button are hidden (table row #48).
    4. Links to the site's own pages (/privacy/, /support/ …) open on alzijapp.com.
-   5. Silent web updates: see zij-live-update.js. */
+   5. Silent web updates: see zij-live-update.js.
+   6. (branch pending/live-activities — owner's approval pending) The prayer countdown on the Lock Screen and in the Dynamic
+      Island (iOS Live Activity, plugin ZijLive). OFF unless the user turns it on in the alerts card. Local only: started
+      while Al-Zij is open (Apple allows a start only then), it counts down by itself, and moves to the next prayer at the
+      next open. Nothing is sent anywhere. Nothing is added to the clock face. */
 (function () {
   'use strict';
   var Cap = window.Capacitor;
@@ -34,6 +38,7 @@
   }
   var LN = plugin('LocalNotifications');
   var FS = plugin('Filesystem');
+  var LA = plugin('ZijLive');            // Live Activity (pending/live-activities); null in an app built without it
 
   /* ---------- 3 · no «add to home screen» inside the app (#48), before the page's own script decides ---------- */
   LS.set('zijInstallHide', '1');
@@ -41,6 +46,12 @@
   css.id = 'zijNativeCss';
   css.textContent = '#zInsBar,#mInstall,#zIns{display:none!important}' +
     '#zNat{margin:8px 0 4px;padding:10px 12px;border:1px solid var(--h-line,rgba(201,163,93,.22));border-radius:12px;font-size:14px;line-height:1.6;color:var(--h-dim,#8a8570)}' +
+    '#zLive{margin:4px 0 8px;padding:10px 12px;border:1px solid var(--h-line,rgba(201,163,93,.22));border-radius:12px;font-size:14px;line-height:1.6;color:var(--h-dim,#8a8570)}' +
+    '#zLive button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0;color:var(--h-brass-l,#eddba0);font-family:inherit;font-size:16px;font-weight:700;text-align:start;cursor:pointer}' +
+    '#zLive .sw{flex:none;width:42px;height:24px;border-radius:12px;background:var(--h-raise,#161c2c);border:1px solid var(--h-brass-d,#7c5f30);position:relative}' +
+    '#zLive .sw:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:var(--h-dim,#8a8570);transition:inset-inline-start .15s}' +
+    '#zLive [aria-checked=true] .sw{background:var(--h-brass-d,#7c5f30)}#zLive [aria-checked=true] .sw:after{inset-inline-start:21px;background:var(--h-brass-l,#eddba0)}' +
+    '#zLive .n{margin-top:6px}' +
     '#zNat b{color:var(--h-brass-l,#eddba0)}#zNat button{display:block;width:100%;margin-top:8px;background:var(--h-raise,#161c2c);border:1px solid var(--h-brass-d,#7c5f30);border-radius:20px;padding:9px 12px;color:var(--h-brass-l,#eddba0);font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}';
   (document.head || document.documentElement).appendChild(css);
 
@@ -226,7 +237,8 @@
     return '<div>✅ ' + T('الأذان يصلك والجوال مقفول أو الزّيج مغلق، محفوظ على جوالك لـ<b>' + dayWord(n) + '</b> قادمة. افتح الزّيج مرة كل أسبوع تقريبًا ليستمر.',
       'The adhan reaches you with the phone locked or Al-Zij closed — saved on your phone for the next <b>' + dayWord(n) + '</b>. Open Al-Zij about once a week to keep it coming.') + '</div>';
   }
-  function paint() {
+  function paint() { paintNat(); paintLive(); }
+  function paintNat() {
     var box = document.getElementById('zAl');
     if (!box) return;
     // the web text about «phone locked comes with the store app» and the browser-notification button don't apply here
@@ -261,6 +273,83 @@
     }
   }, true);
 
+  /* ---------- 6 · the prayer countdown on the Lock Screen (Live Activity) — pending/live-activities ----------
+     Off by default (localStorage zijLive = '1' turns it on). Apple: a Live Activity is started only while the app is in the
+     foreground, lasts at most 8 hours, and its countdown runs without the app (zij-live.js / ZijPrayerLiveActivity.swift). */
+  var live = { avail: null, key: '', sig: '', switchAt: 0, active: false, cleaned: false };
+  function liveOn() { return LS.get('zijLive') === '1'; }
+  function liveCheck() {
+    if (!LA || !LA.available) { live.avail = { supported: false }; return Promise.resolve(live.avail); }
+    return LA.available().then(function (r) { live.avail = r || { supported: false }; return live.avail; })
+      .catch(function () { live.avail = { supported: false }; return live.avail; })
+      .then(function (a) { paintLive(); return a; });
+  }
+  function liveEnd() {
+    live.key = ''; live.sig = ''; live.active = false;
+    if (LA && LA.end) LA.end().catch(function (e) { log('live end failed', e && e.message); });
+  }
+  function liveSync(why) {
+    if (!LA || !window.ZijLive || !engineReady() || document.visibilityState !== 'visible') return;
+    if (!liveOn()) {
+      // once per launch, and whenever it was running: nothing of Al-Zij may stay on the Lock Screen after the user turned it off
+      if (live.active || !live.cleaned) { live.cleaned = true; liveEnd(); }
+      return;
+    }
+    live.cleaned = true;
+    if (live.avail && live.avail.enabled === false) return;            // turned off in iPhone Settings: Apple refuses the start
+    var now = Date.now(), r = null;
+    try {
+      r = ZijLive.next({ days: days(now, 2), settings: settings(), now: now, lang: LANG(),
+                         digits: LS.get('zijDigits') === 'en' ? 'en' : 'ar', iqama: LS.get('zijLiveIq') !== '0' });
+    } catch (e) { log('live plan failed', e && e.message); return; }
+    if (!r || r.tooFar) {
+      if (live.active) liveEnd();
+      // more than 8 hours to go (after Isha): start it once it fits, if Al-Zij is still open then
+      live.switchAt = r ? r.switchAt - ZijLive.MAX_ACTIVE_MS : now + 3600000;
+      return;
+    }
+    var sig = JSON.stringify(r.state);
+    live.switchAt = r.switchAt;
+    if (sig === live.sig) return;
+    var fn = live.active && r.key === live.key ? 'update' : 'start';
+    live.sig = sig; live.key = r.key;
+    LA[fn](r.state).then(function () { live.active = true; log('live ' + fn, why, r.key, r.phase); })
+      .catch(function (e) { live.active = false; live.sig = ''; log('live ' + fn + ' failed', e && e.message); });
+  }
+  function liveHTML() {
+    if (!live.avail || !live.avail.supported) return null;
+    var on = liveOn();
+    var note = live.avail.enabled === false
+      ? T('الأنشطة المباشرة مطفأة للزّيج في إعدادات الآيفون.', 'Live Activities are turned off for Al-Zij in iPhone Settings.')
+      : T('يظهر حين تفتح الزّيج، ويعدّ وحده حتى الأذان ثم الإقامة. يتجدّد للصلاة التالية كلما فتحت الزّيج.',
+          'It appears when you open Al-Zij and counts down by itself to the adhan, then the iqamah. It moves to the next prayer each time you open Al-Zij.');
+    return '<button type="button" data-live="toggle" role="switch" aria-checked="' + on + '"><span class="sw"></span><span>' +
+      T('العدّ التنازلي على شاشة القفل', 'Countdown on the Lock Screen') + '</span></button><div class="n">' + note + '</div>';
+  }
+  function paintLive() {
+    var box = document.getElementById('zAl');
+    if (!box) return;
+    var html = liveHTML();
+    var el = box.querySelector('#zLive');
+    if (!html) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement('div'); el.id = 'zLive';
+      ['data-notr', 'data-nodigit'].forEach(function (a) { el.setAttribute(a, ''); });
+      var after = box.querySelector('#zNat') || box.querySelector('.m');
+      if (after && after.nextSibling) box.insertBefore(el, after.nextSibling); else box.appendChild(el);
+    }
+    if (el.innerHTML !== html) el.innerHTML = html;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('#zLive [data-live=toggle]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    LS.set('zijLive', liveOn() ? '0' : '1');
+    live.sig = '';
+    if (liveOn()) liveCheck().then(function () { liveSync('toggle'); }); else liveEnd();
+    paintLive();
+  }, true);
+
   /* ---------- when to recompute ---------- */
   // a fingerprint of everything that changes the alerts: settings, place, method, Asr school, mosque offsets, language, digits, date
   function fingerprint() {
@@ -276,21 +365,23 @@
   function watch() {
     if (document.visibilityState !== 'visible') return;
     var fp = fingerprint();
-    if (fp && fp !== lastFp) { var first = !lastFp; lastFp = fp; resync(first ? 'open' : 'change'); }
+    if (fp && fp !== lastFp) { var first = !lastFp; lastFp = fp; resync(first ? 'open' : 'change'); live.sig = first ? '' : live.sig; liveSync(first ? 'open' : 'change'); }
+    else if (liveOn() && Date.now() >= live.switchAt) liveSync('next');       // the adhan / iqamah passed while Al-Zij is open
     paint();
   }
-  function resumed() { lastFp = ''; checkPerm().then(watch); }
+  function resumed() { lastFp = ''; Promise.all([checkPerm(), liveCheck()]).then(watch); }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') resumed(); });
   try { var APP = plugin('App'); if (APP && APP.addListener) APP.addListener('resume', resumed); } catch (e) {}
   window.addEventListener('load', function () {
-    var start = function () { if (!engineReady()) return setTimeout(start, 300); watch(); setInterval(watch, 4000); };
+    var start = function () { if (!engineReady()) return setTimeout(start, 300); liveCheck().then(watch); setInterval(watch, 4000); };
     start();
     var mo = new MutationObserver(function () { paint(); });
     var tryObs = function () { var b = document.getElementById('pAlert'); if (b) mo.observe(b, { childList: true }); else setTimeout(tryObs, 500); };
     tryObs();
   });
 
-  window.zijNative = { resync: resync, plan: function () { return lastPlan; }, perm: function () { return perm; }, ask: askPerm, days: days };
+  window.zijNative = { resync: resync, plan: function () { return lastPlan; }, perm: function () { return perm; }, ask: askPerm, days: days,
+                       live: { sync: liveSync, state: function () { return live; } } };
 
   /* ---------- notification sounds: iOS plays custom sounds only from the app's Library/Sounds folder ---------- */
   function installSounds() {

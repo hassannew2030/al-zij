@@ -8,5 +8,6 @@ class ZijViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(ZijGeocoderPlugin())
         bridge?.registerPluginInstance(ZijAudioPlugin())
         bridge?.registerPluginInstance(ZijReviewPlugin())   // Apple's rating window (17 Dec 2026)
+        bridge?.registerPluginInstance(ZijLivePlugin())     // the prayer countdown on the Lock Screen (pending/live-activities)
     }
 }
