@@ -23,8 +23,8 @@ test('before Asr: countdown to the Asr adhan, iqamah 20 min later, ring from Dhu
   assert.equal(r.fromAt, at(2026, 12, 22, 12, 38));
   assert.equal(r.switchAt, r.adhanAt);
   assert.equal(r.state.name, 'العصر');
-  assert.equal(r.state.adhanLine, 'الأذان ٠٣:٢٥ م');
-  assert.equal(r.state.iqamaLine, 'الإقامة ٠٣:٤٥ م');
+  assert.equal(r.state.adhanLine, 'الأذان ٣:٢٥ م');
+  assert.equal(r.state.iqamaLine, 'الإقامة ٣:٤٥ م');
   assert.equal(r.tooFar, false);
 });
 
@@ -72,10 +72,10 @@ test('Friday: «الجمعة», and no iqamah unless Friday\'s own iqamah is set
 test('English, and Latin digits in Arabic', () => {
   const r = L.next({ days, now: at(2026, 12, 22, 4, 0), lang: 'en' });
   assert.equal(r.state.name, 'Fajr');
-  assert.equal(r.state.adhanLine, 'Adhan 05:33 AM');
+  assert.equal(r.state.adhanLine, 'Adhan 5:33 AM');
   assert.equal(r.state.rtl, false);
   const r2 = L.next({ days, now: at(2026, 12, 22, 4, 0), digits: 'en' });
-  assert.equal(r2.state.adhanLine, 'الأذان 05:33 ص');
+  assert.equal(r2.state.adhanLine, 'الأذان 5:33 ص');
   assert.equal(r2.state.latinDigits, true);
 });
 
@@ -95,7 +95,7 @@ test('the state stays far below Apple\'s 4 KB limit', () => {
 test('the five prayers of the next prayer\'s day, in order, with short times; Friday is «الجمعة»', () => {
   const r = L.next({ days, now: at(2026, 12, 22, 14, 0) });
   assert.deepEqual(r.state.five.map(x => x.prayer), ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']);
-  assert.deepEqual(r.state.five.map(x => x.time), ['٠٥:٣٣', '١٢:١٨', '٠٣:٢٥', '٠٥:٤٧', '٠٧:١٧']);
+  assert.deepEqual(r.state.five.map(x => x.time), ['٥:٣٣', '١٢:١٨', '٣:٢٥', '٥:٤٧', '٧:١٧']);
   assert.equal(r.state.five[2].at, r.adhanAt);
   // after Isha the next prayer is tomorrow's Fajr → tomorrow's five
   const n = L.next({ days, now: at(2026, 12, 22, 23, 0) });
@@ -103,7 +103,7 @@ test('the five prayers of the next prayer\'s day, in order, with short times; Fr
   const f = L.next({ days: [day(2026, 12, 25)], now: at(2026, 12, 25, 11, 0) });
   assert.equal(f.state.five[1].name, 'الجمعة');
   const e = L.next({ days, now: at(2026, 12, 22, 14, 0), lang: 'en' });
-  assert.equal(e.state.five[2].time, '03:25');
+  assert.equal(e.state.five[2].time, '3:25');
 });
 
 test('with the five prayers the state stays far below 4 KB, also in English', () => {
@@ -128,4 +128,14 @@ test('reminder rule: never at first launch, at most once a day, «لا تسأل�
   assert.equal(L.remind({ ...base, on: true }).show, false, 'already on');
   assert.equal(L.remind({ ...base, enabled: false }).show, false, 'off in iPhone Settings');
   assert.equal(L.remind({ ...base, supported: false }).show, false, 'iOS < 16.2 / no plugin');
+});
+
+// 24 Dec 2026 (Hassan): the hour without a leading zero, as the app writes it — «٥:٣٦» not «٠٥:٣٦»
+test('no leading zero in any Live Activity time', () => {
+  for (const hh of [3, 6, 10, 13, 16, 18, 20]) {
+    const r = L.next({ days, now: at(2026, 12, 22, hh, 0) });
+    if (r.tooFar) continue;
+    const all = [r.state.adhanLine, r.state.iqamaLine, ...r.state.five.map(x => x.time)].join(' ');
+    assert.doesNotMatch(all, /(^|\s)[0٠][0-9٠-٩]:/, 'a time starts with 0 at ' + hh + ':00 — ' + all);
+  }
 });

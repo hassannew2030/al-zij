@@ -35,29 +35,38 @@ public class ZijLivePlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    /* 24 Dec 2026 (Hassan's Lock Screen photo of 23 Dec: two identical Al-Zij activities). Opening the app could ask twice
+       at the same moment; each call found no activity yet and each started one. Now every call waits its turn in one serial
+       queue (ZijLiveQueue), and after any start or update only one Al-Zij activity is left — the rest are ended. */
     @objc func start(_ call: CAPPluginCall) {
         guard #available(iOS 16.2, *) else { call.reject("Live Activities need iOS 16.2"); return }
         guard let state = Self.state(from: call) else { call.reject("bad state"); return }
-        Task {
-            await ZijLiveRunner.endAll()
-            do { call.resolve(["id": try ZijLiveRunner.start(state)]) }
-            catch { call.reject("start failed: \(error.localizedDescription)") }
+        Task { @MainActor in
+            ZijLiveQueue.shared.run {
+                await ZijLiveRunner.endAll()
+                do { call.resolve(["id": try ZijLiveRunner.start(state)]) }
+                catch { call.reject("start failed: \(error.localizedDescription)") }
+                await ZijLiveRunner.keepOnlyOne()
+            }
         }
     }
 
     @objc func update(_ call: CAPPluginCall) {
         guard #available(iOS 16.2, *) else { call.reject("Live Activities need iOS 16.2"); return }
         guard let state = Self.state(from: call) else { call.reject("bad state"); return }
-        Task {
-            if let id = await ZijLiveRunner.update(state) { call.resolve(["id": id]); return }
-            do { call.resolve(["id": try ZijLiveRunner.start(state)]) }
-            catch { call.reject("start failed: \(error.localizedDescription)") }
+        Task { @MainActor in
+            ZijLiveQueue.shared.run {
+                await ZijLiveRunner.keepOnlyOne()
+                if let id = await ZijLiveRunner.update(state) { call.resolve(["id": id]); return }
+                do { call.resolve(["id": try ZijLiveRunner.start(state)]) }
+                catch { call.reject("start failed: \(error.localizedDescription)") }
+            }
         }
     }
 
     @objc func end(_ call: CAPPluginCall) {
         guard #available(iOS 16.2, *) else { call.resolve(); return }
-        Task { await ZijLiveRunner.endAll(); call.resolve() }
+        Task { @MainActor in ZijLiveQueue.shared.run { await ZijLiveRunner.endAll(); call.resolve() } }
     }
 
     @available(iOS 16.1, *)
@@ -110,9 +119,27 @@ enum ZijLiveRunner {
         return a.id
     }
 
+    /// more than one Al-Zij activity alive (the duplicate of 23 Dec): keep one, end the others
+    static func keepOnlyOne() async {
+        let live = Activity<ZijPrayerAttributes>.activities.filter { $0.activityState == .active || $0.activityState == .stale }
+        guard live.count > 1 else { return }
+        for a in live.dropFirst() { await a.end(nil, dismissalPolicy: .immediate) }
+    }
+
     static func endAll() async {
         for a in Activity<ZijPrayerAttributes>.activities {
             await a.end(nil, dismissalPolicy: .immediate)
         }
+    }
+}
+
+/// One call at a time: start / update / end never overlap, so two calls can never each start their own activity.
+/// (An actor would not do: it lets the next call in while the first one waits.) Each job waits for the one before it.
+@MainActor final class ZijLiveQueue {
+    static let shared = ZijLiveQueue()
+    private var tail: Task<Void, Never>?
+    func run(_ job: @escaping () async -> Void) {
+        let before = tail
+        tail = Task { await before?.value; await job() }
     }
 }

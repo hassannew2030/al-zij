@@ -30,15 +30,16 @@
         for (var i = 0; i < PRAYERS.length; i++) if (PRAYERS[i][0] === k) return EN ? PRAYERS[i][2] : PRAYERS[i][1];
         return k;
       },
-      // epoch ms → «٠٣:١٢» (the row of the five prayers: no ص / م, to fit five in the Lock Screen's width)
+      // epoch ms → «٣:١٢» (the row of the five prayers: no ص / م, to fit five in the Lock Screen's width).
+      // 24 Dec (Hassan): the hour without a leading zero, as the app writes it («٥:٣٦», not «٠٥:٣٦»)
       short: function (at, offMin) {
         var t = new Date(at + offMin * MIN), h = t.getUTCHours(), m = t.getUTCMinutes();
-        return D(pad(h % 12 || 12) + ':' + pad(m));
+        return D((h % 12 || 12) + ':' + pad(m));
       },
-      // epoch ms → «٠٣:١٢ م» on that day's own clock (offMin = minutes east of UTC)
+      // epoch ms → «٣:١٢ م» on that day's own clock (offMin = minutes east of UTC)
       clock: function (at, offMin) {
         var t = new Date(at + offMin * MIN), h = t.getUTCHours(), m = t.getUTCMinutes();
-        return D(pad(h % 12 || 12) + ':' + pad(m)) + ' ' + (h < 12 ? (EN ? 'AM' : 'ص') : (EN ? 'PM' : 'م'));
+        return D((h % 12 || 12) + ':' + pad(m)) + ' ' + (h < 12 ? (EN ? 'AM' : 'ص') : (EN ? 'PM' : 'م'));
       },
       adhan: EN ? 'Adhan' : 'الأذان',
       iqama: EN ? 'Iqamah' : 'الإقامة',
