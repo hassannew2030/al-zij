@@ -22,6 +22,27 @@
         "jumuah": "13:45"
       },
       "retrieved_at": "no WebFetch retrieved_at note; page clock showed 10:20 AM Adelaide on Thursday, December 24, 2026 (Jumuah khutbah/start 13:35)"
+    },
+    {
+      "date": "2026-12-25",
+      "status": "ok",
+      "adhan": {
+        "fajr": "04:13",
+        "sunrise": "06:00",
+        "dhuhr": "13:15",
+        "asr": "18:18",
+        "maghrib": "20:31",
+        "isha": "22:18"
+      },
+      "iqamah": {
+        "fajr": "04:45",
+        "asr": "18:28",
+        "maghrib": "20:41",
+        "isha": "22:28",
+        "jumuah": "13:45"
+      },
+      "note": "Friday: page body lists Jumuah (start 13:35, iqamah 13:45) instead of Dhuhr; dhuhr adhan 13:15 taken from the page's own meta description; no Dhuhr iqamah shown",
+      "retrieved_at": "no WebFetch retrieved_at note; page clock showed 10:20 AM Adelaide on Friday, December 25, 2026 (15 Rajab 1448)"
     }
   ]
 }
