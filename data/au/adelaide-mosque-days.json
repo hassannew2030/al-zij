@@ -64,6 +64,12 @@
         "jumuah": "13:45"
       },
       "retrieved_at": "no WebFetch retrieved_at note; page clock showed 3:42 PM Adelaide on Saturday, December 26, 2026 (16 Rajab 1448) (Jumuah start 13:35)"
+    },
+    {
+      "date": "2026-12-27",
+      "status": "stale",
+      "page_date": "Saturday, December 26, 2026 (16 Rajab 1448)",
+      "retrieved_at": "retrieved_at: 2026-12-26 05:12 UTC (stored copy)"
     }
   ]
 }
