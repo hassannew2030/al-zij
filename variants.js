@@ -307,11 +307,13 @@
     return (c ? '<img alt="" src="' + c.url + '">' : moonSvg2(ph)) + '<div class="nm">' + (c ? c.name : (EN ? 'Moon' : 'القمر')) + '</div><div class="pp">' + pct + '</div>' + (ev ? '<div class="ev">' + ev + '</div>' : '');
   }
   // «ساعة و٢٠ دقيقة» — Arabic counting: 1 · 2 (dual) · 3–10 (plural) · 11+ (singular)
-  function inWords(h, m) {
+  // 24 Dec (Hassan): after «بقي على أذان …» / «مضى على …» the duration is the subject, so the dual is nominative — «ساعتان»، «دقيقتان»;
+  // after «… بعد» it stays genitive — «بعد ساعتين»
+  function inWords(h, m, nom) {
     if (window.ZIJ_LANG === 'en') return !h && !m ? 'less than a minute' : [h ? h + ' h' : '', m ? m + ' min' : ''].filter(Boolean).join(' ');
     var w = function (n, one, two, few) { return n === 1 ? one : n === 2 ? two : dgt(n) + ' ' + (n <= 10 ? few : one); };
     if (!h && !m) return 'أقل من دقيقة';
-    var hs = h ? w(h, 'ساعة', 'ساعتين', 'ساعات') : '', ms = m ? w(m, 'دقيقة', 'دقيقتين', 'دقائق') : '';
+    var hs = h ? w(h, 'ساعة', nom ? 'ساعتان' : 'ساعتين', 'ساعات') : '', ms = m ? w(m, 'دقيقة', nom ? 'دقيقتان' : 'دقيقتين', 'دقائق') : '';
     return hs && ms ? hs + ' و' + ms : hs || ms;
   }
   function origEls() {
@@ -453,7 +455,7 @@
     // 19 Nov 18:31: «العشاء بعد ٥٧ دقيقة», not «٥٧:٠١» that reads like a clock time
     try { var lb2 = $('hLbl'), cd2 = $('hCd'), raw2 = String(cd2 ? cd2.textContent : '').replace(/[٠-٩]/g, function (x) { return x.charCodeAt(0) - 1632; });
       if (lb2 && lb2.textContent && /^\d+(:\d{2}){1,2}$/.test(raw2.trim())) { var pp = raw2.trim().split(':').map(Number), HH = pp.length === 3 ? pp[0] : 0, MM = pp.length === 3 ? pp[1] : pp[0];
-        txt = lb2.textContent.trim() + ' ' + inWords(HH, MM); } } catch (e) {}
+        txt = lb2.textContent.trim() + ' ' + inWords(HH, MM, /^(بقي|بقى|مضى)/.test(lb2.textContent.trim())); } } catch (e) {}
     return txt.trim();
   }
 
