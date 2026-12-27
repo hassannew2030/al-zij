@@ -70,6 +70,11 @@
       "status": "stale",
       "page_date": "Saturday, December 26, 2026 (16 Rajab 1448)",
       "retrieved_at": "retrieved_at: 2026-12-26 05:12 UTC (stored copy)"
+    },
+    {
+      "date": "2026-12-28",
+      "status": "unread",
+      "reason": "WebFetch refused twice with PROVENANCE_REQUIRED: \"The permission request for this URL was not answered in time. Do not retry. Continue without this page and report the blocked URL in your findings.\" (retry: \"The user did not answer an earlier permission request in time, so the request for this URL was not sent to them. ...\")"
     }
   ]
 }
