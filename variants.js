@@ -293,17 +293,19 @@
     window.zijLoadMod('sky', function (w) { var n = 0; (function go() {
       var c = null; try { c = w.zijMoonCard && w.zijMoonCard(152); } catch (e) {}
       if (!c) { if (++n < 40) setTimeout(go, 500); else moonAsked = false; return; }
-      c.b = Math.floor(Date.now() / 108e5); try { localStorage.setItem(MK, JSON.stringify(c)); } catch (e) {} moonAsked = false; lastMoon = ''; tick(); })(); });   // asked again when the three hours are up
+      c.b = Math.floor(Date.now() / 108e5); try { localStorage.setItem(MK, JSON.stringify(c)); } catch (e) {} moonAsked = false; ['oMn', 'zMn'].forEach(function (i) { var e = document.getElementById(i); if (e) e.removeAttribute('data-mk'); }); tick(); })(); });   // asked again when the three hours are up
   }
-  var lastMoon = '';
-  function moonHtml(ph, f) {
+  /* 27 Dec (Hassan: «صورة القمر دائما فيها مشكلة»): each moon box keeps the key of what it shows on itself, not in one shared
+     variable — the shared one let the second box get nothing, and a box drawn anew (the date block rebuilt) stayed empty, with
+     not even the name, until the key changed hours later */
+  function moonHtml(ph, f, el) {
     var EN = window.ZIJ_LANG === 'en', c = moonCache(), pct = dgt(Math.round(f * 100)) + (EN ? '%' : '٪'), ev = '';
     if (!c) { setTimeout(askMoon, 1500); c = moonCache(true); }
     if (c && c.ev && c.ev.t > Date.now()) { var d = new Date(c.ev.t + ((window.observer && observer.tz) || 0) * 36e5), h = d.getUTCHours(), m = d.getUTCMinutes();
       var tmr = new Date(Date.now() + ((window.observer && observer.tz) || 0) * 36e5).getUTCDate() !== d.getUTCDate();   // 16 Dec: after midnight it is tomorrow's — said so (the More panel says «لا يغرب اليوم»)
       ev = (c.ev.k === 'rise' ? (EN ? 'Rises ' : 'يشرق ') : (EN ? 'Sets ' : 'يغرب ')) + (tmr && !EN ? 'غدًا ' : '') + dgt(h % 12 || 12) + ':' + dgt(String(m).padStart(2, '0')) + ' ' + (EN ? (h < 12 ? 'AM' : 'PM') : (h < 12 ? 'ص' : 'م')) + (tmr && EN ? ' (tomorrow)' : ''); }
     var key = (c ? c.url.length + '|' + c.b : 'svg') + '|' + pct + '|' + ev + '|' + (EN ? 1 : 0);
-    if (key === lastMoon) return null; lastMoon = key;
+    if (!el || el.getAttribute('data-mk') === key) return null; el.setAttribute('data-mk', key);
     return (c ? '<img alt="" src="' + c.url + '">' : moonSvg2(ph)) + '<div class="nm">' + (c ? c.name : (EN ? 'Moon' : 'القمر')) + '</div><div class="pp">' + pct + '</div>' + (ev ? '<div class="ev">' + ev + '</div>' : '');
   }
   // «ساعة و٢٠ دقيقة» — Arabic counting: 1 · 2 (dual) · 3–10 (plural) · 11+ (singular)
@@ -373,7 +375,7 @@
     setTxt('oSc', ':' + dgt(String(d.getSeconds()).padStart(2, '0')));
     setTxt('oPd', period());
     try { if ($('oMn') && typeof Ephemeris !== 'undefined' && Ephemeris.moonPhase) { var ph = Ephemeris.moonPhase(d), f = ph.illum != null ? ph.illum : 0.5; if (f > 1) f = f / 100;
-        var mh = moonHtml(ph, f); if (mh !== null) $('oMn').innerHTML = mh; } } catch (e) {}
+        var mh = moonHtml(ph, f, $('oMn')); if (mh !== null) $('oMn').innerHTML = mh; } } catch (e) {}
     origFitWire(); if (d.getSeconds() % 5 === 0 || !origTick.done) { origTick.done = true; origFit(); if (window.zijFitLen) window.zijFitLen(); }
   }
   function tick() {
@@ -404,7 +406,7 @@
         var f = ph.illum != null ? ph.illum : 0.5;
         if (f > 1) f = f / 100;
         var waxing = ph.waxing != null ? ph.waxing : (ph.age != null ? ph.age < 14.77 : true);
-        var mh = moonHtml(ph, f); if (mh !== null) $('zMn').innerHTML = mh;
+        var mh = moonHtml(ph, f, $('zMn')); if (mh !== null) $('zMn').innerHTML = mh;
       } else if ($('zMn')) { var mt = $('glMoonTxt'); $('zMn').textContent = mt ? mt.textContent : ''; }
     } catch (e) {}
     try { var d = new Date(), h = d.getHours() % 12 + d.getMinutes() / 60, m = d.getMinutes();
