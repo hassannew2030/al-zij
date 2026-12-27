@@ -80,6 +80,30 @@
     try { var App = P('App'); if (App && App.addListener) App.addListener('appStateChange', function (st) { on(!!(st && st.isActive)); }); } catch (e) {}
   }
 
+  /* ---- E · 27 Dec 2026 (Hassan: a new phone showed the old page until the app was opened a second time) ----
+     The first launch after installing runs the copy bundled in the store build, which can be days or weeks older than the site.
+     Once per installation, the newer snapshot made during that first launch is switched to at once instead of at the next opening,
+     at a quiet moment only: the welcome screens finished, the location question answered (or a place set by hand), the app on
+     screen, no sound playing, and nothing touched for 3 s. The switch reloads from files already on the phone (no network), so it
+     takes about a second. If no quiet moment comes within 10 minutes, nothing is forced: the next opening switches as before. */
+  function firstNow(s) {
+    if (CFG.snapshot || !WV || LS.get('zijLiveFirst')) return;
+    LS.set('zijLiveFirst', String(s.build));
+    var t0 = Date.now(), lastTouch = Date.now();
+    ['pointerdown', 'keydown', 'touchstart'].forEach(function (e) { document.addEventListener(e, function () { lastTouch = Date.now(); }, true); });
+    var playing = function () { return [].some.call(document.querySelectorAll('audio,video'), function (a) { return !a.paused; }); };
+    (function wait() {
+      if (Date.now() - t0 > 10 * 60e3) { log('first-launch switch: no quiet moment — left to the next opening'); return; }
+      var settled = LS.get('zijWelcomed') === '1' && (LS.get('zijLocDenied') !== null || LS.get('zijLockByUser') === '1');
+      if (!settled || document.visibilityState !== 'visible' || playing() || Date.now() - lastTouch < 3000) { setTimeout(wait, 1000); return; }
+      var r = readySnap();
+      if (!r || sessionStorage.getItem('zijLiveSwitch') === String(r.build)) return;
+      try { sessionStorage.setItem('zijLiveSwitch', String(r.build)); } catch (e) {}
+      log('first launch: switching to', r.build, 'now');
+      WV.setServerBasePath({ path: r.path }).catch(function (e) { log('switch failed', e && e.message); });
+    })();
+  }
+
   /* ---- C · look for a newer build on the site and prepare it for the next launch ---- */
   function getText(url) {
     return fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
@@ -153,6 +177,7 @@
           snap = { build: target, path: path, native: CFG.native, at: Date.now() };
           LS.set(KEY, JSON.stringify(snap));
           log('snapshot', target, 'ready for the next launch');
+          firstNow(snap);
           // remove older snapshots, never the one this page might be running from
           if (old && old.build && old.build !== target && String(old.build) !== String(CFG.snapshot || '')) {
             FS.rmdir({ path: ROOT + '/' + old.build, directory: DIR, recursive: true }).catch(function () {});
