@@ -1,56 +1,56 @@
 {
- "utc": "2026-12-27 22:57:28",
+ "utc": "2026-12-28 02:55:57",
  "limit_s": 2.0,
  "ntp": {
   "time.apple.com": {
-   "offset": -0.0005,
-   "delay": 0.0018
+   "offset": -0.0013,
+   "delay": 0.0071
   },
   "time.google.com": {
-   "offset": -0.0008,
-   "delay": 0.0046
+   "offset": -0.0015,
+   "delay": 0.0026
   }
  },
  "https": {
   "alzijapp.com": {
    "ok": true,
-   "lo": -0.033,
-   "hi": 0.093,
+   "lo": -0.023,
+   "hi": 0.105,
    "samples": 12,
    "rtt_min": 0.003,
    "rtt_median": 0.004
   },
   "apple": {
    "ok": true,
-   "lo": -0.085,
-   "hi": 0.039,
+   "lo": -0.124,
+   "hi": 0.078,
    "samples": 12,
    "rtt_min": 0.003,
-   "rtt_median": 0.003
+   "rtt_median": 0.0045000000000000005
   },
   "google": {
    "ok": true,
-   "lo": -0.101,
-   "hi": 0.028,
+   "lo": -0.052,
+   "hi": 0.072,
    "samples": 12,
-   "rtt_min": 0.002,
+   "rtt_min": 0.003,
    "rtt_median": 0.003
   }
  },
  "alzijapp_minus_true": {
-  "lo": -0.032,
-  "hi": 0.094,
+  "lo": -0.022,
+  "hi": 0.106,
   "reference": "NTP (time.apple.com, time.google.com)"
  },
  "verdict": "ok",
  "others_minus_true": {
   "apple": [
-   -0.084,
-   0.04
+   -0.123,
+   0.079
   ],
   "google": [
-   -0.1,
-   0.029
+   -0.051,
+   0.073
   ]
  }
 }
