@@ -91,6 +91,11 @@
         "jumuah": "13:45"
       },
       "retrieved_at": "no WebFetch retrieved_at note; page clock showed 10:48 AM Adelaide on Monday, December 28, 2026 (18 Rajab 1448) (Jumuah start 13:35)"
+    },
+    {
+      "date": "2026-12-29",
+      "status": "unread",
+      "reason": "WebFetch PROVENANCE_REQUIRED (2 attempts): 1st: \"The permission request for this URL was not answered in time. Do not retry. Continue without this page and report the blocked URL in your findings.\" 2nd: \"The user did not answer an earlier permission request in time, so the request for this URL was not sent to them. Do not retry. Continue without this page and report the blocked URL in your findings.\""
     }
   ]
 }
