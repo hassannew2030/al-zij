@@ -115,8 +115,10 @@
     },
     {
       "date": "2026-12-30",
-      "status": "unread",
-      "reason": "WebFetch PROVENANCE_REQUIRED (2 attempts): \"The permission request for this URL was not answered in time. Do not retry.\" then \"The user did not answer an earlier permission request in time, so the request for this URL was not sent to them. Do not retry.\""
+      "status": "stale",
+      "page_date": "Tuesday, December 29, 2026 (19 Rajab 1448)",
+      "retrieved_at": "retrieved_at: 2026-12-29 00:45 UTC (stored copy); page clock 11:15 AM",
+      "note": "earlier unattended attempts refused with PROVENANCE_REQUIRED; retry after Hassan approved served only the stored 29 Dec copy"
     }
   ]
 }
