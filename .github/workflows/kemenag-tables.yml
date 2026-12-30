@@ -1,0 +1,29 @@
+# Indonesia (30 Dec 2026, Hassan «ابدأ»): download the OFFICIAL Kemenag (Ditjen Bimas Islam) prayer tables
+# (bimasislam.kemenag.go.id) — as jakim-tables.yml does for Malaysia. Runs on GitHub's machine (the work container
+# cannot reach the site). Step 1 = Jakarta only, on the side branch pending/id-tables; nothing goes to main.
+name: Kemenag tables
+on:
+  workflow_dispatch:
+    inputs:
+      only: { description: 'KOTA JAKARTA, or ALL', default: 'KOTA JAKARTA' }
+  push:
+    branches: [pending/id-tables]
+    paths: ['.github/workflows/kemenag-tables.yml', 'tools/kemenag_fetch.py']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        env:
+          ONLY: ${{ github.event.inputs.only || 'KOTA JAKARTA' }}
+        run: python3 tools/kemenag_fetch.py || echo 'script error (see log)'
+      - name: Commit to this branch only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add data/id/raw
+          git commit -m "Kemenag official tables: raw download [skip ci]" || echo 'nothing new'
+          git push origin HEAD:${GITHUB_REF_NAME}
