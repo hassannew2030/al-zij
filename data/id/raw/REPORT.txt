@@ -1,0 +1,3 @@
+provinsi: 200, 38 provinces
+kabko DAERAH KHUSUS IBUKOTA JAKARTA: 200, 6
+monthly requests: 0, saved full months: 0, missing: 0
