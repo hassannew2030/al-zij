@@ -1,75 +1,66 @@
 #!/usr/bin/env python3
-"""Indonesia step 1 (Hassan 30 Dec 2026: «ابدأ»): download the OFFICIAL Kemenag (Ditjen Bimas Islam) prayer
-tables from bimasislam.kemenag.go.id, as JAKIM's are downloaded for Malaysia. Runs on GitHub's machine (the work
-container cannot reach the site). Discovery mode: every page and answer is saved untouched under data/id/raw/,
-with a REPORT.txt, so nothing is guessed. ONLY env picks what to fetch (default: Jakarta only)."""
-import os, re, json, time, html
-import urllib.request, urllib.parse, http.cookiejar
+"""Indonesia (Hassan 30 Dec 2026: «ابدأ»): download the OFFICIAL Kemenag prayer tables — SIHAT (Sistem Informasi
+Hisab Rukyat, Kementerian Agama RI), as served by the official page bimasislam.kemenag.go.id/jadwal-sholat
+(its own note: «angkanya sama dengan sihat.kemenag.go.id»). Same endpoints the page itself calls:
+  /api/sihat/provinsi · /api/sihat/kabko?prov= · /api/sihat/jadwal?prov=&kabko=&thn=&bln=MM   (each with &v=2)
+Runs on GitHub's machine (the work container cannot reach the site). Answers are saved untouched under data/id/raw/.
+ONLY: 'KOTA JAKARTA' (default, step 1) or 'ALL'."""
+import os, re, json, time, urllib.request, urllib.parse
 
-BASE = 'https://bimasislam.kemenag.go.id'
+BASE = 'https://bimasislam.kemenag.go.id/api/sihat/'
 OUT = 'data/id/raw'
-DISC = os.path.join(OUT, '_discovery')
 YEARS = [int(y) for y in os.environ.get('YEARS', '2026 2027').split()]
-ONLY = os.environ.get('ONLY', 'KOTA JAKARTA').strip().upper()   # 'ALL' = every kabupaten/kota
+ONLY = os.environ.get('ONLY', 'KOTA JAKARTA').strip().upper()
 UA = 'Mozilla/5.0 (Al-Zij prayer app; alzijapp.com)'
-os.makedirs(DISC, exist_ok=True)
+os.makedirs(OUT, exist_ok=True)
 report = []
-def log(s): print(s); report.append(s)
-
-cj = http.cookiejar.CookieJar()
-op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
-def req(path, data=None, ajax=False):
-    url = path if path.startswith('http') else BASE + path
-    h = {'User-Agent': UA, 'Referer': BASE + '/jadwalshalat'}
-    if ajax: h['X-Requested-With'] = 'XMLHttpRequest'
-    body = urllib.parse.urlencode(data).encode() if data is not None else None
+def log(s): print(s, flush=True); report.append(s)
+def get(path, **q):
+    q['v'] = 2
+    url = BASE + path + '?' + urllib.parse.urlencode(q)
+    last = ''
     for attempt in range(3):
         try:
-            r = op.open(urllib.request.Request(url, data=body, headers=h), timeout=60)
+            r = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/json',
+                 'Referer': 'https://bimasislam.kemenag.go.id/jadwal-sholat'}), timeout=60)
             return r.status, r.read().decode('utf-8', 'replace')
         except urllib.error.HTTPError as e:
-            return e.code, e.read().decode('utf-8', 'replace')
+            last = f'HTTP {e.code}'; body = e.read().decode('utf-8', 'replace')
+            if e.code < 500: return e.code, body
         except Exception as e:
-            err = repr(e); time.sleep(3)
-    return 0, err
-def save(name, text):
-    with open(os.path.join(DISC, name), 'w', encoding='utf-8') as f: f.write(text)
-def options(text):
-    return [(v, html.unescape(re.sub('<[^>]+>', '', t)).strip())
-            for v, t in re.findall(r'<option[^>]*value="([^"]*)"[^>]*>(.*?)</option>', text, re.S) if v]
+            last = repr(e)
+        time.sleep(5)
+    return 0, last
 def slug(s): return re.sub(r'[^A-Z0-9]+', '-', s.upper()).strip('-')
 
-st, page = req('/jadwalshalat'); save('jadwalshalat.html', page)
-log(f'GET /jadwalshalat -> {st}, {len(page)} chars')
-# save the page's own scripts and every ajax path it names, so the real endpoints can be read if these differ
-for p in sorted(set(re.findall(r'["\'](/?(?:[\w./-]*ajax/[\w./-]+))["\']', page))): log(f'ajax path in page: {p}')
-for i, js in enumerate(sorted(set(re.findall(r'<script[^>]+src="([^"]+)"', page)))[:30]):
-    if 'kemenag' in js or js.startswith('/') or not js.startswith('http'):
-        s2, t = req(js if js.startswith('http') else urllib.parse.urljoin(BASE + '/', js))
-        save(f'script-{i}.js.txt', f'// {js}\n' + t)
-        for p in sorted(set(re.findall(r'["\'](/?[\w./-]*ajax/[\w./-]+)["\']', t))): log(f'ajax path in {js}: {p}')
-provs = options(page)
-log(f'options on page: {len(provs)}')
-json.dump(provs, open(os.path.join(DISC, 'provinces.json'), 'w'), ensure_ascii=False, indent=1)
-
-done = 0
-for pv, pname in provs:
-    if ONLY != 'ALL' and 'JAKARTA' not in pname.upper() and ONLY not in pname.upper(): continue
-    st, kab = req('/ajax/getKabkoshalat', {'x': pv}, ajax=True)
-    save(f'kabko-{slug(pname)}.html', kab)
-    ks = options(kab)
-    log(f'kabko {pname}: {st}, {len(ks)} options')
-    for kv, kname in ks:
-        if ONLY != 'ALL' and kname.upper() != ONLY: continue
-        d = os.path.join(OUT, slug(pname)); os.makedirs(d, exist_ok=True)
+st, t = get('provinsi'); open(os.path.join(OUT, 'provinsi.json'), 'w', encoding='utf-8').write(t)
+provs = (json.loads(t).get('data') or []) if st == 200 else []
+log(f'provinsi: {st}, {len(provs)} provinces')
+done = full = 0; short = []
+for p in provs:
+    if ONLY != 'ALL' and 'JAKARTA' not in p['name'].upper(): continue
+    st, t = get('kabko', prov=p['id'])
+    d = os.path.join(OUT, slug(p['name'])); os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, 'kabko.json'), 'w', encoding='utf-8').write(t)
+    ks = (json.loads(t).get('data') or []) if st == 200 else []
+    log(f"kabko {p['name']}: {st}, {len(ks)}")
+    for k in ks:
+        if ONLY != 'ALL' and k['name'].strip().upper() != ONLY: continue
         for y in YEARS:
             for m in range(1, 13):
-                st, t = req('/ajax/getShalatbln', {'x': pv, 'y': kv, 'bln': m, 'thn': y}, ajax=True)
-                f = os.path.join(d, f'{slug(kname)}-{y}-{m:02d}.json')
-                open(f, 'w', encoding='utf-8').write(t)
-                try: n = len((json.loads(t).get('data') or {}))
+                f = os.path.join(d, f"{slug(k['name'])}-{y}-{m:02d}.json")
+                if os.path.exists(f):
+                    try:
+                        if len(json.load(open(f)).get('data') or {}) >= 28: continue
+                    except Exception: pass
+                st, t = get('jadwal', prov=p['id'], kabko=k['id'], thn=y, bln=f'{m:02d}')
+                try: n = len(json.loads(t).get('data') or {})
                 except Exception: n = -1
-                log(f'  {kname} {y}-{m:02d}: {st}, {len(t)} chars, days={n}')
-                done += 1; time.sleep(1)
-log(f'monthly answers saved: {done}')
+                if n >= 28: open(f, 'w', encoding='utf-8').write(t); full += 1
+                else: short.append(f"{k['name']} {y}-{m:02d} ({st}, {n})")
+                done += 1
+                if ONLY != 'ALL': log(f"  {k['name']} {y}-{m:02d}: {st}, days={n}")
+                time.sleep(1)
+log(f'monthly requests: {done}, saved full months: {full}, missing: {len(short)}')
+for s in short[:200]: log('  missing ' + s)
 open(os.path.join(OUT, 'REPORT.txt'), 'w', encoding='utf-8').write('\n'.join(report) + '\n')
