@@ -4,13 +4,13 @@ Hisab Rukyat, Kementerian Agama RI), as served by the official page bimasislam.k
 (its own note: «angkanya sama dengan sihat.kemenag.go.id»). Same endpoints the page itself calls:
   /api/sihat/provinsi · /api/sihat/kabko?prov= · /api/sihat/jadwal?prov=&kabko=&thn=&bln=MM   (each with &v=2)
 Runs on GitHub's machine (the work container cannot reach the site). Answers are saved untouched under data/id/raw/.
-ONLY: 'KOTA JAKARTA' (default, step 1) or 'ALL'."""
+ONLY: 'JAKARTA' (default, step 1 = all of DKI Jakarta) or 'ALL'."""
 import os, re, json, time, urllib.request, urllib.parse
 
 BASE = 'https://bimasislam.kemenag.go.id/api/sihat/'
 OUT = 'data/id/raw'
 YEARS = [int(y) for y in os.environ.get('YEARS', '2026 2027').split()]
-ONLY = os.environ.get('ONLY', 'KOTA JAKARTA').strip().upper()
+ONLY = os.environ.get('ONLY', 'JAKARTA').strip().upper()   # a province-name part, or ALL
 UA = 'Mozilla/5.0 (Al-Zij prayer app; alzijapp.com)'
 os.makedirs(OUT, exist_ok=True)
 report = []
@@ -38,14 +38,13 @@ provs = (json.loads(t).get('data') or []) if st == 200 else []
 log(f'provinsi: {st}, {len(provs)} provinces')
 done = full = 0; short = []
 for p in provs:
-    if ONLY != 'ALL' and 'JAKARTA' not in p['name'].upper(): continue
+    if ONLY != 'ALL' and ONLY not in p['name'].upper(): continue
     st, t = get('kabko', prov=p['id'])
     d = os.path.join(OUT, slug(p['name'])); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, 'kabko.json'), 'w', encoding='utf-8').write(t)
     ks = (json.loads(t).get('data') or []) if st == 200 else []
     log(f"kabko {p['name']}: {st}, {len(ks)}")
     for k in ks:
-        if ONLY != 'ALL' and k['name'].strip().upper() != ONLY: continue
         for y in YEARS:
             for m in range(1, 13):
                 f = os.path.join(d, f"{slug(k['name'])}-{y}-{m:02d}.json")

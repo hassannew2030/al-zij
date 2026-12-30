@@ -5,7 +5,7 @@ name: Kemenag tables
 on:
   workflow_dispatch:
     inputs:
-      only: { description: 'KOTA JAKARTA, or ALL', default: 'KOTA JAKARTA' }
+      only: { description: 'a province name part (JAKARTA), or ALL', default: 'JAKARTA' }
   push:
     branches: [pending/id-tables]
     paths: ['.github/workflows/kemenag-tables.yml', 'tools/kemenag_fetch.py']
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download
         env:
-          ONLY: ${{ github.event.inputs.only || 'KOTA JAKARTA' }}
+          ONLY: ${{ github.event.inputs.only || 'JAKARTA' }}
         run: python3 tools/kemenag_fetch.py || echo 'script error (see log)'
       - name: Commit to this branch only
         run: |
