@@ -139,6 +139,11 @@
       "status": "stale",
       "page_date": "Wednesday, December 30, 2026 (20 Rajab 1448)",
       "retrieved_at": "2026-12-30 08:15 UTC (stored copy)"
+    },
+    {
+      "date": "2027-01-01",
+      "status": "unread",
+      "reason": "WebFetch refused https://masjidbox.com/prayer-times/adelaide-city-mosque twice: {\"error_type\":\"PROVENANCE_REQUIRED\",\"source\":\"target\",\"message\":\"The permission request for this URL was not answered in time. Do not retry. Continue without this page and report the blocked URL in your findings.\"} (retry: \"The user did not answer an earlier permission request in time, so the request for this URL was not sent to them.\"); the masjidbox URL did not appear in the WebSearch results"
     }
   ]
 }
