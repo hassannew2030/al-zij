@@ -4282,9 +4282,10 @@ class Observer {
       // the mosque itself publishes, reckoned at the mosque. Mosque offsets still apply on top.
       if (window.zijAU && !polar){
         const C = zijAU.at(this.lat, this.lon);
-        if (C && C.key===this.activeMethod() && C.pt){
-          const o = key => (_off[key]||0)/60, tz = this.tzAt(d), ld = new Date(d.getTime() + tz*3600000);
-          const T = zijAU.pt(C, ld.getUTCFullYear(), ld.getUTCMonth()+1, ld.getUTCDate(), tz);
+        const tz = this.tzAt(d), ld = new Date(d.getTime() + tz*3600000), Y = ld.getUTCFullYear(), Mo = ld.getUTCMonth()+1, Dd = ld.getUTCDate();
+        if (C && C.key===this.activeMethod() && C.pt && !zijAU.row(C, Y, Mo, Dd)){   // a day in the published table: the table rules (below)
+          const o = key => (_off[key]||0)/60;
+          const T = zijAU.pt(C, Y, Mo, Dd, tz);
           return { fajr: T.fajr+o('fajr'), sunrise: T.sunrise, dhuhr: T.dhuhr+o('dhuhr'), asr: T.asr+o('asr'), maghrib: T.maghrib+o('maghrib'), isha: T.isha+o('isha'),
                    noon, est, polar, method:this.activeMethod(), au:{ table:false, ar:C.src.ar, en:C.src.en } };
         }
