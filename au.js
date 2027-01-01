@@ -12,8 +12,15 @@
      (Apr 2025, Jun, Oct ×2, Nov, Dec 2026): Fajr 18.5°, Isha 17° +2 min, Shafi'i Asr +1.5, Dhuhr +3, Maghrib +1.5 (nearest minute).
      26 of 30 times to the minute at Bankstown, all within one minute (only six days were published with a date — to be
      confirmed against a full table, #198). Lakemba Mosque's table was not used: its Asr follows no sun rule.
-   · Melbourne — Islamic Council of Victoria: one day (19 Nov 2026) matched the default within a minute, so no entry.
-   A city's rule applies within its radius of the city's centre; the two radii do not overlap. */
+   · Melbourne — (Hassan 1 Jan 2027: «اعتمد المسجد» — a mosque's own times win over a general table) the Albanian
+     Australian Islamic Society mosque, Carlton North, Melbourne's oldest: its own January 2027 month (31 days, athanplus
+     page of the mosque): Fajr 18°, Isha 17° −15 min, Shafi'i Asr, no other minutes, nearest minute. Fajr 30/31, sunrise
+     29/31, Dhuhr 30/31, Asr 28/31, Maghrib 31/31, Isha 30/31, every miss one minute. (In Dec 2026 its Isha was 17° with
+     no minus — the −15 is the mosque's current practice; the monthly search re-checks it.)
+   · Adelaide — Adelaide City Mosque (Central Adelaide Mosque, 1888, Australia's oldest), its own masjidbox page, seven
+     days read 24 Dec 2026 – 1 Jan 2027: Fajr 18°, Isha 18°, Hanafi Asr (shadow twice), no extra minutes, nearest minute.
+     40 of 42 times to the minute, the other two within one minute.
+   A city's rule applies within its radius of the city's centre; the radii do not overlap. */
 window.zijAU = (function(){
   const C = [
     { key:'AU_CANBERRA', ar:'كانبرا — جمعية مسجد كانبرا', en:'Canberra — Islamic Society of ACT',
@@ -31,7 +38,13 @@ window.zijAU = (function(){
       student:{ fajr:18.0, isha:17.05, sunrise:[1.6,-0.5], maghrib:[1.9,-1.0], dhuhr:5.0, asr:0.0 } },
     { key:'AU_SYDNEY', ar:'سيدني — دار الفتوى', en:'Sydney — Darulfatwa',
       lat:-33.8688, lon:151.2093, km:75,
-      m:{ fajr:18.5, isha:17, adj:{ dhuhr:3, asr:1.5, maghrib:1.5, isha:2 }, aladhan:3 } }
+      m:{ fajr:18.5, isha:17, adj:{ dhuhr:3, asr:1.5, maghrib:1.5, isha:2 }, aladhan:3 } },
+    { key:'AU_MELBOURNE', ar:'ملبورن — مسجد كارلتون نورث', en:'Melbourne — Carlton North Mosque',
+      lat:-37.8136, lon:144.9631, km:75,
+      m:{ fajr:18, isha:17, adj:{ isha:-15 }, aladhan:3 } },
+    { key:'AU_ADELAIDE', ar:'أديلايد — مسجد أديلايد المركزي', en:'Adelaide — Adelaide City Mosque',
+      lat:-34.9285, lon:138.6007, km:60,
+      m:{ fajr:18, isha:18, asr:2, aladhan:3 } }
   ];
   const R = Math.PI/180;
   const km = (a,b,c,d) => { const x = Math.sin((c-a)*R/2)**2 + Math.cos(a*R)*Math.cos(c*R)*Math.sin((d-b)*R/2)**2; return 12742*Math.asin(Math.sqrt(x)); };

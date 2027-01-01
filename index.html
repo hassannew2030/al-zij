@@ -961,6 +961,8 @@ window.ZIJ_CN={day:['يوم واحد','يومان','يومين','أيام','يو
 "جمعية مسجد كانبرا": "Islamic Society of ACT",
 "دار الفتوى": "Darulfatwa",
 "سيدني — دار الفتوى": "Sydney — Darulfatwa",
+"ملبورن — مسجد كارلتون نورث": "Melbourne — Carlton North Mosque",
+"أديلايد — مسجد أديلايد المركزي": "Adelaide — Adelaide City Mosque",
 "الوضع": "Mode",
 "الوقت": "Time",
 "الوقت الآن": "Time now",
@@ -5736,7 +5738,7 @@ function toggleAdhanLog(){
   if (on){ alInitControls(); alRender(); alTick(new Date()); alShowOffsetStatus(); if (panel.scrollIntoView) panel.scrollIntoView({behavior:'smooth', block:'start'}); }
 }
 // ===== اختيار طريقة حساب الصلاة (أم القرى افتراضيًا) =====
-const CALC_NAMES = { AUTO:'تلقائي حسب البلد', UMM_AL_QURA:'أم القرى', EGYPT:'الهيئة المصرية', MWL:'رابطة العالم الإسلامي', ISNA:'أمريكا الشمالية', KARACHI:'كراتشي', DUBAI:'دبي', KUWAIT:'الكويت', QATAR:'قطر', RUSSIA:'روسيا', SINGAPORE:'سنغافورة وماليزيا وإندونيسيا', JAKIM:'ماليزيا (JAKIM)', MOROCCO:'المملكة المغربية', TUNISIA:'تونس', TURKEY:'تركيا (ديانت)', JORDAN:'الأردن', FRANCE:'فرنسا (اتحاد المنظمات الإسلامية)', AU_CANBERRA:'كانبرا — جمعية مسجد كانبرا', AU_SYDNEY:'سيدني — دار الفتوى' };
+const CALC_NAMES = { AUTO:'تلقائي حسب البلد', UMM_AL_QURA:'أم القرى', EGYPT:'الهيئة المصرية', MWL:'رابطة العالم الإسلامي', ISNA:'أمريكا الشمالية', KARACHI:'كراتشي', DUBAI:'دبي', KUWAIT:'الكويت', QATAR:'قطر', RUSSIA:'روسيا', SINGAPORE:'سنغافورة وماليزيا وإندونيسيا', JAKIM:'ماليزيا (JAKIM)', MOROCCO:'المملكة المغربية', TUNISIA:'تونس', TURKEY:'تركيا (ديانت)', JORDAN:'الأردن', FRANCE:'فرنسا (اتحاد المنظمات الإسلامية)', AU_CANBERRA:'كانبرا — جمعية مسجد كانبرا', AU_SYDNEY:'سيدني — دار الفتوى', AU_MELBOURNE:'ملبورن — مسجد كارلتون نورث', AU_ADELAIDE:'أديلايد — مسجد أديلايد المركزي' };
 const CALC_NOTES_X = {
   KARACHI:'كراتشي: الفجر 18° والعشاء 18°، والعصر بالمذهب الحنفي (ظل = ضعف الجسم).', DUBAI:'دبي: الفجر 18.2° والعشاء 18.2°.', KUWAIT:'الكويت: الفجر 18° والعشاء 17.5°.',
   QATAR:'قطر: الفجر 18°، والعشاء بعد المغرب بـ90 دقيقة.', RUSSIA:'الإدارة الدينية لمسلمي روسيا: الفجر 16° والعشاء 15°.', SINGAPORE:'سنغافورة وماليزيا وإندونيسيا: الفجر 20° والعشاء 18°.', JAKIM:'ماليزيا، JAKIM: من جدول JAKIM الرسمي لمنطقتك (٦٠ منطقة، ٢٠٢٦–٢٠٢٧). إن لم يوجد جدول: الفجر 18° والعشاء 18° مع دقائق الاحتياط.',
