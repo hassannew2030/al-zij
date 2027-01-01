@@ -1,0 +1,71 @@
+[
+  {
+    "month": "2027-01",
+    "findings": [
+      {
+        "city": "Brisbane",
+        "source": "Holland Park Mosque (Islamic Society of Holland Park), 309 Nursery Rd",
+        "url": null,
+        "page_date": null,
+        "times": null,
+        "note": "No own website found. Directories (mosqpedia.org/en/mosque/583, icq.org.au member page, last modified 2019-04-11) list only a Facebook page facebook.com/hpmosque, which was not read. No masjidbox/mawaqit/athanplus page found. Other Brisbane mosques not checked this month."
+      },
+      {
+        "city": "Perth",
+        "source": "Perth Mosque, 427 William St",
+        "url": null,
+        "page_date": null,
+        "times": null,
+        "note": "No own website or timetable found (mosqpedia.org/en/mosque/993 gives no site link; search returned only aggregators). Rivervale Mosque / Islamic Council of WA not checked this month."
+      },
+      {
+        "city": "Darwin",
+        "source": "UMNT Darwin CBD Musallah (mawaqit)",
+        "url": "https://mawaqit.net/en/m/darwin-cbd-umnt-darwin-0800-australia",
+        "page_date": null,
+        "times": null,
+        "note": "Page fetched live 2027-01-01 but its times are loaded by JavaScript; the fetched text had prayer labels only, no times, no date. Islamic Society of Darwin: no own page found."
+      },
+      {
+        "city": "Hobart",
+        "source": "Hobart Mosque (Tasmanian Muslim Association)",
+        "url": null,
+        "page_date": null,
+        "times": null,
+        "note": "No own website found (Wikipedia stub, stored copy 2026-12-14, has no external link). No timetable found."
+      },
+      {
+        "city": "Melbourne",
+        "source": "Albanian Australian Islamic Society mosque, Carlton North (athanplus widget)",
+        "url": "https://timing.athanplus.com/masjid/widgets/embed?theme=3&masjid_id=wAaq6nA1&khutbah=12:30pm",
+        "page_date": null,
+        "times": null,
+        "note": "NOT READ: fetch refused (permission request not answered during unattended run). Match with MWL 18/17 Shafi'i (Dec 2026) not re-checked this month."
+      },
+      {
+        "city": "Canberra",
+        "source": "Islamic Society of ACT",
+        "url": "https://isact.org.au",
+        "page_date": null,
+        "times": null,
+        "note": "NOT READ: fetch refused (permission request not answered). Unknown whether a timetable after 7 Feb 2027 is published."
+      },
+      {
+        "city": "Sydney",
+        "source": "Darulfatwa - Islamic High Council of Australia",
+        "url": "https://www.darulfatwa.org.au/en/",
+        "page_date": null,
+        "times": null,
+        "note": "Homepage NOT READ: fetch refused (permission). One article page read (stored copy, date unknown; page date Sat 7 Feb 2026) showed no times and no annual-timetable link; its navigation names a post 'Ramadan Prayer Times For Sydney, Australia - 1446 Hijri - 2025' (old). No 2027 annual timetable found."
+      },
+      {
+        "city": "all",
+        "source": "Islamic Relief Australia - Ramadan 2027 page (reference only)",
+        "url": "https://islamicrelief.org.au/our-work/islamic-giving/ramadan-2027/",
+        "page_date": "2026-12-01",
+        "times": null,
+        "note": "Page (modified 2026-12-01) gives expected Ramadan start evening Sun 7 Feb 2027, first fast Mon 8 Feb 2027, subject to moon sighting; no city calendars in the page and no ANIC mention. Menu links https://islamicrelief.org.au/ramadan-calendar-2027/ - NOT READ (fetch refused)."
+      }
+    ]
+  }
+]
