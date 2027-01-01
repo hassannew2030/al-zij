@@ -36,19 +36,112 @@
       },
       {
         "city": "Melbourne",
-        "source": "Albanian Australian Islamic Society mosque, Carlton North (athanplus widget)",
+        "source": "Albanian Australian Islamic Society mosque, Carlton North (athanplus/Masjidal widget; page itself does not name the mosque)",
         "url": "https://timing.athanplus.com/masjid/widgets/embed?theme=3&masjid_id=wAaq6nA1&khutbah=12:30pm",
-        "page_date": null,
-        "times": null,
-        "note": "NOT READ: fetch refused (permission request not answered during unattended run). Match with MWL 18/17 Shafi'i (Dec 2026) not re-checked this month."
+        "page_date": "2027-01-01 to 2027-01-07 (Rajab 23-29, 1448)",
+        "times": {
+          "2027-01-01": {
+            "fajr": "4:07",
+            "fajr_iqamah": "4:37",
+            "sunrise": "6:01",
+            "dhuhr": "1:23",
+            "dhuhr_iqamah": "1:33",
+            "asr": "5:17",
+            "asr_iqamah": "5:27",
+            "maghrib": "8:45",
+            "maghrib_iqamah": "8:50",
+            "isha": "10:16",
+            "isha_iqamah": "10:16"
+          },
+          "2027-01-02": {
+            "fajr": "4:08",
+            "fajr_iqamah": "4:38",
+            "sunrise": "6:02",
+            "dhuhr": "1:24",
+            "dhuhr_iqamah": "1:34",
+            "asr": "5:17",
+            "asr_iqamah": "5:27",
+            "maghrib": "8:45",
+            "maghrib_iqamah": "8:50",
+            "isha": "10:16",
+            "isha_iqamah": "10:16"
+          },
+          "2027-01-03": {
+            "fajr": "4:09",
+            "fajr_iqamah": "4:39",
+            "sunrise": "6:03",
+            "dhuhr": "1:24",
+            "dhuhr_iqamah": "1:34",
+            "asr": "5:18",
+            "asr_iqamah": "5:28",
+            "maghrib": "8:45",
+            "maghrib_iqamah": "8:50",
+            "isha": "10:16",
+            "isha_iqamah": "10:16"
+          },
+          "2027-01-04": {
+            "fajr": "4:10",
+            "fajr_iqamah": "4:40",
+            "sunrise": "6:04",
+            "dhuhr": "1:25",
+            "dhuhr_iqamah": "1:35",
+            "asr": "5:18",
+            "asr_iqamah": "5:28",
+            "maghrib": "8:46",
+            "maghrib_iqamah": "8:51",
+            "isha": "10:16",
+            "isha_iqamah": "10:16"
+          },
+          "2027-01-05": {
+            "fajr": "4:12",
+            "fajr_iqamah": "4:42",
+            "sunrise": "6:05",
+            "dhuhr": "1:25",
+            "dhuhr_iqamah": "1:35",
+            "asr": "5:19",
+            "asr_iqamah": "5:29",
+            "maghrib": "8:46",
+            "maghrib_iqamah": "8:51",
+            "isha": "10:16",
+            "isha_iqamah": "10:16"
+          },
+          "2027-01-06": {
+            "fajr": "4:13",
+            "fajr_iqamah": "4:43",
+            "sunrise": "6:06",
+            "dhuhr": "1:26",
+            "dhuhr_iqamah": "1:36",
+            "asr": "5:19",
+            "asr_iqamah": "5:29",
+            "maghrib": "8:46",
+            "maghrib_iqamah": "8:51",
+            "isha": "10:16",
+            "isha_iqamah": "10:16"
+          },
+          "2027-01-07": {
+            "fajr": "4:14",
+            "fajr_iqamah": "4:44",
+            "sunrise": "6:06",
+            "dhuhr": "1:26",
+            "dhuhr_iqamah": "1:36",
+            "asr": "5:19",
+            "asr_iqamah": "5:29",
+            "maghrib": "8:46",
+            "maghrib_iqamah": "8:51",
+            "isha": "10:15",
+            "isha_iqamah": "10:15"
+          },
+          "note": "AM/PM as shown on the page; khutbah 12:30 PM, Jumu'ah 2:00 PM."
+        },
+        "note": "Read live 2027-01-01 on second attempt (first attempt refused on permission). Values came through the fetch tool's summary, not the raw page text. Compared with MWL 18/17 Shafi'i computed for Carlton North: Fajr, sunrise, Dhuhr, Asr, Maghrib within about 1 min. ISHA DOES NOT MATCH: page shows a flat 10:16 PM (10:15 on 7 Jan) while 17 deg gives about 10:31 PM - roughly 15 min earlier, looks like a fixed/capped Isha. In Dec 2026 Isha matched 17 deg. Monthly calendar link not read: https://timing.athanplus.com/masjid/widgets/monthly?theme=1&masjid_id=wAaq6nA1&jumuah_start_time=12:30pm"
       },
       {
         "city": "Canberra",
-        "source": "Islamic Society of ACT",
-        "url": "https://isact.org.au",
-        "page_date": null,
+        "source": "Islamic Society of ACT, Canberra Mosque, 130 Empire Circuit Yarralumla",
+        "url": "https://isact.org.au/prayer-timetable/",
+        "page_date": "listing heading 'Rajab, 1448H' (stored copy 2026-12-22)",
         "times": null,
-        "note": "NOT READ: fetch refused (permission request not answered). Unknown whether a timetable after 7 Feb 2027 is published."
+        "note": "Latest PDF: https://isact.org.au/wordpress/wp-content/uploads/2026/06/Prayer-Timetable.20261210-20270108.pdf ('2026 Dec/2027 Jan', 10 Dec 2026 - 8 Jan 2027; stored copy 2026-12-22). Nothing published covering after 7 Feb 2027 as of that copy. The extracted PDF rows do not fit the 2026/27 calendar (first row 'Thu 1 / Rajab 10 / 3:55 5:37 1:01 4:44 8:15 9:50', days run 1-30, no 31) and are about 10-15 min earlier than expected for early January, so no row could be tied to a date; times NOT recorded. PDF needs a visual check. Homepage iqamah rule: Fajr ~30 min after timetable, Dhuhr 1:15pm, Asr/Isha 10 min after adhan, Maghrib 7 min after sunset; MasjidBox link present."
       },
       {
         "city": "Sydney",
@@ -56,15 +149,34 @@
         "url": "https://www.darulfatwa.org.au/en/",
         "page_date": null,
         "times": null,
-        "note": "Homepage NOT READ: fetch refused (permission). One article page read (stored copy, date unknown; page date Sat 7 Feb 2026) showed no times and no annual-timetable link; its navigation names a post 'Ramadan Prayer Times For Sydney, Australia - 1446 Hijri - 2025' (old). No 2027 annual timetable found."
+        "note": "Homepage read on second attempt (stored copy, date unknown): no prayer times and no link to any annual timetable. Only a 2025 Ramadan post title (1446) seen. No 2027 annual timetable found."
       },
       {
         "city": "all",
-        "source": "Islamic Relief Australia - Ramadan 2027 page (reference only)",
-        "url": "https://islamicrelief.org.au/our-work/islamic-giving/ramadan-2027/",
-        "page_date": "2026-12-01",
-        "times": null,
-        "note": "Page (modified 2026-12-01) gives expected Ramadan start evening Sun 7 Feb 2027, first fast Mon 8 Feb 2027, subject to moon sighting; no city calendars in the page and no ANIC mention. Menu links https://islamicrelief.org.au/ramadan-calendar-2027/ - NOT READ (fetch refused)."
+        "source": "Islamic Relief Australia Ramadan Calendar 2027 (reference only, not a mosque)",
+        "url": "https://islamicrelief.org.au/ramadan-calendar-2027/",
+        "page_date": "2026-11-30 (page modified); stored copy 2027-01-01",
+        "times": {
+          "Sydney": {
+            "2027-02-07": {
+              "fajr": "4:50 AM",
+              "maghrib": "7:58 PM"
+            }
+          },
+          "Melbourne": {
+            "2027-02-07": {
+              "fajr": "5:01 AM",
+              "maghrib": "8:30 PM"
+            }
+          },
+          "Brisbane": {
+            "2027-02-07": {
+              "fajr": "4:02 AM",
+              "maghrib": "6:40 PM"
+            }
+          }
+        },
+        "note": "Page says 'These timings have been verified by the Australian National Imams Council (ANIC), using the first Mithl for Asr' - covers Sydney, Melbourne, Brisbane tables (from 6 Feb 2027). Canberra, Darwin, Hobart, Perth listed as text only. PDFs not read: .../2025/03/IRA-Ramadan-2027-Calendar-Sydney.pdf, -Melbourne.pdf, -Brisbane.pdf, IRA-Ramadan-2027-Calendars-All-Cities-by-State.pdf. Sydney table Fajr looks like a typo: 4:57 (13 Feb), 4:49 (14 Feb), 5:00 (15 Feb). Expected Ramadan: evening Sun 7 Feb - evening Tue 9 Mar 2027, subject to moon sighting."
       }
     ]
   }
