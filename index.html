@@ -4279,6 +4279,17 @@ class Observer {
       }
       // Australia (au.js — Australia's file, #198): a city's own published table on the days it has, and on any other day
       // «التلميذة» — the rule learned from that table — takes over by itself (Hassan 22 Dec 2026). Mosque offsets still apply on top.
+      // Australia, a mosque's own equation (au.js «pt», Hassan 1 Jan 2027: «اعتمد المسجد» · «اعرف الفرق ونلغيه»): the times
+      // the mosque itself publishes, reckoned at the mosque. Mosque offsets still apply on top.
+      if (window.zijAU && !polar){
+        const C = zijAU.at(this.lat, this.lon);
+        if (C && C.key===this.activeMethod() && C.pt){
+          const o = key => (_off[key]||0)/60, tz = this.tzAt(d), ld = new Date(d.getTime() + tz*3600000);
+          const T = zijAU.pt(C, ld.getUTCFullYear(), ld.getUTCMonth()+1, ld.getUTCDate(), tz);
+          return { fajr: T.fajr+o('fajr'), sunrise: T.sunrise, dhuhr: T.dhuhr+o('dhuhr'), asr: T.asr+o('asr'), maghrib: T.maghrib+o('maghrib'), isha: T.isha+o('isha'),
+                   noon, est, polar, method:this.activeMethod(), au:{ table:false, ar:C.src.ar, en:C.src.en } };
+        }
+      }
       if (window.zijAU && k===1 && !polar){
         const C = zijAU.at(this.lat, this.lon);
         if (C && C.key===this.activeMethod() && (C.table || C.student)){
