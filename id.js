@@ -6,11 +6,12 @@
    · Subuh: sun 20° below the horizon, +2 min, rounded up
    · Terbit: sun 1.0° below the horizon, −2 min, rounded down
    · Dzuhur: transit +3 min, rounded up
-   · Ashar: shadow = object + noon shadow (Shafi'i), +2 min, rounded up
+   · Ashar: shadow = object + noon shadow (Shafi'i, the sun's declination at noon), +2 min, rounded up
    · Maghrib: sun 1.0° below the horizon, +2 min, rounded up
    · Isya: sun 18° below the horizon, +2 min, rounded up
    Learned on January 2027 (182/186); blind exam — predictions frozen before the files came (sha c936cc17a64c5d7d):
-   June 2027 180/180, July 2027 182/186. In all 544/552 = 98.6%; every miss one minute, on the edge of the minute (seconds).
+   June 2027 180/180, July 2027 182/186; Kota Makassar (WITA, -5.13042, 119.41973) January 2027 176/186 blind.
+   After the blind review (Ashar with the noon declination): 724/738 = 98.1%; every miss one minute, on the edge of the minute.
    Hassan 1 Jan 2027 (choice أ): computed at the phone's own point with the Ministry's rule (not at the city's point):
    inside a city the difference from the Ministry's point is ~2.2 s per km east–west, under 1 s per km north–south.
    Sun: the Ministry's times are closest with the standard low-precision solar formulas (Meeus / NOAA: mean longitude,
@@ -51,7 +52,10 @@ window.zijID = (function(){
         const c = (Math.sin(altFn(q.dec)*D) - Math.sin(lat*D)*Math.sin(q.dec*D)) / (Math.cos(lat*D)*Math.cos(q.dec*D));
         t = n + sg*Math.acos(Math.max(-1, Math.min(1, c)))/D*4; }
       return t; };
-    const asr = dec => Math.atan(1/(1 + Math.tan(Math.abs(lat - dec)*D)))/D;
+    // Ashar: the noon shadow is taken with the sun's declination AT NOON (the classic hisab; Egypt's Authority does the same):
+    // found after the blind review (1 Jan 2027: every Ashar miss had Al-Zij a few seconds early) — Ashar misses 8 → 4 of 123
+    const decNoon = sun(J + (noon - tz*60)/1440).dec, asrAlt = Math.atan(1/(1 + Math.tan(Math.abs(lat - decNoon)*D)))/D;
+    const asr = () => asrAlt;
     return { fajr: up(ev(() => -20, -1) + 2), sunrise: dn(ev(() => H, -1) - 2), dhuhr: up(noon + 3), asr: up(ev(asr, +1) + 2),
              maghrib: up(ev(() => H, +1) + 2), isha: up(ev(() => -18, +1) + 2), noon };
   }
