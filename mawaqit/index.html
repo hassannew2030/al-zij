@@ -16,7 +16,7 @@
 :root{--bg:#0a0c12;--card:#11141d;--brass:#c9a35d;--brass-l:#eddba0;--text:#e8e0c8;--dim:#b9b09a;--line:rgba(201,163,93,.28)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:18px/1.85 Amiri,"Noto Naskh Arabic",serif}
+body{margin:0;background:var(--bg);color:var(--text);font:21px/1.85 Amiri,"Noto Naskh Arabic",serif}
 .wrap{max-width:720px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-inset-bottom,0px))}
 header{text-align:center;padding:10px 0 18px;border-bottom:1px solid var(--line);margin-bottom:18px}
 header img{width:76px;height:76px;border-radius:18px}
@@ -30,12 +30,12 @@ h2{font-size:21px;color:var(--brass);margin:26px 0 6px}
 p,li{color:var(--text)}
 ul{padding-inline-start:22px;margin:6px 0}
 li{margin:4px 0}
-.date{color:var(--dim);font-size:15px}
+.date{color:var(--dim);font-size:17px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0}
 .box.key{border-color:var(--brass)}
 .key b{color:var(--brass-l)}
 a{color:var(--brass-l)}
-.en{direction:ltr;text-align:left;font-family:Garamond,Georgia,serif;font-size:17px;line-height:1.7;border-top:1px solid var(--line);margin-top:34px;padding-top:12px}
+.en{direction:ltr;text-align:left;font-family:Garamond,Georgia,serif;font-size:20px;line-height:1.7;border-top:1px solid var(--line);margin-top:34px;padding-top:12px}
 .en h1{font-size:26px}.en h2{font-size:20px}
 .part{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 16px 12px;margin:18px 0}
 h2.pt{font-size:27px;color:var(--brass-l);margin:12px 0 2px;line-height:1.5}
@@ -45,6 +45,11 @@ h3{font-size:20px;color:var(--brass);margin:16px 0 2px}
 .www:before,.www:after{content:"";flex:1;height:1px;background:var(--line)}
 .en h2.pt{font-size:25px}.en h3{font-size:19px}
 footer{text-align:center;color:var(--dim);font-size:14px;border-top:1px solid var(--line);margin-top:30px;padding-top:14px}
+
+.simple{margin:14px 0}.si{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.si:last-of-type{border-bottom:0}
+.si h3{margin:0 0 2px;font-size:23px;color:var(--brass-l)}.si ul{margin:0}.ic{flex:0 0 34px;width:34px;height:34px;margin-top:4px;fill:none;stroke:var(--brass);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.note{color:var(--dim);font-size:17px}details.full{margin:18px 0}details.full>summary{cursor:pointer;color:var(--brass-l);font-size:20px;border:1px solid var(--line);border-radius:14px;padding:8px 14px;list-style:none;text-align:center}
+details.full>summary::-webkit-details-marker{display:none}details.full[open]>summary{margin-bottom:6px}
 table{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 18px}th,td{padding:5px 3px;text-align:center;border-bottom:1px solid var(--line)}th{color:var(--brass);font-weight:400;font-size:13px}td.d{text-align:right;white-space:nowrap}td.d small{display:block;color:var(--dim);font-size:12px}tr.today td{background:#2a2416;color:var(--brass-l)}h3{color:var(--brass-l);font-size:19px;margin:22px 0 2px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}.grid a{text-decoration:none}#today{display:none}</style>
 
 </head>
@@ -52,7 +57,7 @@ table{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 18px}th,td
 <div class="wrap">
 <header><a href="/"><img src="/icons/icon-192.png" alt="شعار الزيج: هلال ذهبي على شكل بوصلة، في قلبه نجمة ثمانية، وإبرته الحمراء تشير إلى القبلة. — The Al-Zij logo: a golden crescent shaped as a compass, an eight-pointed star at its heart, and a red needle pointing to the Qibla."></a><div class="name">الزيج</div><div class="sub">مواقيت الصلاة والأذان والقبلة والتقويم الهجري — مجاني</div><nav><a href="/">افتح الزيج</a><a href="/mawaqit/">مواقيت المدن</a><a href="/support/">الدعم الفني</a><a href="/privacy/">الخصوصية</a></nav></header>
 <h1>مواقيت الصلاة في مدن المملكة</h1>
-<div class="date">١٧٣ مدينة ومحافظة · من جدول تقويم أم القرى الرسمي · ديسمبر ٢٠٢٦ – فبراير ٢٠٢٧</div>
+<div class="date">١٧٣ مدينة ومحافظة · من جدول تقويم أم القرى الرسمي · يناير ٢٠٢٧ – مارس ٢٠٢٧</div>
 <div class="box">اختر مدينتك لترى مواقيت الصلاة لكل يوم مع التاريخ الهجري. أو <a href="/">افتح الزيج</a> ليحسب مواقيت مكانك بالضبط مع تنبيه الأذان واتجاه القبلة.</div>
 <h3>منطقة أبها</h3><div class="grid"><a href="/mawaqit/abha/">أبها</a><a href="/mawaqit/ahad-rafidah/">أحد رفيدة</a><a href="/mawaqit/al-amwah/">الأمواه</a><a href="/mawaqit/al-birk/">البرك</a><a href="/mawaqit/al-harajah/">الحرجة</a><a href="/mawaqit/al-farshah/">الفرشة</a><a href="/mawaqit/almajaridah/">المجاردة</a><a href="/mawaqit/al-namas/">النماص</a><a href="/mawaqit/bariq/">بارق</a><a href="/mawaqit/belqarn/">بلقرن</a><a href="/mawaqit/bishah/">بيشة</a><a href="/mawaqit/tathleeth/">تثليث</a><a href="/mawaqit/tanumah/">تنومة</a><a href="/mawaqit/khamis-mushait/">خميس مشيط</a><a href="/mawaqit/rojal/">رجال ألمع</a><a href="/mawaqit/sarat-abidah/">سراة عبيدة</a><a href="/mawaqit/tarib/">طريب</a><a href="/mawaqit/dhahran-al-janub/">ظهران الجنوب</a><a href="/mawaqit/muhayil/">محايل عسير</a></div>
 <h3>منطقة الباحة</h3><div class="grid"><a href="/mawaqit/al-bahah/">الباحة</a><a href="/mawaqit/al-hajrah/">الحجرة</a><a href="/mawaqit/al-aqiq/">العقيق</a><a href="/mawaqit/alqura/">القرى</a><a href="/mawaqit/al-makhwah/">المخواة</a><a href="/mawaqit/almandaq/">المندق</a><a href="/mawaqit/baljurashi/">بلجرشي</a><a href="/mawaqit/bani-hasan/">بني حسن</a><a href="/mawaqit/ghamid-az-zinad/">غامد الزناد</a><a href="/mawaqit/qilwah/">قلوة</a></div>

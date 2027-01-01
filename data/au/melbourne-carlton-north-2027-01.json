@@ -1,0 +1,287 @@
+{
+ "source": "https://timing.athanplus.com/masjid/widgets/monthly?theme=1&masjid_id=wAaq6nA1&jumuah_start_time=12:30pm",
+ "mosque": "Albanian Australian Islamic Society mosque, Carlton North, Melbourne",
+ "read": "2027-01-01 (live page)",
+ "note": "adhan/start times as printed, 12-hour without AM/PM (Fajr, Sunrise AM; the rest PM)",
+ "days": [
+  {
+   "date": "2027-01-01",
+   "fajr": "4:07",
+   "sunrise": "6:01",
+   "dhuhr": "1:23",
+   "asr": "5:17",
+   "maghrib": "8:45",
+   "isha": "10:16"
+  },
+  {
+   "date": "2027-01-02",
+   "fajr": "4:08",
+   "sunrise": "6:02",
+   "dhuhr": "1:24",
+   "asr": "5:17",
+   "maghrib": "8:45",
+   "isha": "10:16"
+  },
+  {
+   "date": "2027-01-03",
+   "fajr": "4:09",
+   "sunrise": "6:03",
+   "dhuhr": "1:24",
+   "asr": "5:18",
+   "maghrib": "8:45",
+   "isha": "10:16"
+  },
+  {
+   "date": "2027-01-04",
+   "fajr": "4:10",
+   "sunrise": "6:04",
+   "dhuhr": "1:25",
+   "asr": "5:18",
+   "maghrib": "8:46",
+   "isha": "10:16"
+  },
+  {
+   "date": "2027-01-05",
+   "fajr": "4:12",
+   "sunrise": "6:05",
+   "dhuhr": "1:25",
+   "asr": "5:19",
+   "maghrib": "8:46",
+   "isha": "10:16"
+  },
+  {
+   "date": "2027-01-06",
+   "fajr": "4:13",
+   "sunrise": "6:06",
+   "dhuhr": "1:26",
+   "asr": "5:19",
+   "maghrib": "8:46",
+   "isha": "10:16"
+  },
+  {
+   "date": "2027-01-07",
+   "fajr": "4:14",
+   "sunrise": "6:06",
+   "dhuhr": "1:26",
+   "asr": "5:19",
+   "maghrib": "8:46",
+   "isha": "10:15"
+  },
+  {
+   "date": "2027-01-08",
+   "fajr": "4:15",
+   "sunrise": "6:07",
+   "dhuhr": "1:27",
+   "asr": "5:20",
+   "maghrib": "8:45",
+   "isha": "10:15"
+  },
+  {
+   "date": "2027-01-09",
+   "fajr": "4:16",
+   "sunrise": "6:08",
+   "dhuhr": "1:27",
+   "asr": "5:20",
+   "maghrib": "8:45",
+   "isha": "10:14"
+  },
+  {
+   "date": "2027-01-10",
+   "fajr": "4:18",
+   "sunrise": "6:09",
+   "dhuhr": "1:27",
+   "asr": "5:20",
+   "maghrib": "8:45",
+   "isha": "10:14"
+  },
+  {
+   "date": "2027-01-11",
+   "fajr": "4:19",
+   "sunrise": "6:10",
+   "dhuhr": "1:28",
+   "asr": "5:21",
+   "maghrib": "8:45",
+   "isha": "10:13"
+  },
+  {
+   "date": "2027-01-12",
+   "fajr": "4:20",
+   "sunrise": "6:11",
+   "dhuhr": "1:28",
+   "asr": "5:21",
+   "maghrib": "8:45",
+   "isha": "10:13"
+  },
+  {
+   "date": "2027-01-13",
+   "fajr": "4:22",
+   "sunrise": "6:12",
+   "dhuhr": "1:29",
+   "asr": "5:21",
+   "maghrib": "8:45",
+   "isha": "10:12"
+  },
+  {
+   "date": "2027-01-14",
+   "fajr": "4:23",
+   "sunrise": "6:13",
+   "dhuhr": "1:29",
+   "asr": "5:22",
+   "maghrib": "8:44",
+   "isha": "10:12"
+  },
+  {
+   "date": "2027-01-15",
+   "fajr": "4:25",
+   "sunrise": "6:14",
+   "dhuhr": "1:29",
+   "asr": "5:22",
+   "maghrib": "8:44",
+   "isha": "10:11"
+  },
+  {
+   "date": "2027-01-16",
+   "fajr": "4:26",
+   "sunrise": "6:15",
+   "dhuhr": "1:30",
+   "asr": "5:22",
+   "maghrib": "8:44",
+   "isha": "10:10"
+  },
+  {
+   "date": "2027-01-17",
+   "fajr": "4:28",
+   "sunrise": "6:16",
+   "dhuhr": "1:30",
+   "asr": "5:22",
+   "maghrib": "8:43",
+   "isha": "10:09"
+  },
+  {
+   "date": "2027-01-18",
+   "fajr": "4:29",
+   "sunrise": "6:18",
+   "dhuhr": "1:30",
+   "asr": "5:23",
+   "maghrib": "8:43",
+   "isha": "10:09"
+  },
+  {
+   "date": "2027-01-19",
+   "fajr": "4:31",
+   "sunrise": "6:19",
+   "dhuhr": "1:31",
+   "asr": "5:23",
+   "maghrib": "8:42",
+   "isha": "10:08"
+  },
+  {
+   "date": "2027-01-20",
+   "fajr": "4:32",
+   "sunrise": "6:20",
+   "dhuhr": "1:31",
+   "asr": "5:23",
+   "maghrib": "8:42",
+   "isha": "10:07"
+  },
+  {
+   "date": "2027-01-21",
+   "fajr": "4:34",
+   "sunrise": "6:21",
+   "dhuhr": "1:31",
+   "asr": "5:23",
+   "maghrib": "8:41",
+   "isha": "10:06"
+  },
+  {
+   "date": "2027-01-22",
+   "fajr": "4:35",
+   "sunrise": "6:22",
+   "dhuhr": "1:32",
+   "asr": "5:23",
+   "maghrib": "8:41",
+   "isha": "10:05"
+  },
+  {
+   "date": "2027-01-23",
+   "fajr": "4:37",
+   "sunrise": "6:23",
+   "dhuhr": "1:32",
+   "asr": "5:23",
+   "maghrib": "8:40",
+   "isha": "10:04"
+  },
+  {
+   "date": "2027-01-24",
+   "fajr": "4:38",
+   "sunrise": "6:24",
+   "dhuhr": "1:32",
+   "asr": "5:23",
+   "maghrib": "8:39",
+   "isha": "10:03"
+  },
+  {
+   "date": "2027-01-25",
+   "fajr": "4:40",
+   "sunrise": "6:25",
+   "dhuhr": "1:32",
+   "asr": "5:23",
+   "maghrib": "8:39",
+   "isha": "10:02"
+  },
+  {
+   "date": "2027-01-26",
+   "fajr": "4:42",
+   "sunrise": "6:26",
+   "dhuhr": "1:32",
+   "asr": "5:23",
+   "maghrib": "8:38",
+   "isha": "10:01"
+  },
+  {
+   "date": "2027-01-27",
+   "fajr": "4:43",
+   "sunrise": "6:28",
+   "dhuhr": "1:33",
+   "asr": "5:23",
+   "maghrib": "8:37",
+   "isha": "10:00"
+  },
+  {
+   "date": "2027-01-28",
+   "fajr": "4:45",
+   "sunrise": "6:29",
+   "dhuhr": "1:33",
+   "asr": "5:23",
+   "maghrib": "8:37",
+   "isha": "9:59"
+  },
+  {
+   "date": "2027-01-29",
+   "fajr": "4:46",
+   "sunrise": "6:30",
+   "dhuhr": "1:33",
+   "asr": "5:23",
+   "maghrib": "8:36",
+   "isha": "9:57"
+  },
+  {
+   "date": "2027-01-30",
+   "fajr": "4:48",
+   "sunrise": "6:31",
+   "dhuhr": "1:33",
+   "asr": "5:23",
+   "maghrib": "8:35",
+   "isha": "9:56"
+  },
+  {
+   "date": "2027-01-31",
+   "fajr": "4:50",
+   "sunrise": "6:32",
+   "dhuhr": "1:33",
+   "asr": "5:23",
+   "maghrib": "8:34",
+   "isha": "9:55"
+  }
+ ]
+}
