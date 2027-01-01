@@ -12,8 +12,12 @@
      (Apr 2025, Jun, Oct ×2, Nov, Dec 2026): Fajr 18.5°, Isha 17° +2 min, Shafi'i Asr +1.5, Dhuhr +3, Maghrib +1.5 (nearest minute).
      26 of 30 times to the minute at Bankstown, all within one minute (only six days were published with a date — to be
      confirmed against a full table, #198). Lakemba Mosque's table was not used: its Asr follows no sun rule.
-   · Melbourne — Islamic Council of Victoria: one day (19 Nov 2026) matched the default within a minute, so no entry.
-   A city's rule applies within its radius of the city's centre; the two radii do not overlap. */
+   · Melbourne — (Hassan 1 Jan 2027: «اعتمد المسجد» — a mosque's own times win over a general table) the Albanian
+     Australian Islamic Society mosque, Carlton North, Melbourne's oldest: its own January 2027 month (31 days, athanplus
+     page of the mosque): Fajr 18°, Isha 17° −15 min, Shafi'i Asr, no other minutes — reckoned the mosque's own way
+     (PrayTimes, at the mosque; see «pt» below): 186 of 186 times to the minute. (In Dec 2026 its Isha was 17° with no
+     minus, per the monthly search — the −15 is the mosque's current practice; the monthly search re-checks it.)
+   A city's rule applies within its radius of the city's centre; the radii do not overlap. */
 window.zijAU = (function(){
   const C = [
     { key:'AU_CANBERRA', ar:'كانبرا — جمعية مسجد كانبرا', en:'Canberra — Islamic Society of ACT',
@@ -31,7 +35,17 @@ window.zijAU = (function(){
       student:{ fajr:18.0, isha:17.05, sunrise:[1.6,-0.5], maghrib:[1.9,-1.0], dhuhr:5.0, asr:0.0 } },
     { key:'AU_SYDNEY', ar:'سيدني — دار الفتوى', en:'Sydney — Darulfatwa',
       lat:-33.8688, lon:151.2093, km:75,
-      m:{ fajr:18.5, isha:17, adj:{ dhuhr:3, asr:1.5, maghrib:1.5, isha:2 }, aladhan:3 } }
+      m:{ fajr:18.5, isha:17, adj:{ dhuhr:3, asr:1.5, maghrib:1.5, isha:2 }, aladhan:3 } },
+    { key:'AU_MELBOURNE', ar:'ملبورن — مسجد كارلتون نورث', en:'Melbourne — Carlton North Mosque',
+      src:{ ar:'مسجد كارلتون نورث', en:'Carlton North Mosque' },
+      lat:-37.8136, lon:144.9631, km:75,
+      m:{ fajr:18, isha:17, adj:{ isha:-15 }, aladhan:3 },
+      // the mosque's own equation (Hassan 1 Jan 2027: «اعرف الفرق ونلغيه»): its page computes with the PrayTimes
+      // algorithm (one pass, the simple sun formulas) at the mosque itself — with that, all 186 January times match to
+      // the minute (Al-Zij's precise sun left 9 times one minute off, each within seconds of the half-minute). So every
+      // phone in Melbourne gets the mosque's times, reckoned at the mosque: -37.7846, 144.9716 (middle of the area
+      // where all 186 match: -37.7877…-37.7820, 144.9705…144.9728).
+      pt:{ lat:-37.7846, lon:144.9716, fajr:18, isha:17, asr:1, adj:{ isha:-15 } } }
   ];
   const R = Math.PI/180;
   const km = (a,b,c,d) => { const x = Math.sin((c-a)*R/2)**2 + Math.cos(a*R)*Math.cos(c*R)*Math.sin((d-b)*R/2)**2; return 12742*Math.asin(Math.sqrt(x)); };
@@ -41,8 +55,30 @@ window.zijAU = (function(){
     const f = c.table.from.split('-').map(Number), i = Math.round((Date.UTC(y, mo-1, d) - Date.UTC(f[0], f[1]-1, f[2])) / 864e5);
     return (i >= 0 && i < c.table.rows.length) ? c.table.rows[i] : null;
   };
+  // PrayTimes (praytimes.org v2, the algorithm many mosque pages use): sun by its simple formulas, one pass from the
+  // usual first guesses, minutes of local clock time; nearest minute. Returns local minutes for the date (y, mo, d).
+  const pt = (c, y, mo, d, tz) => {
+    const P = c.pt, D = Math.PI/180, sn = x => Math.sin(x*D), cs = x => Math.cos(x*D), tn = x => Math.tan(x*D);
+    const fx = (a, b) => { a = a - b*Math.floor(a/b); return a < 0 ? a + b : a; };
+    let Y = y, M = mo; if (M <= 2){ Y -= 1; M += 12; }
+    const A = Math.floor(Y/100), B = 2 - A + Math.floor(A/4);
+    const jD = Math.floor(365.25*(Y+4716)) + Math.floor(30.6001*(M+1)) + d + B - 1524.5 - P.lon/(15*24);
+    const sun = jd => { const n = jd - 2451545, g = fx(357.529 + 0.98560028*n, 360), q = fx(280.459 + 0.98564736*n, 360);
+      const L = fx(q + 1.915*sn(g) + 0.020*sn(2*g), 360), e = 23.439 - 0.00000036*n;
+      const RA = Math.atan2(cs(e)*sn(L), cs(L))/D/15;
+      return { dec: Math.asin(sn(e)*sn(L))/D, eqt: q/15 - fx(RA, 24) }; };
+    const mid = t => fx(12 - sun(jD + t/24).eqt, 24);
+    const ang = (a, t, ccw) => { const dec = sun(jD + t/24).dec, noon = mid(t);
+      const h = Math.acos(Math.max(-1, Math.min(1, (-sn(a) - sn(dec)*sn(P.lat)) / (cs(dec)*cs(P.lat)))))/D/15;
+      return noon + (ccw ? -h : h); };
+    const asr = (f, t) => { const dec = sun(jD + t/24).dec; return ang(-Math.atan(1/(f + tn(Math.abs(P.lat - dec))))/D, t); };
+    const T = { fajr: ang(P.fajr, 5, true), sunrise: ang(0.833, 6, true), dhuhr: mid(12), asr: asr(P.asr||1, 13),
+                maghrib: ang(0.833, 18), isha: ang(P.isha, 18) }, out = {}, adj = P.adj || {};
+    for (const k in T) out[k] = Math.floor((T[k] + tz - P.lon/15)*60 + (adj[k]||0) + 0.5);
+    return out;
+  };
   return {
-    row,
+    row, pt,
     list: C,
     at(lat, lon){
       if (!isFinite(lat) || !isFinite(lon) || lat > -10 || lon < 110 || lon > 160) return null;   // not Australia's east
