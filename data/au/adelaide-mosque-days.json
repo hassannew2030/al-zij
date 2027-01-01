@@ -160,6 +160,27 @@
       },
       "retrieved_at": "retrieved_at: 2026-12-31 19:32 UTC (stored copy) = 06:02 Adelaide on 1 Jan 2027; page clock showed 6:02 AM Adelaide on Friday, January 1, 2027 (22 Rajab 1448) (Jumuah start 13:35)",
       "note": "Friday: page body lists Jumuah (start 13:35, iqamah 13:45) instead of Dhuhr; Dhuhr adhan 13:19 taken from the page's meta description; no Dhuhr iqamah shown"
+    },
+    {
+      "date": "2027-01-02",
+      "status": "ok",
+      "adhan": {
+        "fajr": "04:20",
+        "sunrise": "06:06",
+        "dhuhr": "13:19",
+        "asr": "18:22",
+        "maghrib": "20:33",
+        "isha": "22:19"
+      },
+      "iqamah": {
+        "fajr": "04:52",
+        "dhuhr": "13:29",
+        "asr": "18:32",
+        "maghrib": "20:43",
+        "isha": "22:29",
+        "jumuah": "13:45"
+      },
+      "retrieved_at": "no WebFetch retrieved_at note; page clock showed 10:19 AM Adelaide on Saturday, January 2, 2027 (23 Rajab 1448) (Jumuah start 13:35)"
     }
   ]
 }
